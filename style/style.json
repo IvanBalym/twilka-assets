@@ -165,6 +165,7 @@
   },
 
   "biomes": {
+    "_doc": "fog_density — только лёгкая общая дымка (~20% цвета на игровой дистанции 22 м, FogExp). Основной туман — локальные слои/облака в игре (fx_fog_noise), а не пелена на весь экран.",
     "enchanted_glade": {
       "ref": "docs/refs/enchanted_glade.jpg",
       "frame_target": { "lab_L_median": 29, "lab_L_p95": 50, "emissive_share": 0.006 },
@@ -172,7 +173,7 @@
       "lighting": {
         "sun": "#9fd2e0", "sun_intensity": 0.6,
         "sky": "#395f65", "ground": "#142b32",
-        "fog": "#4a727b", "fog_density": 0.035,
+        "fog": "#4a727b", "fog_density": 0.01,
         "rim": "#78d9e4"
       },
       "vegetation_tint": "blue_teal",
@@ -187,7 +188,7 @@
       "lighting": {
         "sun": "#c8c48a", "sun_intensity": 0.7,
         "sky": "#2c3d43", "ground": "#15211a",
-        "fog": "#435354", "fog_density": 0.04,
+        "fog": "#435354", "fog_density": 0.012,
         "rim": "#a7a573",
         "god_rays": true
       },
@@ -203,7 +204,7 @@
       "lighting": {
         "sun": "#c9d6e2", "sun_intensity": 0.8,
         "sky": "#728ea3", "ground": "#252b28",
-        "fog": "#587185", "fog_density": 0.025,
+        "fog": "#587185", "fog_density": 0.008,
         "rim": "#98edf5"
       },
       "vegetation_tint": "rust",
@@ -217,7 +218,7 @@
       "lighting": {
         "sun": "#8fa8c8", "sun_intensity": 0.35,
         "sky": "#22323f", "ground": "#0f171c",
-        "fog": "#2e4250", "fog_density": 0.05,
+        "fog": "#2e4250", "fog_density": 0.015,
         "rim": "#9cc4e4"
       },
       "vegetation_tint": "blue_teal",
@@ -231,7 +232,7 @@
       "lighting": {
         "sun": "#f0dcb4", "sun_intensity": 1.0,
         "sky": "#7a96a8", "ground": "#3a3426",
-        "fog": "#8a9aa0", "fog_density": 0.015,
+        "fog": "#8a9aa0", "fog_density": 0.005,
         "rim": "#f0dcb4"
       },
       "vegetation_tint": "green",
@@ -244,7 +245,7 @@
       "lighting": {
         "sun": "#9aa6b8", "sun_intensity": 0.45,
         "sky": "#2a2e38", "ground": "#141418",
-        "fog": "#3a3e4a", "fog_density": 0.045,
+        "fog": "#3a3e4a", "fog_density": 0.014,
         "rim": "#b07cff"
       },
       "vegetation_tint": "dead",
