@@ -36,6 +36,7 @@ MATS = {
     "iron":    ("iron_rusty", "iron_tint", None),
 }
 TINTABLE = {"cloth"}
+GLOW = {"glow_cyan": "spirit_cyan", "glow_void": "void_green"}
 # масштаб UV: сколько тайлов на TILE_M (сланец в рефе мельче, чем в скане)
 UV_SCALE = {"slate": 2.0, "thatch": 1.5}
 _cache = {}
@@ -48,6 +49,14 @@ def mat(key):
     if key == "glow":   # освещённое окно: тёплое свечение очага
         m = style.material("bld_window_lit", "wood", base_color=st["albedo_colors"]["window_dark"],
                            emissive_key="fire_orange", emissive_strength=1.5)
+    elif key in GLOW:   # руны, жаровни: свечение по палитре style.json → emissive
+        m = style.material("bld_" + key, "stone", base_color=st["albedo_colors"]["window_dark"],
+                           emissive_key=GLOW[key], emissive_strength=2.0)
+    elif key == "ruin":  # тёсаный камень руин: та же скала, что у валунов (triplanar), мох — COLOR_0
+        m = style.material("bld_ruin", "stone", base_color=st["albedo_colors"]["ruin_tint"],
+                           triplanar="rock_cliff_01")
+    elif key == "gold":
+        m = style.material("bld_gold", "gold", base_color=st["albedo_colors"]["gold_tint"])
     else:
         preset, tint, til = MATS[key]
         m = style.material("bld_" + key, preset, base_color=st["albedo_colors"][tint], tiling=til,
@@ -311,7 +320,7 @@ class Builder:
                 p = loop.vert.co
                 loop[uvl].uv = (p.dot(t) * k + off[0], p.dot(bt) * k + off[1])
                 if coll:
-                    loop[coll] = (*shade(p, key), 1.0)
+                    loop[coll] = (*shade(p, key, n), 1.0)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
         me = bpy.data.meshes.new(name)
         bm.to_mesh(me)
@@ -344,7 +353,7 @@ def house_shade(z_eave, seed=0.0, moss=0.35):
     st = style.load()["albedo_colors"]
     mc = style.hex_to_linear(st["moss_tint"])[:3]
 
-    def f(p, key):
+    def f(p, key, n=None):
         if key in ROOFS:
             nz = noise.noise(Vector((p.x * 0.45, p.y * 0.45, p.z * 0.45 + seed)))
             m = _smooth((nz + 0.15) * 2.2) * moss * (1.0 - 0.6 * _smooth((p.z - z_eave) / 3.0))
@@ -354,6 +363,24 @@ def house_shade(z_eave, seed=0.0, moss=0.35):
             k *= 1.0 - 0.22 * _smooth((p.z - (z_eave - 0.9)) / 0.9) if p.z <= z_eave + 0.05 else 1.0
             return (k, k, k)
         return (1.0, 1.0, 1.0)
+    return f
+
+
+def ruin_shade(seed=0.0, moss=0.6, z_ground=0.0):
+    """Камень руин: мох на верхних гранях и пятнами у земли (по нормали и шуму), низ темнее.
+    Дерево и железо — только затенение у земли."""
+    st = style.load()["albedo_colors"]
+    mc = style.hex_to_linear(st["ruin_moss_tint"])[:3]   # светлый: COLOR_0 только умножает
+
+    def f(p, key, n=None):
+        k = 0.6 + 0.4 * _smooth((p.z - z_ground) / 1.2)
+        if key != "ruin":
+            return (k, k, k)
+        up = max(n.z, 0.0) if n is not None else 0.0
+        nz = noise.noise(Vector((p.x * 0.8, p.y * 0.8, p.z * 0.8 + seed)))
+        m = moss * _smooth(up * 1.5 + nz * 1.0 - 0.1)
+        m = max(m, moss * 0.7 * _smooth(nz * 1.5 + 0.2 - (p.z - z_ground) * 1.2))  # мох у земли
+        return tuple(k * (1 - m + m * c) for c in mc)
     return f
 
 

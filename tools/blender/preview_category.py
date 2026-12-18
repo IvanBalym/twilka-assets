@@ -19,7 +19,8 @@ import style  # noqa: E402
 
 ROOT = style._ROOT
 BIOMES = ("neutral", "enchanted_glade", "autumn_frost")
-EXTRA_BIOMES = {"bld": ("village",), "prop": ("village",)}  # категории со своим биомом-рефом
+EXTRA_BIOMES = {"bld": ("village",), "prop": ("village",), "crypt": ("crypt_approach",),
+                "grave": ("crypt_approach",)}  # категории со своим биомом-рефом
 
 
 def args():
@@ -99,7 +100,11 @@ def triplanar_preview():
         mix = nt.nodes.new("ShaderNodeMix")
         mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
         style._sock(mix.inputs, "Factor", "VALUE").default_value = 1.0
-        style._sock(mix.inputs, "A").default_value = bsdf.inputs["Base Color"].default_value
+        link = next((l for l in nt.links if l.to_socket == bsdf.inputs["Base Color"]), None)
+        if link:    # COLOR_0 × base color от импортёра — сохраняем
+            nt.links.new(link.from_socket, style._sock(mix.inputs, "A"))
+        else:
+            style._sock(mix.inputs, "A").default_value = bsdf.inputs["Base Color"].default_value
         nt.links.new(alb.outputs["Color"], style._sock(mix.inputs, "B"))
         nt.links.new(style._sock(mix.outputs, "Result"), bsdf.inputs["Base Color"])
 

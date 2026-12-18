@@ -91,7 +91,17 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
       огонь — ядро fire_orange, языки пламени — VFX. Превью `previews/prop_*.png` (+ `village`)
 
 ## Шаг 7. Руины и склеп P0
-- [ ] `ruin_column` ×4, `ruin_wall` ×3, `crypt_entrance`, `grave_stone` ×4, `prop_chest`
+- [x] `tools/blender/ruins.py`: `ruin_column` ×4 (целая, сломанная, пень, упавшая), `ruin_wall` ×3
+      (поблочно: ступенчатый слом, арка окна, угол), `grave_stone` ×4 (скруглённое, кельтский крест,
+      наклонённое с отколом, гробница), `prop_chest` ×2 (закрыт / открыт), `crypt_entrance_01`
+      (портик, арка, решётка, жаровни spirit_cyan; LOD0 2783 / LOD1 845)
+- [x] сверх P0 (есть на рефах): `ruin_shrine_01` (ступенчатый трон, руна spirit_cyan),
+      `ruin_runestone` ×3 (spirit_cyan / void_green)
+- [x] камень — скала rock_cliff_01 triplanar; мох и затенение — COLOR_0 (`bld.ruin_shade`)
+- [x] исправлен экспорт COLOR_0: без слоя «по умолчанию» экспортёр писал белый COLOR_0, а цвет
+      уходил в COLOR_1 (затенение домов и мох в игре не видны); части без цвета при слиянии
+      давали чёрный COLOR_0. Все glb пересобраны, проверка: COLOR_1 нет, тёмного COLOR_0 нет
+- [x] превью `previews/{ruin,grave,crypt}_*.png` (+ `crypt_approach` для склепа и надгробий)
 
 ## Шаг 8. Вода, декали, VFX, LUT (P0)
 - [ ] вода: `water_normal_01/02`, `water_foam`, `water_ripple_flipbook`

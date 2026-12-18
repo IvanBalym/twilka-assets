@@ -45,6 +45,14 @@ def _bake_copy(objs, name):
         parts.append(part)
     if not parts:
         raise ValueError(f"{name}: нет мешей для экспорта")
+    # при слиянии части без слоя цвета получили бы нули (чёрный COLOR_0) — даём им белый слой
+    names = {a.name for p in parts for a in p.data.color_attributes}
+    for cname in names:
+        for p in parts:
+            ca = p.data.color_attributes
+            if cname not in ca:
+                at = ca.new(cname, "FLOAT_COLOR", "CORNER")
+                at.data.foreach_set("color", [1.0] * (4 * len(at.data)))
     bpy.ops.object.select_all(action="DESELECT")
     for p in parts:
         p.select_set(True)
@@ -103,6 +111,11 @@ def export_asset(objs, name, category, lod=False, lod1_objs=None, lod_ratio=0.4,
     for o in lods:
         o.data.transform(Matrix.Translation(-pivot))
         o.location = (0, 0, 0)
+        # COLOR_0: экспортёр в режиме ACTIVE берёт слой «по умолчанию» (render); если он не задан,
+        # пишет белый COLOR_0, а настоящий цвет уходит в COLOR_1 — игра его не увидит
+        ca = o.data.color_attributes
+        if len(ca) and not ca.default_color_name:
+            ca.default_color_name = ca.active_color_name or ca[0].name
 
     bpy.ops.object.select_all(action="DESELECT")
     for o in lods:
