@@ -45,9 +45,11 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] `veg_spruce` ×4 (S, M, L, XL) — `tools/blender/veg_spruce.py`: ярусы-юбки с рваным краем
       + карточки лап, полосы светотени по ярусам, свой LOD1
 - [x] `veg_spruce_dead` ×2 (M, L со сломанной верхушкой)
-- [ ] `veg_bush` ×4
-- [ ] `veg_fern` ×3
-- [ ] `veg_grass_clump` ×4
+- [x] `veg_bush` ×4 (S, M ×2, L) — `tools/blender/veg_bush.py`: клубы из ядра и карточек листьев
+- [x] `veg_fern` ×3 (S, M, L) — `tools/blender/veg_fern.py`: розетка вай-арок
+- [x] `veg_grass_clump` ×4 — `tools/blender/veg_grass.py`: обычный, высокий, «сухой», «заиндевевший»
+      (цвет — tint биома, варианты отличаются формой)
+- [x] `validate.py raw/veg` без ошибок, `style_check` атласа ok, превью `previews/veg_{neutral,enchanted_glade,autumn_frost}.png`
 - [x] атлас карточек листвы `raw/veg/atlas/veg_foliage_atlas_albedo.png` (`tools/blender/veg_atlas.py`):
       лапа, клуб листьев, вайя, трава + сплошные образцы для ядер
 - [x] общий превью-лист категории `tools/blender/preview_category.py` → `previews/veg_*.png`

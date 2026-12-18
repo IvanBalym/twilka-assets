@@ -87,7 +87,7 @@ def card(mb, origin, direction, side, length, width, rect, segments=2, bend=0.0,
     """Изогнутая карточка-лента от origin вдоль direction.
 
     side — направление ширины, bend — сколько радиан добавляется к изгибу на сегмент
-    (поворот вокруг side: положительный загибает вниз), rect — UV-прямоугольник,
+    (положительный загибает к земле), rect — UV-прямоугольник,
     v=0 у основания, v=1 на кончике.
     """
     d = Vector(direction).normalized()
@@ -104,7 +104,10 @@ def card(mb, origin, direction, side, length, width, rect, segments=2, bend=0.0,
         vv = v0 + (v1 - v0) * t
         uvs.append(((u0, vv), (u1, vv)))
         if i < segments:
-            d = (Matrix.Rotation(-bend, 3, s) @ d).normalized()
+            # изгиб к земле: ось — d × (0,0,-1); у вертикальных карточек — вбок вокруг s
+            axis = d.cross(Vector((0, 0, -1)))
+            axis = axis.normalized() if axis.length > 1e-3 else s
+            d = (Matrix.Rotation(bend, 3, axis) @ d).normalized()
             p = p + d * seg
     mb.quad_strip(rows, uvs)
 

@@ -52,6 +52,11 @@ def _bake_copy(objs, name):
     if len(parts) > 1:
         bpy.ops.object.join()
     obj = bpy.context.view_layer.objects.active
+    # имя узла в glb = имя объекта: исходник с тем же именем переименовываем
+    for coll in (bpy.data.objects, bpy.data.meshes):
+        other = coll.get(name)
+        if other is not None and other not in (obj, obj.data):
+            other.name = name + "_src"
     obj.name = name
     obj.data.name = name
     return obj

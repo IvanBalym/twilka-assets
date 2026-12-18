@@ -120,10 +120,10 @@ def crown(p, tiers, extra, card_segments, card_scale, teeth_k, rng):
             radial = Vector((math.cos(a), math.sin(a), 0))
             tangent = Vector((-math.sin(a), math.cos(a), 0))
             L = rr * rng.uniform(0.42, 0.6) * card_scale
-            d = (radial - Vector((0, 0, rng.uniform(0.1, 0.45)))).normalized()
+            d = (radial + Vector((0, 0, rng.uniform(-0.2, 0.12)))).normalized()
             origin = tp - radial * L * 0.45
             veg.card(mb, origin, d, tangent, L, L * 0.8 * card_scale, sprig, segments=card_segments,
-                     bend=0.3 / card_segments, twist=rng.uniform(-0.5, 0.5))
+                     bend=0.22 / card_segments, twist=rng.uniform(-0.5, 0.5))
     # макушка: две скрещённые вертикальные лапы над вершиной последней юбки
     ztop = tiers[-1][0]
     L = p["h"] - ztop + 0.05
