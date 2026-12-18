@@ -63,7 +63,7 @@ def _sock(sockets, name, kind="RGBA"):
 
 def material(name, preset, base_color="#9a9a94", albedo=None, normal=None, orm=None,
              emissive_key=None, emissive_strength=2.0, tintable=False, vertex_gradient=False,
-             seed=0, triplanar=None, tiling=None):
+             seed=0, triplanar=None, tiling=None, color_mul=None):
     """PBR-материал по пресету из style.json.
 
     preset            ключ из style.materials (stone, wood, foliage, ...)
@@ -75,6 +75,8 @@ def material(name, preset, base_color="#9a9a94", albedo=None, normal=None, orm=N
                       base_color — множитель поверх; в extras.triplanar
     tiling            "tex/<id>": тайлящийся набор raw/tex по UV модели (UV в тайлах),
                       base_color — множитель; в extras.tiling
+    color_mul         hex-цвет множителем поверх albedo (glTF baseColorFactor): одна белая
+                      текстура лепестков — разные цветы
 
     Метаданные (preset, tintable, emissive_key) пишутся в custom properties
     материала: экспортёр glTF кладёт их в extras, игра их читает.
@@ -104,6 +106,15 @@ def material(name, preset, base_color="#9a9a94", albedo=None, normal=None, orm=N
         color_out = tex.outputs["Color"]
         if p.get("alpha") == "cutout":
             _alpha_clip(nt, tex.outputs["Alpha"], bsdf, p.get("alpha_cutoff", 0.5))
+        if color_mul:
+            mul = nt.nodes.new("ShaderNodeMix")
+            mul.data_type = "RGBA"
+            mul.blend_type = "MULTIPLY"
+            _sock(mul.inputs, "Factor", "VALUE").default_value = 1.0
+            mul.location = (-450, 250)
+            nt.links.new(color_out, _sock(mul.inputs, "A"))
+            _sock(mul.inputs, "B").default_value = hex_to_linear(color_mul)
+            color_out = _sock(mul.outputs, "Result")
     else:
         bsdf.inputs["Base Color"].default_value = hex_to_linear(base_color)
 

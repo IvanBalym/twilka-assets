@@ -171,8 +171,19 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
       для составных камней — `rock.canonical_order`)
 
 ## Шаг 4. Зелёный лес P1
-- [ ] `veg_oak` ×3, `veg_roots` ×3, `veg_groundcover` ×2 и `veg_flower` ×6 (с `_BEND`), `veg_lilypad` ×2
-- [ ] `rock_terrace_block` ×4
+- [x] второй атлас `raw/veg/atlas/veg_flora_atlas_albedo.png` (`veg_atlas.py`, `veg.FLORA`): дубовые листья,
+      клевер, стебли, 4 головки цветов; лепестки белые, цвет цветка — `color_mul` материала
+      (glTF baseColorFactor, `albedo_colors.flower_*`); первый атлас побайтно не изменился
+- [x] `veg_oak.py`: `veg_oak_M_01`, `veg_oak_L_01`, `veg_oak_L_02` (2.1–3.5k tris, LOD1 ≈ 0.42) —
+      ствол с контрфорсами, сучья к клубам кроны; вынос кроны рассчитан под наклон камеры 58°,
+      чтобы основание ствола выглядывало
+- [x] `veg_flowers.py`: `veg_flower_01..06` (06 светится spirit_cyan), `veg_groundcover_01/02`
+      (клевер, мелкие листья) с `_BEND`; `veg_lilypad_01/02` (pivot — поверхность воды)
+- [x] `veg_roots.py`: `veg_roots_01..03` — цепочки брёвен, полузарыты, мох `deadwood_shade`
+- [x] `rock_terrace.py`: `rock_terrace_block_01..04` (`rock.block_bmesh`: блок, ряд, угол, ступени)
+- [x] превью `veg_*`, `rock_*`, `veg_forest_*`; сцена `preview_green_forest.py` →
+      `previews/forest_scene_{enchanted_glade,deep_forest,neutral}.png` + `forest_closeup_enchanted_glade.png`
+- [x] validate / style_check без ошибок; генераторы детерминированы (md5 двух запусков)
 
 ## Шаг 5. Замок на возвышении P1
 - [ ] `bld_castle_wall` ×4, `bld_castle_tower` ×2, `bld_castle_keep`

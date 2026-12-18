@@ -33,11 +33,30 @@ SWATCH = {
 # видимая часть вайи папоротника по u внутри тайла (остальное прозрачно)
 FERN_U = (0.27, 0.73)
 
+# второй атлас — флора лиственного леса (veg_atlas.py): дуб, клевер, стебли цветов, лепестки.
+# Листва в нём tintable, как в первом; лепестки почти белые, цвет — множитель материала.
+FLORA_PATH = os.path.join(ATLAS_DIR, "veg_flora_atlas_albedo.png")
+FLORA = {
+    "oak":    (0.0, 0.5, 0.5, 1.0),    # клуб дубовых листьев (лопастные), круглый
+    "clover": (0.5, 0.5, 1.0, 1.0),    # пятно клевера, вид сверху, круглое
+    "stem":   (0.0, 0.0, 0.5, 0.5),    # стебли с листьями, вид сбоку: основание снизу
+    "petals": (0.5, 0.0, 1.0, 0.5),    # 2×2 головки цветов, вид сверху (PETALS)
+}
+FLORA_SWATCH = {"oak": (0.42, 0.92, 0.49, 0.99)}
+
 
 def sub_rect(rect, u0, v0, u1, v1):
     """Часть тайла: u0..u1, v0..v1 в долях тайла -> прямоугольник в UV атласа."""
     a, b, c, d = rect
     return (a + (c - a) * u0, b + (d - b) * v0, a + (c - a) * u1, b + (d - b) * v1)
+
+
+PETALS = {
+    "daisy": sub_rect(FLORA["petals"], 0.0, 0.5, 0.5, 1.0),   # ромашка: много узких лепестков
+    "round": sub_rect(FLORA["petals"], 0.5, 0.5, 1.0, 1.0),   # пять круглых лепестков
+    "lily":  sub_rect(FLORA["petals"], 0.0, 0.0, 0.5, 0.5),   # лилия: шесть острых лепестков
+    "star":  sub_rect(FLORA["petals"], 0.5, 0.0, 1.0, 0.5),   # звезда: пять тонких лучей
+}
 
 
 class MeshBuilder:
@@ -130,6 +149,18 @@ def cone(mb, base_center, radius, height, sides, uv_rect, rng, jitter=0.0):
 def atlas_material():
     return style.material("veg_foliage", "foliage", albedo=ATLAS_PATH, tintable=True,
                           vertex_gradient=True)
+
+
+def flora_material():
+    """Листва второго атласа (дуб, клевер, стебли): tint биома, как atlas_material()."""
+    return style.material("veg_flora", "foliage", albedo=FLORA_PATH, tintable=True, vertex_gradient=True)
+
+
+def petal_material(color_key, emissive_key=None):
+    """Головки цветов: белые лепестки атласа × albedo_colors[color_key]; без tint биома."""
+    c = style.load()["albedo_colors"][color_key]
+    return style.material(f"veg_{color_key}", "foliage", albedo=FLORA_PATH, color_mul=c,
+                          emissive_key=emissive_key, emissive_strength=1.5)
 
 
 def bark_material(kind="bark"):

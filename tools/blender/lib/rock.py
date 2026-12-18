@@ -53,6 +53,47 @@ def chunk_bmesh(rng, size, planes=9, flat_top=0.55, subdiv=2, bottom=-0.6, bevel
     return bm
 
 
+def block_bmesh(rng, size, chips=3, bevel=0.06, bottom=0.15):
+    """Каменный блок уступа: почти прямоугольный, грани чуть наклонены, углы сколоты.
+    size — полные размеры (x, y, z) м; низ на bottom м под землёй. Тем же срезанием
+    икосферы плоскостями, что chunk_bmesh, но плоскости — по осям блока."""
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+    j = lambda k: rng.uniform(-k, k)  # noqa: E731
+    cuts = []
+    h = 0.58                                   # полуразмер куба: угол (0.58·√3 ≈ 1.0) внутри сферы — рёбра острые
+    for n in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0)):
+        cuts.append((Vector((n[0] + j(0.07), n[1] + j(0.07), j(0.08))).normalized(), h + j(0.02)))
+    cuts.append((Vector((j(0.05), j(0.05), 1)).normalized(), h))                    # верх почти ровный
+    cuts.append((Vector((0, 0, -1)), h))
+    for _ in range(chips):                                                         # сколы рёбер и углов
+        a = rng.choice((1, 3, 5, 7)) * math.pi / 4 + j(0.25)
+        z = rng.uniform(0.0, 0.6)
+        r = math.sqrt(1 - z * z)
+        reach = h * (abs(math.cos(a)) * r + abs(math.sin(a)) * r + z)           # где лежит угол по нормали
+        cuts.append((Vector((math.cos(a) * r, math.sin(a) * r, z)), reach * rng.uniform(0.8, 0.9)))
+    for v in bm.verts:
+        for n, d in cuts:
+            k = v.co.dot(n) - d
+            if k > 0:
+                v.co -= n * k
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(3), verts=bm.verts, edges=bm.edges)
+    sx, sy, sz = size
+    ext = [max(v.co[i] for v in bm.verts) - min(v.co[i] for v in bm.verts) for i in range(3)]
+    bmesh.ops.scale(bm, vec=Vector((sx / ext[0], sy / ext[1], (sz + bottom) / ext[2])), verts=bm.verts)
+    zmin = min(v.co.z for v in bm.verts)
+    bmesh.ops.translate(bm, vec=Vector((0, 0, -zmin - bottom)), verts=bm.verts)
+    if bevel > 0:
+        bm.normal_update()
+        sharp = [e for e in bm.edges if len(e.link_faces) == 2
+                 and e.link_faces[0].normal.angle(e.link_faces[1].normal, 0) > math.radians(20)]
+        bmesh.ops.bevel(bm, geom=sharp, offset=bevel, segments=1, affect="EDGES", clamp_overlap=True)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    canonical_order(bm)
+    return bm
+
+
 def canonical_order(bm):
     """Порядок вершин и граней по координатам: dissolve_limit/bevel при равных углах иногда
     выдают те же грани в другом порядке, и glb побайтно расходится между запусками.

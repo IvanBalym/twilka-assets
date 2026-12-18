@@ -2,7 +2,8 @@
 
   "$BLENDER" -b --python-exit-code 1 -P tools/blender/veg_atlas.py
 
-Выход: raw/veg/atlas/veg_foliage_atlas_albedo.png (1024², RGBA, alpha cutout 0.5).
+Выход: raw/veg/atlas/veg_foliage_atlas_albedo.png (1024², RGBA, alpha cutout 0.5) — хвоя, листья,
+папоротник, трава; raw/veg/atlas/veg_flora_atlas_albedo.png — дуб, клевер, стебли, лепестки (veg.FLORA).
 Каждый тайл — рендер плоской 2D-геометрии ортокамерой (EEVEE, emission, прозрачный фон).
 Цвета — style.json → albedo_colors (светлые, почти нейтральные: цвет даёт tint биома).
 Прозрачные пиксели заливаются средним цветом тайла, чтобы на mip-уровнях не было тёмной каймы.
@@ -230,30 +231,156 @@ def swatch(atlas, rect, color_hex, rng):
     atlas[y0:y1, x0:x1, 3] = 1.0
 
 
-def main():
-    os.makedirs(TMP, exist_ok=True)
-    os.makedirs(veg.ATLAS_DIR, exist_ok=True)
+# --- тайлы второго атласа (флора лиственного леса) ------------------------
+
+def _lobed_leaf(cv, c, length, ang, col, vein, z):
+    """Дубовый лист: центральный эллипс и 3 пары лопастей вдоль жилки."""
+    ca, sa = math.cos(ang), math.sin(ang)
+    cv.ellipse(c, length * 0.5, length * 0.2, ang, col, z)
+    for j, t in enumerate((-0.25, 0.05, 0.32)):
+        r = length * (0.15 - 0.03 * j)
+        for side in (-1, 1):
+            off = (t * length * ca - side * length * 0.17 * sa, t * length * sa + side * length * 0.17 * ca)
+            cv.ellipse((c[0] + off[0], c[1] + off[1]), r, r * 0.75, ang + side * 0.6, col, z + 1e-5)
+    p0 = (c[0] - ca * length * 0.5, c[1] - sa * length * 0.5)
+    p1 = (c[0] + ca * length * 0.45, c[1] + sa * length * 0.45)
+    cv.blade(p0, p1, 0.005, 0.002, vein, z + 3e-5, steps=1)
+
+
+def tile_oak(rng):
+    """Клуб дубовых листьев: крупные лопастные листья в неровном круге."""
+    cv = Canvas()
+    leaf, vein = C["foliage_leaf"], C["foliage_leaf_vein"]
+    for i in range(110):
+        r = 0.4 * math.sqrt(rng.random())
+        a = rng.uniform(0, 2 * math.pi)
+        c = (0.5 + r * math.cos(a), 0.5 + r * math.sin(a))
+        k = rng.uniform(0.86, 1.06) * (1.0 - 0.1 * (1 - r / 0.4))
+        _lobed_leaf(cv, c, rng.uniform(0.085, 0.12), a + rng.uniform(-0.7, 0.7), srgb(leaf, k), srgb(vein, k),
+                    0.01 + i * 1e-4)
+    return cv
+
+
+def tile_clover(rng):
+    """Пятно клевера сверху: тройчатые листья из сердечек, разного размера, внахлёст."""
+    cv = Canvas()
+    leaf, vein = C["foliage_leaf"], C["foliage_leaf_vein"]
+    for i in range(70):
+        r = 0.42 * math.sqrt(rng.random())
+        a = rng.uniform(0, 2 * math.pi)
+        c = Vector((0.5 + r * math.cos(a), 0.5 + r * math.sin(a)))
+        s = rng.uniform(0.028, 0.045)
+        rot = rng.uniform(0, 2 * math.pi)
+        k = rng.uniform(0.85, 1.06)
+        z = 0.01 + i * 1e-4
+        for j in range(3):
+            t = rot + 2 * math.pi * j / 3
+            d = Vector((math.cos(t), math.sin(t)))
+            n = Vector((-d.y, d.x))
+            for side in (-1, 1):            # сердечко: два эллипса с выемкой на конце
+                q = c + d * s * 0.95 + n * side * s * 0.38
+                cv.ellipse(tuple(q), s * 0.62, s * 0.5, t + side * 0.35, srgb(leaf, k), z)
+            cv.blade(tuple(c), tuple(c + d * s * 1.3), 0.004, 0.002, srgb(vein, k), z + 5e-5, steps=1)
+    return cv
+
+
+def tile_stem(rng):
+    """Пять стеблей с ланцетными листьями, вид сбоку: под головки цветов и розетки."""
+    cv = Canvas()
+    grass, dark = C["foliage_grass"], C["foliage_leaf_vein"]
+    for i in range(5):
+        x0 = 0.18 + 0.16 * i + rng.uniform(-0.03, 0.03)
+        h = rng.uniform(0.78, 0.96)
+        lean = rng.uniform(-0.06, 0.06)
+        cv.blade((x0, 0.0), (x0 + lean, h), 0.018, 0.01, srgb(grass, 0.92), 0.01 + i * 1e-3, bend=0.03, steps=4)
+        for j in range(3):
+            t = 0.12 + 0.22 * j + rng.uniform(-0.04, 0.04)
+            p = (x0 + lean * t, h * t)
+            side = (-1) ** (i + j)
+            L = rng.uniform(0.14, 0.2) * (1 - 0.3 * t)
+            tip = (p[0] + side * L * 0.8, p[1] + L * 0.7)
+            cv.blade(p, tip, 0.05, 0.006, srgb(grass, rng.uniform(0.9, 1.05)), 0.02 + i * 1e-3 + j * 1e-4,
+                     bend=0.06 * side, steps=3)
+            cv.blade(p, tip, 0.004, 0.001, srgb(dark), 0.021 + i * 1e-3 + j * 1e-4, bend=0.06 * side, steps=3)
+    return cv
+
+
+def tile_petals(rng):
+    """2×2 головки цветов сверху (veg.PETALS): ромашка, пять круглых, лилия, звезда.
+    Лепестки почти белые, к основанию чуть темнее; серединка — кремовая."""
+    cv = Canvas()
+    pet, ctr = C["flower_petal"], C["flower_center"]
+    for (ox, oy), kind in (((0.25, 0.75), "daisy"), ((0.75, 0.75), "round"),
+                           ((0.25, 0.25), "lily"), ((0.75, 0.25), "star")):
+        c = Vector((ox, oy))
+        off = rng.uniform(0, 1)
+        if kind == "daisy":
+            n = 18
+            for j in range(n):
+                a = 2 * math.pi * (j + off) / n
+                d = Vector((math.cos(a), math.sin(a)))
+                cv.ellipse(tuple(c + d * 0.12), 0.1, 0.022, a, srgb(pet, rng.uniform(0.92, 1.0)), 0.01 + j * 1e-4)
+            cv.ellipse(tuple(c), 0.055, 0.055, 0, srgb(ctr), 0.02, n=12)
+        elif kind == "round":
+            for j in range(5):
+                a = 2 * math.pi * (j + off) / 5
+                d = Vector((math.cos(a), math.sin(a)))
+                cv.ellipse(tuple(c + d * 0.11), 0.115, 0.095, a, srgb(pet, 0.97), 0.01 + j * 1e-4, n=14)
+                cv.ellipse(tuple(c + d * 0.05), 0.05, 0.035, a, srgb(pet, 0.85), 0.015 + j * 1e-4)
+            cv.ellipse(tuple(c), 0.035, 0.035, 0, srgb(ctr), 0.02, n=10)
+        elif kind == "lily":
+            for j in range(6):
+                a = 2 * math.pi * (j + off) / 6
+                d = Vector((math.cos(a), math.sin(a)))
+                cv.blade(tuple(c), tuple(c + d * 0.23), 0.03, 0.002, srgb(pet, 0.95 if j % 2 else 1.0),
+                         0.01 + j * 1e-4, bend=0.0, steps=1)
+                cv.ellipse(tuple(c + d * 0.1), 0.1, 0.045, a, srgb(pet, 0.95 if j % 2 else 1.0), 0.01 + j * 1e-4)
+                cv.blade(tuple(c), tuple(c + d * 0.14), 0.006, 0.002, srgb(pet, 0.8), 0.016 + j * 1e-4, steps=1)
+            for j in range(6):           # тычинки
+                a = 2 * math.pi * (j + off + 0.5) / 6
+                d = Vector((math.cos(a), math.sin(a)))
+                cv.blade(tuple(c), tuple(c + d * 0.09), 0.005, 0.004, srgb(ctr, 0.85), 0.02, steps=1)
+                cv.ellipse(tuple(c + d * 0.09), 0.012, 0.009, a, srgb(ctr, 0.8), 0.021)
+        else:
+            for j in range(5):
+                a = 2 * math.pi * (j + off) / 5
+                d = Vector((math.cos(a), math.sin(a)))
+                cv.blade(tuple(c), tuple(c + d * 0.22), 0.07, 0.004, srgb(pet, 0.97), 0.01 + j * 1e-4, steps=2)
+            cv.ellipse(tuple(c), 0.03, 0.03, 0, srgb(ctr), 0.02, n=10)
+    return cv
+
+
+def build_atlas(path, layout, makers, swatches, seed0, swatch_seed):
     atlas = np.zeros((veg.ATLAS_SIZE, veg.ATLAS_SIZE, 4), np.float32)
-    makers = {"sprig": tile_sprig, "leaves": tile_leaves, "fern": tile_fern, "grass": tile_grass}
     for i, (key, fn) in enumerate(makers.items()):
-        rng = random.Random(100 + i)
-        path = os.path.join(TMP, f"{key}.png")
-        fn(rng).render(path)
-        px = bleed(load_rgba(path))
-        u0, v0, _, _ = veg.ATLAS[key]
+        rng = random.Random(seed0 + i)
+        tmp = os.path.join(TMP, f"{key}.png")
+        fn(rng).render(tmp)
+        px = bleed(load_rgba(tmp))
+        u0, v0, _, _ = layout[key]
         x0, y0 = int(u0 * veg.ATLAS_SIZE), int(v0 * veg.ATLAS_SIZE)
         atlas[y0:y0 + TILE, x0:x0 + TILE] = px
-    rng = random.Random(7)
-    swatch(atlas, veg.SWATCH["needle"], C["foliage_needle_core"], rng)
-    swatch(atlas, veg.SWATCH["leaf"], C["foliage_leaf"], rng)
-
+    rng = random.Random(swatch_seed)
+    for rect, color in swatches:
+        swatch(atlas, rect, color, rng)
     img = bpy.data.images.new("atlas", veg.ATLAS_SIZE, veg.ATLAS_SIZE, alpha=True)
     img.colorspace_settings.name = "Non-Color"
     img.pixels.foreach_set(np.clip(atlas, 0, 1).ravel())
-    img.filepath_raw = veg.ATLAS_PATH
+    img.filepath_raw = path
     img.file_format = "PNG"
     img.save()
-    print("atlas", veg.ATLAS_PATH)
+    print("atlas", path)
+
+
+def main():
+    os.makedirs(TMP, exist_ok=True)
+    os.makedirs(veg.ATLAS_DIR, exist_ok=True)
+    build_atlas(veg.ATLAS_PATH, veg.ATLAS,
+                {"sprig": tile_sprig, "leaves": tile_leaves, "fern": tile_fern, "grass": tile_grass},
+                [(veg.SWATCH["needle"], C["foliage_needle_core"]), (veg.SWATCH["leaf"], C["foliage_leaf"])], 100, 7)
+    build_atlas(veg.FLORA_PATH, veg.FLORA,
+                {"oak": tile_oak, "clover": tile_clover, "stem": tile_stem, "petals": tile_petals},
+                [(veg.FLORA_SWATCH["oak"], C["foliage_leaf"])], 200, 8)
 
 
 main()
