@@ -14,7 +14,7 @@ import random
 
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Vector, noise
 
 import style
 
@@ -116,14 +116,63 @@ class Builder:
             n = -n
         self.box(o, e1, e2, n * th, key, grain=e1)
 
+    def roof_grid(self, o, e1, e2, th, key, sag=0.08, wobble=0.025, step=0.9, nv=3):
+        """Скат с прогибом: верх — сетка (прогиб к середине по e1 и к коньку, мелкая неровность),
+        торцы толщиной th по всем четырём краям, низ не строится (камера сверху).
+        Возвращает функцию top(u, v) -> точка верха (для конька и мансард)."""
+        o, e1, e2 = Vector(o), Vector(e1), Vector(e2)
+        n = e1.cross(e2).normalized()
+        flip = n.z < 0          # обход граней должен давать нормаль наружу (вверх)
+        if flip:
+            n = -n
+        nu = max(3, round(e1.length / step))
+        seed = self.rng.random() * 100
+
+        def disp(u, v):
+            d = -sag * math.sin(math.pi * u) * (0.35 + 0.65 * v)
+            if 0 < u < 1:
+                d += wobble * noise.noise(Vector((u * nu * 0.9, v * 2.1, seed)))
+            return d
+
+        def top(u, v):
+            return o + e1 * u + e2 * v + n * (th + disp(u, v))
+
+        def low(u, v):
+            return o + e1 * u + e2 * v + n * disp(u, v)
+
+        off = (self.rng.random(), self.rng.random())
+
+        def emit(q, g):
+            self.poly(q[::-1] if flip else q, key, g, off)
+
+        us = [i / nu for i in range(nu + 1)]
+        vs = [j / nv for j in range(nv + 1)]
+        for i in range(nu):
+            for j in range(nv):
+                q = [top(us[i], vs[j]), top(us[i + 1], vs[j]), top(us[i + 1], vs[j + 1]), top(us[i], vs[j + 1])]
+                emit(q, e1)
+        # торцы: карниз (v=0), конёк (v=1), фронтонные края (u=0, u=1)
+        for i in range(nu):
+            a, c = us[i], us[i + 1]
+            emit([low(a, 0), low(c, 0), top(c, 0), top(a, 0)], e1)
+            emit([top(a, 1), top(c, 1), low(c, 1), low(a, 1)], e1)
+        for j in range(nv):
+            a, c = vs[j], vs[j + 1]
+            emit([low(0, c), low(0, a), top(0, a), top(0, c)], e2)
+            emit([low(1, a), low(1, c), top(1, c), top(1, a)], e2)
+        return top
+
     # --- сборка ----------------------------------------------------------
     def tris(self):
         return sum(len(p[0]) - 2 for p in self.polys)
 
-    def build(self, name):
+    def build(self, name, shade=None):
+        """shade(p, key) -> (r, g, b): множитель цвета вершины (COLOR_0): затенение у земли,
+        под свесом, мох. glTF умножает COLOR_0 на base color — так же сделает игра."""
         keys = []
         bm = bmesh.new()
         uvl = bm.loops.layers.uv.new("UVMap")
+        coll = bm.loops.layers.float_color.new("Col") if shade else None
         for verts, key, grain, off in self.polys:
             if key not in keys:
                 keys.append(key)
@@ -145,17 +194,51 @@ class Builder:
             for loop in f.loops:
                 p = loop.vert.co
                 loop[uvl].uv = (p.dot(t) * k + off[0], p.dot(bt) * k + off[1])
+                if coll:
+                    loop[coll] = (*shade(p, key), 1.0)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
         me = bpy.data.meshes.new(name)
         bm.to_mesh(me)
         bm.free()
         for p in me.polygons:
             p.use_smooth = False
+        if shade:
+            me.color_attributes.active_color = me.color_attributes["Col"]
         obj = bpy.data.objects.new(name, me)
         bpy.context.scene.collection.objects.link(obj)
         for k in keys:
             me.materials.append(mat(k))
         return obj
+
+
+# --- затенение и мох ------------------------------------------------------
+
+def _smooth(t):
+    t = min(max(t, 0.0), 1.0)
+    return t * t * (3 - 2 * t)
+
+
+WALLS = {"plaster", "masonry", "timber", "planks", "log", "window"}
+ROOFS = {"slate", "thatch"}
+
+
+def house_shade(z_eave, seed=0.0, moss=0.35):
+    """Вершинный множитель для построек: темнее у земли (грязь, AO), под свесом крыши,
+    на крышах — пятна мха/копоти к карнизу. Цвета из style.json → albedo_colors."""
+    st = style.load()["albedo_colors"]
+    mc = style.hex_to_linear(st["moss_tint"])[:3]
+
+    def f(p, key):
+        if key in ROOFS:
+            nz = noise.noise(Vector((p.x * 0.45, p.y * 0.45, p.z * 0.45 + seed)))
+            m = _smooth((nz + 0.15) * 2.2) * moss * (1.0 - 0.6 * _smooth((p.z - z_eave) / 3.0))
+            return tuple(1 - m + m * c for c in mc)
+        if key in WALLS:
+            k = 0.62 + 0.38 * _smooth(p.z / 1.3)
+            k *= 1.0 - 0.22 * _smooth((p.z - (z_eave - 0.9)) / 0.9) if p.z <= z_eave + 0.05 else 1.0
+            return (k, k, k)
+        return (1.0, 1.0, 1.0)
+    return f
 
 
 # --- фахверковый дом -------------------------------------------------------
@@ -192,7 +275,7 @@ def window(b, p, t, n, w, h, lit, detail, shutters=False):
             b.box(o, d * (hw * 0.95), Z * h, d.cross(Z).normalized() * (0.04 * sgn), "planks", grain=Z)
 
 
-def door(b, p, t, n, w, h, detail):
+def door(b, p, t, n, w, h, detail, canopy=True):
     """Дверь: p — низ-центр проёма (порог) на плоскости стены. Ступени до земли (z=0)."""
     hw = w / 2
     o = p - t * hw + n * 0.01
@@ -210,12 +293,14 @@ def door(b, p, t, n, w, h, detail):
         b.beam(p + t * (hw + fw / 2), p + t * (hw + fw / 2) + Z * (h + fw), fw, fd, n, "timber", back=False)
         b.beam(p - t * (hw + fw) + Z * (h + fw / 2), p + t * (hw + fw) + Z * (h + fw / 2), fw, fd, n, "timber", back=False)
         # козырёк над дверью
-        b.slab(p - t * (hw + 0.35) + Z * (h + 0.75), t * (w + 0.7), -n * 0.0 + n * 0.75 - Z * 0.35, 0.07, "planks")
+        if canopy:
+            b.slab(p - t * (hw + 0.35) + Z * (h + 0.75), t * (w + 0.7), -n * 0.0 + n * 0.75 - Z * 0.35, 0.07, "planks")
 
 
 def gable_house(b, L, D, floors, rng, *, floor_h=2.5, plinth=0.55, stone_ground=False, jetty=0.25,
                 pitch=52, overhang=0.35, gable_over=0.3, lit=0.5, chimney=True, dormer=False,
-                roof="slate", detail=True, panel=1.25):
+                roof="slate", detail=True, panel=1.25, walls="plaster", porch=False, sign=False,
+                gable_windows=True):
     """Фахверковый дом с двускатной крышей, конёк вдоль X. Фасад с дверью — к −Y.
     L × D — габарит первого этажа, floors — этажей до чердака."""
     tw, td = 0.16, 0.06          # брус фахверка: ширина, вынос от стены
@@ -230,7 +315,10 @@ def gable_house(b, L, D, floors, rng, *, floor_h=2.5, plinth=0.55, stone_ground=
         x0, x1, y0, y1 = -hx - e, hx + e, -hy - e, hy + e
         z0, z1 = z, z + floor_h
         stone = stone_ground and fl == 0
-        b.aabox((x0, y0, z0), (x1, y1, z1), "masonry" if stone else "plaster", skip=("-z", "+z"))
+        wall_key = "masonry" if stone else walls
+        b.aabox((x0, y0, z0), (x1, y1, z1), wall_key, skip=("-z", "+z"),
+                grain=Z if wall_key == "planks" else None)
+        framed = not stone and walls == "plaster"
         if fl > 0:
             # выносной пояс (балки перекрытия) под нависанием
             b.aabox((x0 - 0.02, y0 - 0.02, z0 - 0.18), (x1 + 0.02, y1 + 0.02, z0 + 0.02), "timber",
@@ -244,19 +332,19 @@ def gable_house(b, L, D, floors, rng, *, floor_h=2.5, plinth=0.55, stone_ground=
                             skip=("+z", "+y"), grain=Vector((0, 1, 0)))
                     b.aabox((x - 0.07, y1 - jetty, z0 - 0.32), (x + 0.07, y1 + 0.04, z0 - 0.18), "timber",
                             skip=("+z", "-y"), grain=Vector((0, 1, 0)))
-        walls = [  # (начало, конец, нормаль)
+        sides = [  # (начало, конец, нормаль)
             (Vector((x0, y0, z0)), Vector((x1, y0, z0)), Vector((0, -1, 0))),
             (Vector((x1, y0, z0)), Vector((x1, y1, z0)), Vector((1, 0, 0))),
             (Vector((x1, y1, z0)), Vector((x0, y1, z0)), Vector((0, 1, 0))),
             (Vector((x0, y1, z0)), Vector((x0, y0, z0)), Vector((-1, 0, 0))),
         ]
-        for wi, (a, c, n) in enumerate(walls):
+        for wi, (a, c, n) in enumerate(sides):
             t = (c - a).normalized()
             wl = (c - a).length
             np_ = max(2, round(wl / panel))
             pw = wl / np_
             h = floor_h
-            if not stone:
+            if framed:
                 # нижний и верхний брус, угловые стойки
                 b.beam(a + n * 0.0, c, tw, td, n, "timber", back=False)
                 b.beam(a + Z * (h - tw / 2), c + Z * (h - tw / 2), tw, td, n, "timber", back=False)
@@ -265,19 +353,19 @@ def gable_house(b, L, D, floors, rng, *, floor_h=2.5, plinth=0.55, stone_ground=
             for k in range(np_):
                 pa = a + t * (k * pw)
                 pc = pa + t * (pw / 2)
-                if not stone and k > 0:
+                if framed and k > 0:
                     b.beam(pa, pa + Z * h, tw * 0.85, td, n, "timber", back=False)
                 is_door = fl == 0 and wi == 0 and k == np_ // 2
                 is_win = not is_door and ((wi in (0, 2) and k % 2 == 1) or (wi in (1, 3) and k == np_ // 2))
                 if is_door:
-                    door(b, pc, t, n, min(1.05, pw - 0.3), 2.0, detail)
+                    door(b, pc, t, n, min(1.05, pw - 0.3), 2.0, detail, canopy=not porch)
                 elif is_win:
                     ww = min(0.8, pw - 0.42)
-                    if not stone:
+                    if framed:
                         b.beam(pa + Z * 0.8, pa + t * pw + Z * 0.8, tw * 0.75, td, n, "timber", back=False,
                                ends=False)
                     windows.append((pc + Z * 0.9, t, n, ww, 1.05, fl))
-                elif detail and not stone:
+                elif detail and framed:
                     # раскос или андреевский крест
                     m = 0.1
                     p0, p1 = pa + t * m + Z * m, pa + t * (pw - m) + Z * (h - m)
@@ -299,23 +387,33 @@ def gable_house(b, L, D, floors, rng, *, floor_h=2.5, plinth=0.55, stone_ground=
     ridge = zt + hyr * math.tan(math.radians(pitch))
     zeave = ridge - rise
     xa, xb = -hxr - gable_over, hxr + gable_over
-    th = 0.14
-    up = Z * th
+    th = 0.22 if roof == "thatch" else 0.14
+    tops = []
     for sgn in (-1, 1):
         ea = Vector((xa, sgn * (hyr + overhang), zeave))
-        b.slab(ea, Vector((xb - xa, 0, 0)), Vector((0, -sgn * (hyr + overhang), ridge - zeave)), th, roof)
-    # конёк
-    b.aabox((xa - 0.02, -0.1, ridge + th * 0.6), (xb + 0.02, 0.1, ridge + th * 1.6), "timber",
-            grain=Vector((1, 0, 0)))
+        if detail:
+            tops.append(b.roof_grid(ea, Vector((xb - xa, 0, 0)), Vector((0, -sgn * (hyr + overhang), ridge - zeave)),
+                                    th, roof, sag=0.06 + 0.01 * L, nv=3))
+        else:   # LOD1: тот же прогиб на грубой сетке
+            tops.append(b.roof_grid(ea, Vector((xb - xa, 0, 0)), Vector((0, -sgn * (hyr + overhang), ridge - zeave)),
+                                    th, roof, sag=0.06 + 0.01 * L, wobble=0.0, step=1.6, nv=2))
+    # конёк: по прогибу скатов
+    nseg = max(3, round((xb - xa) / (0.9 if detail else 1.6)))
+    for i in range(nseg):
+        u0, u1 = i / nseg, (i + 1) / nseg
+        a = (tops[0](u0, 1) + tops[1](u0, 1)) * 0.5
+        c = (tops[0](u1, 1) + tops[1](u1, 1)) * 0.5
+        b.beam(a - Z * 0.06, c - Z * 0.06, 0.3, 0.14, Z, "timber" if roof == "slate" else roof, back=False,
+               ends=i in (0, nseg - 1))
     # фронтоны
     for sx in (-1, 1):
         x = sx * hxr
         tri = [Vector((x, -hyr, zt)), Vector((x, hyr, zt)), Vector((x, 0, ridge))]
         if sx < 0:
             tri = tri[::-1]
-        b.poly(tri, "plaster")
+        b.poly(tri, "plaster" if walls == "plaster" else walls, grain=Z if walls == "planks" else None)
         n = Vector((sx, 0, 0))
-        if detail:
+        if detail and walls == "plaster":
             # стойка над окном, ригель, ветровые доски по краю крыши
             b.beam(Vector((x, 0, zt + 1.45)), Vector((x, 0, ridge - 0.1)), tw, td, n, "timber", back=False)
             yc = hyr * 0.5
@@ -325,8 +423,8 @@ def gable_house(b, L, D, floors, rng, *, floor_h=2.5, plinth=0.55, stone_ground=
             for sgn in (-1, 1):
                 b.beam(Vector((sx * (hxr + gable_over), sgn * (hyr + overhang), zeave)),
                        Vector((sx * (hxr + gable_over), 0, ridge)) , 0.22, 0.05, n, "planks", back=True)
-            win_y = 0.0
-            window(b, Vector((x, win_y, zt + 0.5)), Vector((0, -sx, 0)), n, 0.6, 0.8, rng.random() < lit, detail)
+        if gable_windows and ridge - zt > 2.0:
+            window(b, Vector((x, 0.0, zt + 0.5)), Vector((0, -sx, 0)), n, 0.6, 0.8, rng.random() < lit, detail)
     # труба
     if chimney:
         cx = hxr * 0.55
@@ -352,4 +450,29 @@ def gable_house(b, L, D, floors, rng, *, floor_h=2.5, plinth=0.55, stone_ground=
                    Vector((-sgn * rr, 0, rh)), 0.1, roof)
         b.poly([Vector((-dw / 2, ydor, zr)), Vector((dw / 2, ydor, zr)), Vector((0, ydor, zr + rh - 0.08))],
                "plaster")
-    return ridge
+    # крыльцо-навес вдоль фасада (таверна): столбы и односкатная крыша
+    if porch:
+        pd, ph = 1.8, plinth + 2.55
+        y0 = -hy
+        b.aabox((-hx + 0.3, y0 - pd, 0.0), (hx - 0.3, y0, plinth * 0.6), "planks", skip=("-z", "+y"),
+                grain=Vector((1, 0, 0)))
+        npst = max(2, round((L - 0.6) / 2.2))
+        for i in range(npst + 1):
+            x = -hx + 0.45 + i * (L - 0.9) / npst
+            b.aabox((x - 0.09, y0 - pd + 0.1, 0.0), (x + 0.09, y0 - pd + 0.28, ph - 0.2), "timber",
+                    grain=Z)
+        b.aabox((-hx + 0.3, y0 - pd + 0.08, ph - 0.32), (hx - 0.3, y0 - pd + 0.3, ph - 0.14), "timber",
+                grain=Vector((1, 0, 0)))
+        o = Vector((-hx + 0.15, y0 - pd - 0.25, ph - 0.35))
+        if detail:
+            b.roof_grid(o, Vector((L - 0.3, 0, 0)), Vector((0, pd + 0.25, 0.8)), 0.1, roof, sag=0.05, nv=1)
+        else:
+            b.slab(o, Vector((L - 0.3, 0, 0)), Vector((0, pd + 0.25, 0.8)), 0.1, roof)
+    # вывеска на кронштейне у угла фасада
+    if sign:
+        x = -hx - 0.05
+        zs = plinth + floor_h + 0.6
+        b.aabox((x - 1.0, -hy - 0.06, zs), (x, -hy + 0.06, zs + 0.1), "timber", grain=Vector((1, 0, 0)))
+        b.aabox((x - 0.95, -hy - 0.03, zs - 0.75), (x - 0.15, -hy + 0.03, zs - 0.05), "planks",
+                grain=Vector((1, 0, 0)))
+    return {"ridge": ridge, "z_eave": zt}
