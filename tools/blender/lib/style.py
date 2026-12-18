@@ -221,20 +221,21 @@ def preview_scene(biome="neutral", resolution=(1024, 1024)):
     scene.render.film_transparent = False
     scene.view_settings.view_transform = "Standard"
 
-    world = scene.world or bpy.data.worlds.new("World")
-    scene.world = world
-    world.use_nodes = True
-    bg = world.node_tree.nodes.get("Background")
-    bg.inputs["Color"].default_value = hex_to_linear(L["sky"])
-    bg.inputs["Strength"].default_value = 1.0
+    _world(scene, L)
 
-    sun = bpy.data.objects.get("StyleSun")
-    if sun is None:
-        sun = bpy.data.objects.new("StyleSun", bpy.data.lights.new("StyleSun", "SUN"))
-        scene.collection.objects.link(sun)
+    sun = _sun("StyleSun", scene)
     sun.data.color = hex_to_linear(L["sun"])[:3]
     sun.data.energy = 3.0 * L["sun_intensity"]
     sun.rotation_euler = (math.radians(50), 0, math.radians(-30))
+
+    # rim: в игре это френель в шейдере персонажей/пропов; в превью — контровой
+    # солнечный свет из-за объектов (против игровой камеры), цвет = lighting.rim
+    rim = _sun("StyleRim", scene)
+    rim.data.color = hex_to_linear(L["rim"])[:3]
+    rim.data.energy = 1.2 * L["sun_intensity"]
+    yaw = math.radians(st["camera"]["yaw_deg"])
+    rim.rotation_euler = (math.radians(-75), 0, yaw)
+    rim.data.use_shadow = False
 
     cam = scene.camera
     if cam is None:
@@ -245,6 +246,51 @@ def preview_scene(biome="neutral", resolution=(1024, 1024)):
     cam.data.lens_unit = "FOV"
     cam.data.angle = math.radians(c["fov_deg"])
     return cam
+
+
+def _sun(name, scene):
+    obj = bpy.data.objects.get(name)
+    if obj is None:
+        obj = bpy.data.objects.new(name, bpy.data.lights.new(name, "SUN"))
+        scene.collection.objects.link(obj)
+    return obj
+
+
+def _world(scene, L):
+    """Полусферический свет (небо сверху, земля снизу) + экспоненциальный туман.
+
+    Туман делает композитор (_fit_fog): пиксель на глубине d = цвет*T + fog*(1-T),
+    T = exp(-density*d). Как в игре: туман по глубине, свет он не гасит.
+    """
+    world = scene.world or bpy.data.worlds.new("World")
+    scene.world = world
+    world.use_nodes = True
+    nt = world.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputWorld")
+    out.location = (600, 0)
+
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(coord.outputs["Generated"], sep.inputs["Vector"])
+    # z направления взгляда -1..1 -> 0..1, плавно у горизонта
+    ramp = nt.nodes.new("ShaderNodeMapRange")
+    ramp.inputs["From Min"].default_value = -0.3
+    ramp.inputs["From Max"].default_value = 0.3
+    nt.links.new(sep.outputs["Z"], ramp.inputs["Value"])
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    nt.links.new(ramp.outputs["Result"], _sock(mix.inputs, "Factor", "VALUE"))
+    _sock(mix.inputs, "A").default_value = hex_to_linear(L["ground"])
+    _sock(mix.inputs, "B").default_value = hex_to_linear(L["sky"])
+    bg = nt.nodes.new("ShaderNodeBackground")
+    bg.location = (300, 100)
+    nt.links.new(_sock(mix.outputs, "Result"), bg.inputs["Color"])
+    bg.inputs["Strength"].default_value = 1.0
+    nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
+
+    world["fog_density"] = L.get("fog_density", 0.0)
+    world["fog_color"] = hex_to_linear(L["fog"])[:3]
 
 
 def frame_objects(objs, cam=None, margin=1.15):
@@ -260,6 +306,44 @@ def frame_objects(objs, cam=None, margin=1.15):
     d = Vector((math.cos(pitch) * math.sin(yaw), -math.cos(pitch) * math.cos(yaw), math.sin(pitch)))
     cam.location = center + d * dist
     cam.rotation_euler = (math.pi / 2 - pitch, 0, yaw)
+    cam.data.clip_end = max(cam.data.clip_end, dist + radius * 4)
+    _fit_fog(bpy.context.scene, dist, c["distance_m"], radius)
+
+
+def _fit_fog(scene, dist, game_dist, radius):
+    """Экспоненциальный туман по Z в композиторе.
+
+    Камера превью стоит на dist, а в игре на game_dist: плотность масштабируем,
+    чтобы до объекта туман «съедал» столько же, сколько в игре.
+    """
+    world = scene.world
+    dens = world.get("fog_density", 0.0) if world else 0.0
+    if not dens:
+        scene.compositing_node_group = None
+        return
+    dens *= game_dist / max(dist, 1e-3)
+    scene.view_layers[0].use_pass_z = True
+
+    ng = bpy.data.node_groups.get("StyleFog")
+    if ng is None:
+        ng = bpy.data.node_groups.new("StyleFog", "CompositorNodeTree")
+        ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+        rl = ng.nodes.new("CompositorNodeRLayers")
+        mul = ng.nodes.new("ShaderNodeMath")
+        mul.name, mul.operation = "FogMul", "MULTIPLY"
+        ex = ng.nodes.new("ShaderNodeMath")
+        ex.operation = "EXPONENT"
+        mix = ng.nodes.new("ShaderNodeMix")
+        mix.name, mix.data_type = "FogMix", "RGBA"
+        out = ng.nodes.new("NodeGroupOutput")
+        ng.links.new(rl.outputs["Depth"], mul.inputs[0])
+        ng.links.new(mul.outputs[0], ex.inputs[0])
+        ng.links.new(ex.outputs[0], _sock(mix.inputs, "Factor", "VALUE"))
+        ng.links.new(rl.outputs["Image"], _sock(mix.inputs, "B"))
+        ng.links.new(_sock(mix.outputs, "Result"), out.inputs[0])
+    ng.nodes["FogMul"].inputs[1].default_value = -dens
+    _sock(ng.nodes["FogMix"].inputs, "A").default_value = (*world["fog_color"], 1.0)
+    scene.compositing_node_group = ng
 
 
 def apply_biome_tint(biome):
