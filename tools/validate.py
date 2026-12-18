@@ -12,7 +12,8 @@
   * материалы: extras.preset из style.json, foliage → doubleSided и (с текстурой) alphaMode MASK,
     emissive_key из палитры, rune_gold / danger_red — только у fx/маркеров;
   * встроенные текстуры не больше texture_max_px; extras.triplanar / extras.tiling ссылаются на наборы raw/;
-  * модульные семейства (budgets.*.modular): pivot — точка привязки сетки, а не центр.
+  * модульные семейства (budgets.*.modular): pivot — точка привязки сетки, а не центр;
+  * семейства у воды (budgets.*.waterline): pivot — центр на уровне воды, низ под водой до waterline м.
 Наборы текстур (папка <id>/ с <id>_albedo.png): normal и orm рядом, все 1024², есть <id>.json и LICENSE.txt.
 Скачанные наборы (*.hdr): рядом LICENSE.txt.
 Деформация (style.json → deformation): у трав/папоротников/кустов атрибут _BEND 0..1, поверхности
@@ -153,6 +154,15 @@ def check_glb(path):
         for ax, i in (("x", 0), ("z", 2)):
             if lo[i] < -grid - EPS or hi[i] > grid + EPS:
                 errs.append(f"модуль: по {ax} выходит за ±{grid} м от точки привязки")
+    elif budget and budget.get("waterline"):
+        # pivot на уровне воды: низ под водой не глубже waterline м, над водой что-то есть
+        wl = budget["waterline"]
+        if not -wl - EPS <= lo[1] <= -EPS or hi[1] <= EPS:
+            errs.append(f"ватерлиния: низ y={lo[1]:.3f}, верх y={hi[1]:.3f}; нужен низ от -{wl} до 0, верх > 0")
+        for ax, i in (("x", 0), ("z", 2)):
+            c = (lo[i] + hi[i]) / 2
+            if abs(c) > max(EPS, size[i] * 0.02):
+                errs.append(f"pivot: центр по {ax} = {c:.3f}, нужен 0")
     else:
         if abs(lo[1]) > EPS:
             errs.append(f"pivot: низ модели на y={lo[1]:.3f}, нужен 0")
@@ -221,6 +231,7 @@ def check_bend(name, j, binc):
     attr = cfg["attribute"]
     views = j.get("bufferViews", [])
     for m in j.get("meshes", []):
+        vals = []      # диапазон — по всему мешу: примитивы (материалы) делят модель по высоте
         for pr in m["primitives"]:
             ai = pr["attributes"].get(attr)
             if ai is None:
@@ -232,9 +243,9 @@ def check_bend(name, j, binc):
                 continue
             v = views[acc["bufferView"]]
             o = v.get("byteOffset", 0) + acc.get("byteOffset", 0)
-            vals = struct.unpack(f"<{acc['count']}f", binc[o:o + 4 * acc["count"]])
-            if min(vals) > 0.02 or max(vals) < 0.98:
-                errs.append(f"меш {m.get('name')}: {attr} в [{min(vals):.2f}, {max(vals):.2f}], нужно 0..1")
+            vals += struct.unpack(f"<{acc['count']}f", binc[o:o + 4 * acc["count"]])
+        if vals and (min(vals) > 0.02 or max(vals) < 0.98):
+            errs.append(f"меш {m.get('name')}: {attr} в [{min(vals):.2f}, {max(vals):.2f}], нужно 0..1")
     return errs
 
 

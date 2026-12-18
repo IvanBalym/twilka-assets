@@ -34,6 +34,10 @@ MATS = {
     "cobble":  ("stone", "stone_tint", "ground/ground_cobble"),
     "cloth":   ("cloth", "cloth_tint", None),       # навесы лавок; цвет — tint в игре
     "iron":    ("iron_rusty", "iron_tint", None),
+    # лес и берег (veg_deadwood.py, veg_mushroom.py)
+    "wood_end":  ("wood", "wood_end_tint", None),        # спил / слом: светлая древесина
+    "mush_cap":  ("mushroom", "mushroom_cap", None),
+    "mush_stem": ("mushroom", "mushroom_stem", None),
 }
 TINTABLE = {"cloth"}
 GLOW = {"glow_cyan": "spirit_cyan", "glow_void": "void_green"}
@@ -380,6 +384,24 @@ def ruin_shade(seed=0.0, moss=0.6, z_ground=0.0):
         nz = noise.noise(Vector((p.x * 0.8, p.y * 0.8, p.z * 0.8 + seed)))
         m = moss * _smooth(up * 1.5 + nz * 1.0 - 0.1)
         m = max(m, moss * 0.7 * _smooth(nz * 1.5 + 0.2 - (p.z - z_ground) * 1.2))  # мох у земли
+        return tuple(k * (1 - m + m * c) for c in mc)
+    return f
+
+
+def deadwood_shade(seed=0.0, moss=0.5, z_ground=0.0):
+    """Брёвна, пни, коряги: темнее у земли, мох на верхних гранях коры (по нормали и шуму).
+    Спил — только затенение у земли. Цвета — style.json → albedo_colors (ruin_moss_tint:
+    COLOR_0 только умножает, поэтому мох светлый, зелень даёт умножение на кору)."""
+    st = style.load()["albedo_colors"]
+    mc = style.hex_to_linear(st["ruin_moss_tint"])[:3]
+
+    def f(p, key, n=None):
+        k = 0.65 + 0.35 * _smooth((p.z - z_ground) / 0.5)
+        if key != "log":
+            return (k, k, k)
+        up = max(n.z, 0.0) if n is not None else 0.0
+        nz = noise.noise(Vector((p.x * 1.6, p.y * 1.6, p.z * 1.6 + seed)))
+        m = moss * _smooth(up * 1.6 + nz * 1.2 - 0.35)
         return tuple(k * (1 - m + m * c) for c in mc)
     return f
 

@@ -1,6 +1,7 @@
 """Превью-лист категории: все LOD0 из raw/<категория> в ряд, игровая камера, биомы.
 
   "$BLENDER" -b --python-exit-code 1 -P tools/blender/preview_category.py -- veg [--ground ground_forest_floor]
+      [--only veg_log,veg_stump --out veg_deadwood]   только модели с этими префиксами, свой лист
 
 Импортирует .glb как есть (проверяет и экспорт: что ушло в файл, то и видно),
 ставит модели слева направо по возрастанию высоты на землю из raw/ground,
@@ -27,7 +28,9 @@ def args():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     cat = argv[0]
     ground = argv[argv.index("--ground") + 1] if "--ground" in argv else "ground_forest_floor"
-    return cat, ground
+    only = argv[argv.index("--only") + 1].split(",") if "--only" in argv else None
+    out = argv[argv.index("--out") + 1] if "--out" in argv else cat
+    return cat, ground, only, out
 
 
 def import_glb(path):
@@ -142,9 +145,11 @@ def tiling_preview():
 
 
 def main():
-    cat, ground_id = args()
+    cat, ground_id, only, out = args()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     files = sorted(glob.glob(os.path.join(ROOT, "raw", cat, "*.glb")))
+    if only:
+        files = [f for f in files if any(os.path.basename(f).startswith(p) for p in only)]
     if not files:
         raise SystemExit(f"нет .glb в raw/{cat}")
     items = []
@@ -195,9 +200,9 @@ def main():
         cam = style.preview_scene(biome, resolution=(1280, 960))
         style.frame_objects(all_objs, cam, margin=1.0)
         style.apply_biome_tint(biome)
-        bpy.context.scene.render.filepath = os.path.join(ROOT, "previews", f"{cat}_{biome}.png")
+        bpy.context.scene.render.filepath = os.path.join(ROOT, "previews", f"{out}_{biome}.png")
         bpy.ops.render.render(write_still=True)
-        print("preview", cat, biome)
+        print("preview", out, biome)
 
 
 if __name__ == "__main__":

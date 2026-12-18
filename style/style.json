@@ -18,7 +18,8 @@
     "veg":          { "tris": [20, 1500],   "lod": false },
     "rock":         { "tris": [200, 1500],  "lod": false },
     "cliff":        { "tris": [200, 1500],  "lod": false, "modular": 4.0 },
-    "ice":          { "tris": [200, 1500],  "lod": false },
+    "ice":          { "tris": [60, 1500],   "lod": false, "waterline": 0.3, "_doc": "льдины — плоские плиты, мало граней по природе; pivot на уровне воды/льда озера, треть толщины под ним" },
+    "rock_shore":   { "tris": [200, 1500],  "lod": false, "waterline": 1.0, "_doc": "камни в воде: pivot на уровне воды, подводная часть до 1 м" },
     "snow":         { "tris": [100, 1500],  "lod": false },
     "prop":         { "tris": [200, 1500],  "lod": false },
     "grave":        { "tris": [60, 1500],  "lod": false },
@@ -38,6 +39,7 @@
     "bld":          { "tris": [2000, 6000], "lod": true },
     "crypt":        { "tris": [2000, 6000], "lod": true },
     "lod1_ratio":   [0.25, 0.55],
+    "_waterline_doc": "waterline: pivot — центр по X/Z на уровне воды (y = 0), низ уходит под воду не глубже waterline м. Игра ставит модель прямо на высоту воды.",
     "_modular_doc": "modular: шаг сетки, м. Pivot таких модулей — точка привязки на сетке (0,0,0), а не центр bbox; низ может уходить под землю до 0.5 м.",
     "texture_max_px": 1024
   },
@@ -98,7 +100,16 @@
     "_bld_doc": "*_tint — множители поверх tiling-наборов raw/tex (постройки); timber — тёмный брус фахверка из того же набора досок",
     "_stone_doc": "stone_tint — множитель поверх triplanar-текстуры камня (холодный, почти белый)",
     "bark_dead": "#7d756b",
-    "preview_ground": "#7a6f60"
+    "preview_ground": "#7a6f60",
+    "_shore_doc": "берег замёрзшего озера (docs/refs/autumn_frost.jpg): ice/snow_tint — множители поверх triplanar ground_ice_cracked / ground_snow; ice_side_shade — COLOR_0 боков льдин (толща темнее и синее белого верха); wet_shade — COLOR_0 мокрой полосы камней у воды",
+    "ice_tint": "#e4eef2",
+    "ice_side_shade": "#a9bfcc",
+    "snow_tint": "#f7f8fa",
+    "wet_shade": "#7d8389",
+    "wood_end_tint": "#d2bc98",
+    "cattail_head": "#6e4f37",
+    "mushroom_cap": "#8c5c3c",
+    "mushroom_stem": "#d4cab6"
   },
 
   "materials": {
@@ -128,7 +139,8 @@
     "leather":    { "roughness": [0.55, 0.75], "metallic": 0.0 },
     "skin":       { "roughness": [0.50, 0.65], "metallic": 0.0 },
     "bone":       { "roughness": [0.60, 0.80], "metallic": 0.0 },
-    "armor_dark": { "roughness": [0.30, 0.50], "metallic": 1.0 }
+    "armor_dark": { "roughness": [0.30, 0.50], "metallic": 1.0 },
+    "mushroom":   { "roughness": [0.45, 0.65], "metallic": 0.0 }
   },
 
   "shape": {

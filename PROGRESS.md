@@ -132,7 +132,7 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] `rock_cliff_mossy` ← Poly Haven mossy_rock
 - [x] `ground_leaves_autumn` ← Poly Haven dry_decay_leaves (цветной, без tint: правило `foliage_tintable` на `ground_*` не действует)
 - [x] `ground_grass_dry` ← Poly Haven withered_grass
-- [x] `ground_snow` ← Poly Haven snow_02
+- [x] `ground_snow` ← ambientCG Snow014 (в шаге 3 заменил snow_02: у него повторялись тёмные завитки мусора)
 - [x] `ground_ice_cracked` ← ambientCG Ice004 + маска `_cracks.png` (это и есть `ice_cracks_mask` из раздела воды)
 - [x] `ground_frost` ← ambientCG Snow013
 - [x] `ground_sand_shore` ← Poly Haven damp_beach_sand
@@ -156,9 +156,19 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
       + `deform_closeup_autumn_frost.png`; перерисованы `previews/veg_*.png`
 
 ## Шаг 3. Осенний биом: модели
-- [ ] `ice_chunk` ×3, `snow_drift` ×2, `rock_shore` ×3
-- [ ] `veg_reeds` ×2 (с `_BEND`), `veg_log` ×2, `veg_stump` ×2, `veg_branches` ×3, `veg_mushroom` ×2
-- [ ] превью-сцена берега замёрзшего озера по `docs/refs/autumn_frost.jpg`
+- [x] `frozen_shore.py`: `ice_chunk_{S,M,L}_01` (63–189 tris, верх — снег, бока — лёд),
+      `snow_drift_{M,L}_01` (форма от ветра, юбка 12 см под землёй), `rock_shore_{S,M,L}_01` (мокрая полоса)
+- [x] pivot «по уровню воды» для льдин и прибрежных камней: `budgets.*.waterline` = сколько модели
+      может быть под водой; валидатор это проверяет; игра ставит модель на высоту воды/льда
+- [x] `veg_reeds.py`: `veg_reeds_{M,L}_01` — карточки «grass» + рогоз, `_BEND` по всей модели
+      (валидатор проверяет диапазон `_BEND` по мешу целиком, а не по примитиву)
+- [x] `veg_deadwood.py`: `veg_log_{M,L}_01` (у L выворотень), `veg_stump_{S,M}_01` (спил / слом),
+      `veg_branches_0{1,2,3}`; мох и затенение у земли — `bld.deadwood_shade`
+- [x] `veg_mushroom.py`: `veg_mushroom_01` (семейка), `veg_mushroom_02` (россыпь)
+- [x] превью категорий `ice`, `snow`, `rock`, `veg` + `veg_shore_*` (`preview_category.py --only ... --out ...`)
+- [x] сцена берега `preview_frozen_shore.py` → `previews/shore_scene_{autumn_frost,neutral,enchanted_glade}.png`
+- [x] validate / style_check без ошибок; генераторы детерминированы (md5 трёх запусков;
+      для составных камней — `rock.canonical_order`)
 
 ## Шаг 4. Зелёный лес P1
 - [ ] `veg_oak` ×3, `veg_roots` ×3, `veg_groundcover` ×2 и `veg_flower` ×6 (с `_BEND`), `veg_lilypad` ×2

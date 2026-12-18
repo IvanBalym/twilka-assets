@@ -53,6 +53,21 @@ def chunk_bmesh(rng, size, planes=9, flat_top=0.55, subdiv=2, bottom=-0.6, bevel
     return bm
 
 
+def canonical_order(bm):
+    """Порядок вершин и граней по координатам: dissolve_limit/bevel при равных углах иногда
+    выдают те же грани в другом порядке, и glb побайтно расходится между запусками.
+    Вызывать в новых генераторах после chunk_bmesh (старые ассеты не трогаем, чтобы не менять их байты)."""
+    key = lambda co: (round(co.x, 5), round(co.y, 5), round(co.z, 5))  # noqa: E731
+    # BMElemSeq.sort принимает только числовой ключ: ранг из обычной сортировки
+    rank = {v: i for i, v in enumerate(sorted(bm.verts, key=lambda v: key(v.co)))}
+    bm.verts.sort(key=lambda v: rank[v])
+    rank = {f: i for i, f in enumerate(sorted(
+        bm.faces, key=lambda f: (key(f.calc_center_median()), sorted(key(v.co) for v in f.verts))))}
+    bm.faces.sort(key=lambda f: rank[f])
+    bm.verts.index_update()
+    bm.faces.index_update()
+
+
 def bm_to_object(bm, name, material, location=(0, 0, 0), rot_z=0.0):
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)

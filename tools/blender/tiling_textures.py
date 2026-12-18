@@ -55,7 +55,7 @@ SETS = {
     "rock_cliff_mossy":     ("ground", "polyhaven", "mossy_rock", "stone"),
     "ground_leaves_autumn": ("ground", "polyhaven", "dry_decay_leaves", "dirt"),
     "ground_grass_dry":     ("ground", "polyhaven", "withered_grass", "grass"),
-    "ground_snow":          ("ground", "polyhaven", "snow_02", "snow"),
+    "ground_snow":          ("ground", "ambientcg", "Snow014", "snow"),
     "ground_snow_trampled": ("ground", "ambientcg", "Snow006", "snow"),  # дно следов (docs/DEFORM.md)
     "ground_ice_cracked":   ("ground", "ambientcg", "Ice004", "ice"),
     "ground_frost":         ("ground", "ambientcg", "Snow013", "snow"),
