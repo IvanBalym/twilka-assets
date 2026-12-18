@@ -1,0 +1,266 @@
+"""Текстуры земли P0: CC0-сканы (Poly Haven, ambientCG), приведённые к style.json.
+
+  "$BLENDER" -b --python-exit-code 1 -P tools/blender/ground_textures.py [-- id ...]
+
+Для каждого набора:
+  raw/ground/<id>/<id>_albedo.png   sRGB, яркость и насыщенность по style.json → albedo
+  raw/ground/<id>/<id>_normal.png   OpenGL (Y+)
+  raw/ground/<id>/<id>_orm.png      R = AO, G = roughness (в диапазоне пресета), B = height
+  raw/ground/<id>/<id>.json         источник, пресет, размер тайла в метрах
+  raw/ground/<id>/LICENSE.txt       CC0 + ссылка на источник
+Исходники кэшируются в cache/ground/ (в git не идут).
+Превью: previews/ground_<биом>.png (neutral, enchanted_glade, autumn_frost).
+
+Детерминированно: одни и те же исходники дают те же PNG.
+"""
+import json
+import os
+import sys
+import urllib.request
+import zipfile
+
+import bpy
+import numpy as np
+
+sys.path.append(os.path.join(os.path.dirname(__file__), "lib"))
+import style  # noqa: E402
+
+ROOT = style._ROOT
+CACHE = os.path.join(ROOT, "cache", "ground")
+OUT = os.path.join(ROOT, "raw", "ground")
+SIZE = 1024
+UA = {"User-Agent": "asset-tools/1.0"}
+
+# id: (источник, id ассета, пресет материала из style.json)
+SETS = {
+    "ground_mud_wet":       ("polyhaven", "brown_mud_02", "mud_wet"),
+    "ground_pebbles":       ("polyhaven", "river_small_rocks", "stone"),
+    "ground_forest_floor":  ("polyhaven", "forest_leaves_04", "dirt"),
+    "ground_moss":          ("ambientcg", "Moss002", "moss"),
+    "ground_grass_short":   ("ambientcg", "Grass004", "grass"),
+    "ground_dirt_path":     ("polyhaven", "dirt_floor", "dirt"),
+    "ground_cobble":        ("polyhaven", "cobblestone_floor_001", "stone"),
+    "ground_crypt_tiles":   ("polyhaven", "monastery_stone_floor", "stone"),
+    "rock_cliff_01":        ("polyhaven", "rock_wall_02", "stone"),
+}
+PREVIEW_BIOMES = ("neutral", "enchanted_glade", "autumn_frost")
+
+
+# --- скачивание ---------------------------------------------------------
+
+def _get(url, path):
+    if not os.path.exists(path):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        req = urllib.request.Request(url, headers=UA)
+        with urllib.request.urlopen(req, timeout=120) as r, open(path + ".part", "wb") as f:
+            f.write(r.read())
+        os.replace(path + ".part", path)
+    return path
+
+
+def fetch_polyhaven(asset):
+    """-> {albedo, normal, ao, rough, height}: пути к PNG 1k; source_url."""
+    d = os.path.join(CACHE, "polyhaven", asset)
+    meta_path = _get(f"https://api.polyhaven.com/files/{asset}", os.path.join(d, "files.json"))
+    files = json.load(open(meta_path, encoding="utf-8"))
+    want = {"albedo": ["Diffuse"], "normal": ["nor_gl"], "ao": ["AO"], "rough": ["Rough"],
+            "height": ["Displacement"], "arm": ["arm"]}
+    maps = {}
+    for key, names in want.items():
+        for n in names:
+            entry = files.get(n, {}).get("1k", {}).get("png")
+            if entry:
+                maps[key] = _get(entry["url"], os.path.join(d, f"{key}.png"))
+                break
+    return maps, f"https://polyhaven.com/a/{asset}"
+
+
+def fetch_ambientcg(asset):
+    d = os.path.join(CACHE, "ambientcg", asset)
+    z = _get(f"https://ambientcg.com/get?file={asset}_1K-PNG.zip", os.path.join(d, f"{asset}_1K-PNG.zip"))
+    suffix = {"albedo": "_Color.png", "normal": "_NormalGL.png", "ao": "_AmbientOcclusion.png",
+              "rough": "_Roughness.png", "height": "_Displacement.png"}
+    maps = {}
+    with zipfile.ZipFile(z) as zf:
+        names = zf.namelist()
+        for key, suf in suffix.items():
+            # только ожидаемые файлы, по базовому имени, без путей из архива
+            m = next((n for n in names if os.path.basename(n) == f"{asset}_1K-PNG{suf}"), None)
+            if m:
+                p = os.path.join(d, f"{key}.png")
+                if not os.path.exists(p):
+                    with zf.open(m) as src, open(p, "wb") as dst:
+                        dst.write(src.read())
+                maps[key] = p
+    return maps, f"https://ambientcg.com/view?id={asset}"
+
+
+# --- пиксели ------------------------------------------------------------
+
+def read(path):
+    """Сырые значения из файла (без перевода цветовых пространств), (SIZE, SIZE, 4) float32."""
+    img = bpy.data.images.load(path, check_existing=False)
+    img.colorspace_settings.name = "Non-Color"
+    if tuple(img.size) != (SIZE, SIZE):
+        img.scale(SIZE, SIZE)
+    px = np.empty(SIZE * SIZE * 4, np.float32)
+    img.pixels.foreach_get(px)
+    bpy.data.images.remove(img)
+    return px.reshape(SIZE, SIZE, 4)
+
+
+def write(path, rgb):
+    img = bpy.data.images.new(os.path.basename(path), SIZE, SIZE, alpha=False)
+    img.colorspace_settings.name = "Non-Color"
+    px = np.ones((SIZE, SIZE, 4), np.float32)
+    px[..., :3] = np.clip(rgb, 0.0, 1.0)
+    img.pixels.foreach_set(px.ravel())
+    img.filepath_raw = path
+    img.file_format = "PNG"
+    img.save()
+    bpy.data.images.remove(img)
+
+
+def _lin(c):
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def _srgb(c):
+    c = np.clip(c, 0.0, None)
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(c, 1 / 2.4) - 0.055)
+
+
+def _Y_to_L(y):
+    f = np.where(y > 216 / 24389, np.cbrt(y), (24389 / 27 * y + 16) / 116)
+    return 116 * f - 16
+
+
+def _L_to_Y(L):
+    f = (L + 16) / 116
+    return np.where(f ** 3 > 216 / 24389, f ** 3, (116 * f - 16) * 27 / 24389)
+
+
+_LUM = np.array([0.2126, 0.7152, 0.0722], np.float32)
+
+
+def normalize_albedo(rgb, rules):
+    """Приводит albedo (sRGB) к правилам style.json → albedo с запасом от границ.
+
+    1. Яркость (Lab L): медиана в коридор, хвосты p2/p98 — в [L_min, L_max]
+       линейным сжатием контраста вокруг медианы. Цветность сохраняется:
+       линейный RGB умножается на Y'/Y.
+    2. Насыщенность (HSV S, p95) — смешиванием с серым той же яркости.
+    """
+    lo_m, hi_m = rules["lab_L_median_range"]
+    L_min, L_max, s_max = rules["lab_L_min"] + 3, rules["lab_L_max"] - 3, rules["hsv_s_max"] - 0.03
+    lin = _lin(rgb)
+    Y = np.maximum(lin @ _LUM, 1e-5)
+    L = _Y_to_L(Y)
+    p2, med, p98 = np.percentile(L, [2, 50, 98])
+    tgt = float(np.clip(med, lo_m + 4, hi_m - 4))
+    k = 1.0
+    if med - p2 > 1e-3:
+        k = min(k, (tgt - L_min) / (med - p2))
+    if p98 - med > 1e-3:
+        k = min(k, (L_max - tgt) / (p98 - med))
+    L2 = np.clip(tgt + (L - med) * k, 0, 100)
+    lin = lin * (_L_to_Y(L2) / Y)[..., None]
+    out = np.clip(_srgb(lin), 0, 1)
+
+    # смешивание с серым уменьшает HSV S не строго пропорционально — несколько проходов
+    gray = _srgb(_lin(out) @ _LUM)[..., None]
+    for _ in range(6):
+        mx, mn = out.max(-1), out.min(-1)
+        S = np.where(mx > 1e-4, (mx - mn) / np.maximum(mx, 1e-4), 0)
+        s95 = float(np.percentile(S, 95))
+        if s95 <= s_max:
+            break
+        out = np.clip(gray + (out - gray) * (s_max / s95), 0, 1)
+    return np.clip(out, 0, 1)
+
+
+def remap_range(x, lo, hi):
+    """p5..p95 карты → lo..hi пресета (форма сохраняется, абсолют — из style.json)."""
+    a, b = np.percentile(x, [5, 95])
+    t = (x - a) / max(b - a, 1e-4)
+    return np.clip(lo + t * (hi - lo), 0, 1)
+
+
+def build(set_id):
+    src, asset, preset = SETS[set_id]
+    maps, url = (fetch_polyhaven if src == "polyhaven" else fetch_ambientcg)(asset)
+    st = style.load()
+    d = os.path.join(OUT, set_id)
+    os.makedirs(d, exist_ok=True)
+
+    alb = read(maps["albedo"])[..., :3]
+    rules = dict(st["albedo"])
+    rules.pop("exceptions")
+    write(os.path.join(d, f"{set_id}_albedo.png"), normalize_albedo(alb, rules))
+
+    write(os.path.join(d, f"{set_id}_normal.png"), read(maps["normal"])[..., :3])
+
+    arm = read(maps["arm"]) if "arm" in maps else None
+    ao = read(maps["ao"])[..., 0] if "ao" in maps else (arm[..., 0] if arm is not None else
+                                                          np.ones((SIZE, SIZE), np.float32))
+    rough = read(maps["rough"])[..., 0] if "rough" in maps else arm[..., 1]
+    height = read(maps["height"])[..., 0] if "height" in maps else np.full((SIZE, SIZE), 0.5, np.float32)
+    lo, hi = st["materials"][preset]["roughness"]
+    hmin, hmax = float(height.min()), float(height.max())
+    height = (height - hmin) / max(hmax - hmin, 1e-4)
+    orm = np.stack([ao, remap_range(rough, lo, hi), height], -1)
+    write(os.path.join(d, f"{set_id}_orm.png"), orm)
+
+    tile_m = SIZE / st["texel_density_px_per_m"]["terrain"]
+    meta = {"id": set_id, "preset": preset, "tile_m": tile_m, "orm_b": "height",
+            "normal": "opengl", "source": url, "license": "CC0"}
+    with open(os.path.join(d, f"{set_id}.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    site = "Poly Haven" if src == "polyhaven" else "ambientCG"
+    with open(os.path.join(d, "LICENSE.txt"), "w", encoding="utf-8") as f:
+        f.write(f"{set_id}: на основе «{asset}» ({site}), лицензия CC0 1.0.\n"
+                f"Источник: {url}\nhttps://creativecommons.org/publicdomain/zero/1.0/\n"
+                "Изменения: яркость и насыщенность albedo приведены к style/style.json, "
+                "ORM собран из AO / Roughness / Displacement.\n")
+    print("built", set_id, "<-", url)
+
+
+# --- превью -------------------------------------------------------------
+
+def preview(ids):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    tile = SIZE / style.load()["texel_density_px_per_m"]["terrain"]
+    cols = 3
+    objs = []
+    for i, set_id in enumerate(ids):
+        r, c = divmod(i, cols)
+        # плитка 2×2 тайла, чтобы был виден шов
+        bpy.ops.mesh.primitive_plane_add(size=tile * 2, location=(c * (tile * 2 + 0.5), -r * (tile * 2 + 0.5), 0))
+        o = bpy.context.object
+        for uv in o.data.uv_layers.active.data:
+            uv.uv = (uv.uv[0] * 2, uv.uv[1] * 2)
+        d = os.path.join(OUT, set_id)
+        o.data.materials.append(style.material(
+            set_id, SETS[set_id][2],
+            albedo=os.path.join(d, f"{set_id}_albedo.png"),
+            normal=os.path.join(d, f"{set_id}_normal.png"),
+            orm=os.path.join(d, f"{set_id}_orm.png")))
+        objs.append(o)
+    os.makedirs(os.path.join(ROOT, "previews"), exist_ok=True)
+    for biome in PREVIEW_BIOMES:
+        cam = style.preview_scene(biome, resolution=(1024, 1024))
+        style.frame_objects(objs, cam, margin=0.75)
+        bpy.context.scene.render.filepath = os.path.join(ROOT, "previews", f"ground_{biome}.png")
+        bpy.ops.render.render(write_still=True)
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    ids = argv or list(SETS)
+    for set_id in ids:
+        build(set_id)
+    preview(list(SETS))
+
+
+main()

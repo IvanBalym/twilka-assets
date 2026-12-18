@@ -1,0 +1,9 @@
+{
+  "id": "rock_cliff_01",
+  "preset": "stone",
+  "tile_m": 4.0,
+  "orm_b": "height",
+  "normal": "opengl",
+  "source": "https://polyhaven.com/a/rock_wall_02",
+  "license": "CC0"
+}

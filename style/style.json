@@ -39,6 +39,7 @@
     "stone_wet":  { "roughness": [0.30, 0.50], "metallic": 0.0 },
     "moss":       { "roughness": [0.85, 1.00], "metallic": 0.0 },
     "dirt":       { "roughness": [0.80, 0.95], "metallic": 0.0 },
+    "grass":      { "roughness": [0.75, 0.90], "metallic": 0.0 },
     "mud_wet":    { "roughness": [0.25, 0.45], "metallic": 0.0 },
     "wood":       { "roughness": [0.70, 0.85], "metallic": 0.0 },
     "wood_old":   { "roughness": [0.80, 0.95], "metallic": 0.0 },

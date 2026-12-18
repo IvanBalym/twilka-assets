@@ -1,0 +1,9 @@
+{
+  "id": "ground_crypt_tiles",
+  "preset": "stone",
+  "tile_m": 4.0,
+  "orm_b": "height",
+  "normal": "opengl",
+  "source": "https://polyhaven.com/a/monastery_stone_floor",
+  "license": "CC0"
+}

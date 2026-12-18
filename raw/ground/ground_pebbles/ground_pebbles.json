@@ -1,0 +1,9 @@
+{
+  "id": "ground_pebbles",
+  "preset": "stone",
+  "tile_m": 4.0,
+  "orm_b": "height",
+  "normal": "opengl",
+  "source": "https://polyhaven.com/a/river_small_rocks",
+  "license": "CC0"
+}

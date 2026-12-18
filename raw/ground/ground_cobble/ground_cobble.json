@@ -1,0 +1,9 @@
+{
+  "id": "ground_cobble",
+  "preset": "stone",
+  "tile_m": 4.0,
+  "orm_b": "height",
+  "normal": "opengl",
+  "source": "https://polyhaven.com/a/cobblestone_floor_001",
+  "license": "CC0"
+}

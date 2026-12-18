@@ -1,0 +1,9 @@
+{
+  "id": "ground_dirt_path",
+  "preset": "dirt",
+  "tile_m": 4.0,
+  "orm_b": "height",
+  "normal": "opengl",
+  "source": "https://polyhaven.com/a/dirt_floor",
+  "license": "CC0"
+}

@@ -11,17 +11,19 @@
 - [x] `.gitignore` для `__pycache__`
 
 ## Шаг 1. Текстуры земли P0 (CC0: Poly Haven / ambientCG → приведение к style.json)
-- [ ] инструмент: скачивание + сборка albedo / normal (OpenGL) / ORM (B = height), 1024², `LICENSE.txt`
-- [ ] `ground_mud_wet`
-- [ ] `ground_pebbles`
-- [ ] `ground_forest_floor`
-- [ ] `ground_moss`
-- [ ] `ground_grass_short`
-- [ ] `ground_dirt_path`
-- [ ] `ground_cobble`
-- [ ] `ground_crypt_tiles`
-- [ ] `rock_cliff_01`
-- [ ] `style_check.py textures raw/ground` без FAIL, превью-лист
+Генератор: `tools/blender/ground_textures.py`, результат `raw/ground/<id>/` (albedo, normal GL,
+ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 256 px/м).
+- [x] инструмент: скачивание (кэш в `cache/`) + нормализация albedo по style.json + ORM
+- [x] `ground_mud_wet` ← Poly Haven brown_mud_02
+- [x] `ground_pebbles` ← Poly Haven river_small_rocks
+- [x] `ground_forest_floor` ← Poly Haven forest_leaves_04
+- [x] `ground_moss` ← ambientCG Moss002
+- [x] `ground_grass_short` ← ambientCG Grass004
+- [x] `ground_dirt_path` ← Poly Haven dirt_floor
+- [x] `ground_cobble` ← Poly Haven cobblestone_floor_001
+- [x] `ground_crypt_tiles` ← Poly Haven monastery_stone_floor
+- [x] `rock_cliff_01` ← Poly Haven rock_wall_02
+- [x] `style_check.py textures raw/ground` без FAIL, превью `previews/ground_{neutral,enchanted_glade,autumn_frost}.png`
 
 ## Шаг 2. HDRI P0 (3 шт., 1–2K)
 - [ ] ночь пасмурная, сумерки, лес днём

@@ -1,0 +1,9 @@
+{
+  "id": "ground_forest_floor",
+  "preset": "dirt",
+  "tile_m": 4.0,
+  "orm_b": "height",
+  "normal": "opengl",
+  "source": "https://polyhaven.com/a/forest_leaves_04",
+  "license": "CC0"
+}

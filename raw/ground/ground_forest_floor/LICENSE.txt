@@ -1,0 +1,4 @@
+ground_forest_floor: на основе «forest_leaves_04» (Poly Haven), лицензия CC0 1.0.
+Источник: https://polyhaven.com/a/forest_leaves_04
+https://creativecommons.org/publicdomain/zero/1.0/
+Изменения: яркость и насыщенность albedo приведены к style/style.json, ORM собран из AO / Roughness / Displacement.

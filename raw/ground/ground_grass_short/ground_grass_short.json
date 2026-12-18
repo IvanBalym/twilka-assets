@@ -1,0 +1,9 @@
+{
+  "id": "ground_grass_short",
+  "preset": "grass",
+  "tile_m": 4.0,
+  "orm_b": "height",
+  "normal": "opengl",
+  "source": "https://ambientcg.com/view?id=Grass004",
+  "license": "CC0"
+}

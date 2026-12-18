@@ -1,0 +1,4 @@
+rock_cliff_01: на основе «rock_wall_02» (Poly Haven), лицензия CC0 1.0.
+Источник: https://polyhaven.com/a/rock_wall_02
+https://creativecommons.org/publicdomain/zero/1.0/
+Изменения: яркость и насыщенность albedo приведены к style/style.json, ORM собран из AO / Roughness / Displacement.
