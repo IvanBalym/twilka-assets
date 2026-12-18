@@ -1,0 +1,1 @@
+LUT сгенерированы кодом (tools/blender/lut.py) по кадрам сцены и рефам docs/refs.

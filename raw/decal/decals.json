@@ -1,0 +1,27 @@
+{
+  "_doc": "Декали проецируются сверху на землю. Лужа — данные, листья — albedo под tint.",
+  "decal_puddle": {
+    "size_m": [
+      2.0,
+      2.0
+    ],
+    "channels": "R мокрота, G вода, B глубина, A покрытие",
+    "wet": "albedo × (1 − 0.45·R), roughness → 0.2·R",
+    "water": "где G > 0.5 — шейдер воды без толщи: отражение неба (docs/WATER.md), в дождь — water_ripple_flipbook"
+  },
+  "decal_leaves_scatter": {
+    "size_m": [
+      2.0,
+      2.0
+    ],
+    "alpha": "cutout 0.5",
+    "preset": "foliage",
+    "tint": "vegetation_tints: green (01), rust / rust_dark (осень), dead",
+    "variants": {
+      "01": "редкие",
+      "02": "густые",
+      "03": "полоса вдоль тропы"
+    }
+  },
+  "source": "сгенерировано кодом tools/blender/decals.py"
+}

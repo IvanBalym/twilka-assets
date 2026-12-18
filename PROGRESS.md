@@ -109,6 +109,11 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
       `waterfall_foam`, `water_splash_flipbook`, меши `water_waterfall_{S,M,L}_01` под модули обрыва
 - [x] рецепт шейдера для игры — `docs/WATER.md`, числа — `raw/water/water.json`;
       превью `preview_water.py`: река с водопадом в 4 биомах + видео `previews/water_village.mp4`
-- [ ] декали: `decal_puddle` ×3, `decal_leaves_scatter`
-- [ ] VFX P0 (13 текстур)
-- [ ] LUT: `storm_night`, `forest_green`, `autumn_frost`
+- [x] декали (`decals.py`): `decal_puddle` ×3 (маска: мокрота / вода / глубина),
+      `decal_leaves_scatter` ×3 (нейтральные под tint `vegetation_tints`), превью `previews/decal.png`
+- [x] VFX P0 (`vfx.py`, белые/серые): rain_streak, rain_splash, fog_noise, smoke_soft (8×8),
+      glow_dot, firefly, circle_cast, circle_target (по рефу), slash_arc ×2, impact_flash, spark,
+      dissolve_noise; сверх P0 — `fx_rune_marker` (руны в круге с осеннего рефа). Превью `previews/fx.png`
+- [x] LUT (`lut.py`, 33³ .cube): `storm_night`, `forest_green`, `autumn_frost` + `enchanted`, `crypt`,
+      `village_dusk`. По кадру сцены и рефу биома (тон, сплит-тон, насыщенность; наклон кривой
+      ограничен), без рефа — параметрически. До/после — `previews/lut_*.png`

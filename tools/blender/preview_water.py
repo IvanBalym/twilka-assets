@@ -1,6 +1,6 @@
 """Превью воды: река с водопадом с обрыва, омутом, мостом и причалом — шейдер как в игре.
 
-  "$BLENDER" -b --python-exit-code 1 -P tools/blender/preview_water.py [-- --anim [биом]]
+  "$BLENDER" -b --python-exit-code 1 -P tools/blender/preview_water.py [-- --anim [биом] | --biomes b1 b2 ...]
 
 Кадры: previews/water_<биом>.png для neutral, village, enchanted_glade, autumn_frost.
 --anim: previews/water_<биом>.mp4 (96 кадров, 4 с; рябь, пена, струя, каустика и флипбуки движутся).
@@ -340,6 +340,8 @@ def main():
     if anim:
         rest = [a for a in argv if not a.startswith("--")]
         biomes = (rest[0] if rest else "village",)
+    elif "--biomes" in argv:          # исходные кадры для LUT (tools/blender/lut.py)
+        biomes = tuple(a for a in argv[argv.index("--biomes") + 1:] if not a.startswith("--"))
     for biome in biomes:
         apply_materials(biome, terrain, water, water_up, wf, sprites)
         cam = style.preview_scene(biome, resolution=(1280, 960) if not anim else (960, 720))

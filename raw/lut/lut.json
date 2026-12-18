@@ -1,0 +1,109 @@
+{
+  "_doc": "LUT по биомам: применять к sRGB-кадру после тонмаппинга, до UI. 33³, .cube.",
+  "size": 33,
+  "strength": 0.75,
+  "luts": {
+    "enchanted": {
+      "biome": "enchanted_glade",
+      "method": "по рефу docs/refs/enchanted_glade.jpg",
+      "frame_L_before": [
+        30.6,
+        37.6
+      ],
+      "frame_L_after": [
+        27.4,
+        37.3
+      ],
+      "target_L": [
+        29,
+        50
+      ],
+      "note": "медиана ок; p95 зависит от содержимого кадра"
+    },
+    "forest_green": {
+      "biome": "deep_forest",
+      "method": "по рефу docs/refs/deep_forest.jpg",
+      "frame_L_before": [
+        24.2,
+        31.2
+      ],
+      "frame_L_after": [
+        21.3,
+        30.6
+      ],
+      "target_L": [
+        20,
+        41
+      ],
+      "note": "медиана ок; p95 зависит от содержимого кадра"
+    },
+    "autumn_frost": {
+      "biome": "autumn_frost",
+      "method": "по рефу docs/refs/autumn_frost.jpg",
+      "frame_L_before": [
+        33.8,
+        42.7
+      ],
+      "frame_L_after": [
+        25.6,
+        37.5
+      ],
+      "target_L": [
+        22,
+        64
+      ],
+      "note": "медиана ок; p95 зависит от содержимого кадра"
+    },
+    "storm_night": {
+      "biome": "storm_forest",
+      "method": "параметрический (рефа нет)",
+      "frame_L_before": [
+        17.3,
+        21.3
+      ],
+      "frame_L_after": [
+        17.0,
+        22.0
+      ],
+      "target_L": [
+        18,
+        45
+      ],
+      "note": "медиана ок; p95 зависит от содержимого кадра"
+    },
+    "village_dusk": {
+      "biome": "village",
+      "method": "по рефу docs/refs/village_overview.jpg",
+      "frame_L_before": [
+        24.6,
+        32.2
+      ],
+      "frame_L_after": [
+        24.4,
+        34.7
+      ],
+      "target_L": [
+        24,
+        44
+      ],
+      "note": "медиана ок; p95 зависит от содержимого кадра"
+    },
+    "crypt": {
+      "biome": "crypt_approach",
+      "method": "параметрический (рефа нет)",
+      "frame_L_before": [
+        17.1,
+        21.7
+      ],
+      "frame_L_after": [
+        17.2,
+        23.2
+      ],
+      "target_L": [
+        17,
+        42
+      ],
+      "note": "медиана ок; p95 зависит от содержимого кадра"
+    }
+  }
+}
