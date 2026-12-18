@@ -19,6 +19,7 @@ import style  # noqa: E402
 
 ROOT = style._ROOT
 BIOMES = ("neutral", "enchanted_glade", "autumn_frost")
+EXTRA_BIOMES = {"bld": ("village",)}  # категории со своим биомом-рефом
 
 
 def args():
@@ -184,7 +185,7 @@ def main():
                                            orm=os.path.join(gd, f"{ground_id}_orm.png")))
 
     os.makedirs(os.path.join(ROOT, "previews"), exist_ok=True)
-    for biome in BIOMES:
+    for biome in BIOMES + EXTRA_BIOMES.get(cat, ()):
         cam = style.preview_scene(biome, resolution=(1280, 960))
         style.frame_objects(all_objs, cam, margin=1.0)
         style.apply_biome_tint(biome)

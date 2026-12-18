@@ -73,6 +73,7 @@
     "roof_slate_tint": "#c4ccd4",
     "thatch_tint": "#d2c6b0",
     "window_dark": "#2a2622",
+    "log_tint": "#b4aa9c",
     "_bld_doc": "*_tint — множители поверх tiling-наборов raw/tex (постройки); timber — тёмный брус фахверка из того же набора досок",
     "_stone_doc": "stone_tint — множитель поверх triplanar-текстуры камня (холодный, почти белый)",
     "bark_dead": "#7d756b",
