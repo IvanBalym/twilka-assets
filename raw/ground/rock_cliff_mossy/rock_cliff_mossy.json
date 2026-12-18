@@ -1,0 +1,9 @@
+{
+  "id": "rock_cliff_mossy",
+  "preset": "stone",
+  "tile_m": 4.0,
+  "orm_b": "height",
+  "normal": "opengl",
+  "source": "https://polyhaven.com/a/mossy_rock",
+  "license": "CC0"
+}

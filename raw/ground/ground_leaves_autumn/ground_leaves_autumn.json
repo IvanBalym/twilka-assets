@@ -1,0 +1,9 @@
+{
+  "id": "ground_leaves_autumn",
+  "preset": "dirt",
+  "tile_m": 4.0,
+  "orm_b": "height",
+  "normal": "opengl",
+  "source": "https://polyhaven.com/a/dry_decay_leaves",
+  "license": "CC0"
+}

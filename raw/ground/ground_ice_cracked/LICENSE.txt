@@ -1,0 +1,4 @@
+ground_ice_cracked: на основе «Ice004» (ambientCG), лицензия CC0 1.0.
+Источник: https://ambientcg.com/view?id=Ice004
+https://creativecommons.org/publicdomain/zero/1.0/
+Изменения: яркость и насыщенность albedo приведены к style/style.json, ORM собран из AO / Roughness / Displacement. Маски (cracks) посчитаны из albedo.

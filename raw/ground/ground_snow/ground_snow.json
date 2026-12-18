@@ -1,0 +1,9 @@
+{
+  "id": "ground_snow",
+  "preset": "snow",
+  "tile_m": 4.0,
+  "orm_b": "height",
+  "normal": "opengl",
+  "source": "https://polyhaven.com/a/snow_02",
+  "license": "CC0"
+}

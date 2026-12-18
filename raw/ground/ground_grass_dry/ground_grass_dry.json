@@ -1,0 +1,9 @@
+{
+  "id": "ground_grass_dry",
+  "preset": "grass",
+  "tile_m": 4.0,
+  "orm_b": "height",
+  "normal": "opengl",
+  "source": "https://polyhaven.com/a/withered_grass",
+  "license": "CC0"
+}

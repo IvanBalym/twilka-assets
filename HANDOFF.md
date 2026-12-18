@@ -3,7 +3,10 @@
 Новая сессия: «git pull, прочитай CLAUDE.md, HANDOFF.md и PROGRESS.md, продолжаем».
 Правило: после каждого шага — коммит и push в main.
 
-## Состояние на 2026-12-18
+## Состояние на 2026-12-19
+Итерация 2 (P1) начата, план — в конце PROGRESS.md. Шаг 1 (текстуры земли P1, 7 наборов + маска трещин льда) готов.
+
+## Итерация 1 (2026-12-18)
 Итерация 1 (P0 окружения, шаги 0–8) закрыта, все пункты PROGRESS.md отмечены.
 `python3 tools/validate.py raw` и `style_check.py -- textures raw` — 0 ошибок.
 
@@ -22,7 +25,7 @@
 - Глубина воды в превью запечена в сетку; в игре — буфер глубины (см. docs/WATER.md).
 - VFX P1 не сделаны: fx_lightning, fx_leaf_falling, fx_snowflake, fx_godray, fx_circle_portal,
   fx_vortex, fx_beam, fx_electric_arc, fx_shadow_wisp, fx_ghost_trail, fx_ooze_drip.
-  Декали P1: decal_cracks, decal_roots, decal_blood_ooze. Вода P1/P2: ice_cracks_mask.
+  Декали P1: decal_cracks, decal_roots, decal_blood_ooze. Вода P1/P2: ice_cracks_mask — сделана в итерации 2 (`ground_ice_cracked_cracks.png`).
 - Замок на возвышении (P1, кроме ворот) — docs/ASSETS.md.
 - Мелочи: часть пропов/рун/надгробий легче минимального бюджета (только warn);
   bld_house_M_02 1539 tris (warn < 2000); цвет обрыва — серый скан, можно сменить.

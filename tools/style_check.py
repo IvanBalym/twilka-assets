@@ -52,13 +52,16 @@ def hsv_s(rgb):
 
 
 def albedo_rules(name):
+    """Правила albedo для файла: база style.json → albedo + исключения по имени (match / skip_prefix)."""
     base = dict(STYLE["albedo"])
     exc = base.pop("exceptions")
-    n = name.lower()
-    for key, words in (("snow", ["snow"]), ("ice", ["ice"]), ("charcoal_ooze", ["ooze", "charcoal"]),
-                       ("foliage_tintable", ["foliage", "leaf", "leaves", "needle", "veg_"])):
-        if any(w in n for w in words):
-            base.update(exc[key])
+    n = os.path.basename(name).lower()
+    for key, rule in exc.items():
+        if key.startswith("_") or not any(w in n for w in rule["match"]):
+            continue
+        if any(n.startswith(p) for p in rule.get("skip_prefix", ())):
+            continue
+        base.update({k: v for k, v in rule.items() if k not in ("match", "skip_prefix")})
     return base
 
 

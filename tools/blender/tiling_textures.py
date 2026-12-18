@@ -1,6 +1,7 @@
 """Тайлящиеся PBR-наборы: CC0-сканы (Poly Haven, ambientCG), приведённые к style.json.
 
-  "$BLENDER" -b --python-exit-code 1 -P tools/blender/tiling_textures.py [-- id ...]
+  "$BLENDER" -b --python-exit-code 1 -P tools/blender/tiling_textures.py [-- id ...] [--preview]
+  --preview — только превью категорий этих наборов, без пересборки
 
 Категории:
   ground  текстуры земли и скал (terrain, triplanar камней)
@@ -12,6 +13,7 @@
   raw/<кат>/<id>/<id>_albedo.png   sRGB, яркость и насыщенность по style.json → albedo
   raw/<кат>/<id>/<id>_normal.png   OpenGL (Y+)
   raw/<кат>/<id>/<id>_orm.png      R = AO, G = roughness (в диапазоне пресета), B = height
+  raw/<кат>/<id>/<id>_<маска>.png  доп. маски некоторых наборов (MASKS: трещины льда)
   raw/<кат>/<id>/<id>.json         источник, пресет, размер тайла в метрах
   raw/<кат>/<id>/LICENSE.txt       CC0 + ссылка на источник
 Исходники кэшируются в cache/ground/ (в git не идут).
@@ -29,7 +31,9 @@ import bpy
 import numpy as np
 
 sys.path.append(os.path.join(os.path.dirname(__file__), "lib"))
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 import style  # noqa: E402
+from style_check import albedo_rules  # noqa: E402  — те же правила, что у проверки
 
 ROOT = style._ROOT
 CACHE = os.path.join(ROOT, "cache", "ground")
@@ -47,6 +51,14 @@ SETS = {
     "ground_cobble":        ("ground", "polyhaven", "cobblestone_floor_001", "stone"),
     "ground_crypt_tiles":   ("ground", "polyhaven", "monastery_stone_floor", "stone"),
     "rock_cliff_01":        ("ground", "ambientcg", "Rock014", "stone"),
+    # P1: осенний ельник у замёрзшего озера (docs/refs/autumn_frost.jpg), лес
+    "rock_cliff_mossy":     ("ground", "polyhaven", "mossy_rock", "stone"),
+    "ground_leaves_autumn": ("ground", "polyhaven", "dry_decay_leaves", "dirt"),
+    "ground_grass_dry":     ("ground", "polyhaven", "withered_grass", "grass"),
+    "ground_snow":          ("ground", "polyhaven", "snow_02", "snow"),
+    "ground_ice_cracked":   ("ground", "ambientcg", "Ice004", "ice"),
+    "ground_frost":         ("ground", "ambientcg", "Snow013", "snow"),
+    "ground_sand_shore":    ("ground", "polyhaven", "damp_beach_sand", "sand_wet"),
     # постройки деревни (docs/refs/village_overview.jpg)
     "tex_wood_planks":      ("tex", "polyhaven", "old_planks_02", "wood_old"),
     "tex_plaster":          ("tex", "polyhaven", "painted_plaster_wall", "plaster"),
@@ -211,9 +223,15 @@ def build(set_id):
     os.makedirs(d, exist_ok=True)
 
     alb = read(maps["albedo"])[..., :3]
-    rules = dict(st["albedo"])
-    rules.pop("exceptions")
-    write(os.path.join(d, f"{set_id}_albedo.png"), normalize_albedo(alb, rules))
+    rules = albedo_rules(f"{set_id}_albedo.png")
+    alb = normalize_albedo(alb, rules)
+    write(os.path.join(d, f"{set_id}_albedo.png"), alb)
+    masks = {}
+    if set_id in MASKS:
+        suf, fn, desc = MASKS[set_id]
+        m = fn(alb)
+        write(os.path.join(d, f"{set_id}_{suf}.png"), np.repeat(m[..., None], 3, -1))
+        masks[suf] = {"file": f"{set_id}_{suf}.png", "desc": desc}
 
     write(os.path.join(d, f"{set_id}_normal.png"), read(maps["normal"])[..., :3])
 
@@ -231,6 +249,8 @@ def build(set_id):
     tile_m = SIZE / st["texel_density_px_per_m"][DENSITY[cat]]
     meta = {"id": set_id, "preset": preset, "tile_m": tile_m, "orm_b": "height",
             "normal": "opengl", "source": url, "license": "CC0"}
+    if masks:
+        meta["masks"] = masks
     with open(os.path.join(d, f"{set_id}.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
         f.write("\n")
@@ -239,8 +259,35 @@ def build(set_id):
         f.write(f"{set_id}: на основе «{asset}» ({site}), лицензия CC0 1.0.\n"
                 f"Источник: {url}\nhttps://creativecommons.org/publicdomain/zero/1.0/\n"
                 "Изменения: яркость и насыщенность albedo приведены к style/style.json, "
-                "ORM собран из AO / Roughness / Displacement.\n")
+                "ORM собран из AO / Roughness / Displacement."
+                + (" Маски (" + ", ".join(masks) + ") посчитаны из albedo." if masks else "") + "\n")
     print("built", set_id, "<-", url)
+
+
+# --- маски сверх PBR ----------------------------------------------------
+
+def _gblur_wrap(x, sigma):
+    """Гауссово размытие с заворотом краёв (через FFT): тайлинг сохраняется."""
+    h, w = x.shape
+    ky = np.fft.fftfreq(h)[:, None]
+    kx = np.fft.fftfreq(w)[None, :]
+    return np.real(np.fft.ifft2(np.fft.fft2(x) * np.exp(-2 * (np.pi * sigma) ** 2 * (ky ** 2 + kx ** 2))))
+
+
+def cracks_mask(albedo):
+    """Трещины льда — светлые прожилки: высокие частоты яркости albedo → маска 0..1.
+    В игре: блики/иней по трещинам, растрескивание под шагами (docs/ASSETS.md, ice_cracks_mask)."""
+    L = albedo @ _LUM
+    hp = L - _gblur_wrap(L, 4.0)
+    hp = hp / max(float(np.percentile(np.abs(hp), 99)), 1e-4)
+    t = np.clip((hp - 0.15) / 0.45, 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+# id набора: (суффикс файла, функция от нормализованного albedo, описание для json)
+MASKS = {
+    "ground_ice_cracked": ("cracks", cracks_mask, "маска трещин (R=G=B), 1 = трещина"),
+}
 
 
 # --- превью -------------------------------------------------------------
@@ -249,7 +296,7 @@ def preview(cat):
     ids = [k for k, v in SETS.items() if v[0] == cat]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     tile = SIZE / style.load()["texel_density_px_per_m"][DENSITY[cat]]
-    cols = 3
+    cols = 4
     objs = []
     for i, set_id in enumerate(ids):
         r, c = divmod(i, cols)
@@ -268,16 +315,18 @@ def preview(cat):
     os.makedirs(os.path.join(ROOT, "previews"), exist_ok=True)
     for biome in PREVIEW_BIOMES:
         cam = style.preview_scene(biome, resolution=(1024, 1024))
-        style.frame_objects(objs, cam, margin=0.75)
+        style.frame_objects(objs, cam, margin=0.9)
         bpy.context.scene.render.filepath = os.path.join(ROOT, "previews", f"{cat}_{biome}.png")
         bpy.ops.render.render(write_still=True)
 
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    ids = argv or list(SETS)
+    only_preview = "--preview" in argv
+    ids = [a for a in argv if a != "--preview"] or list(SETS)
     for set_id in ids:
-        build(set_id)
+        if not only_preview:
+            build(set_id)
     for cat in sorted({SETS[i][0] for i in ids}):
         preview(cat)
 

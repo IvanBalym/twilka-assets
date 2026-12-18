@@ -117,3 +117,40 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] LUT (`lut.py`, 33³ .cube): `storm_night`, `forest_green`, `autumn_frost` + `enchanted`, `crypt`,
       `village_dusk`. По кадру сцены и рефу биома (тон, сплит-тон, насыщенность; наклон кривой
       ограничен), без рефа — параметрически. До/после — `previews/lut_*.png`
+
+---
+
+# PROGRESS — итерация 2
+
+Объём: **P1** окружения из `docs/ASSETS.md`, по биомам. Первым идёт `autumn_frost` (есть реф),
+затем `deep_forest`, потом замок и остаток VFX/декалей. Персонажи по-прежнему вне скоупа.
+
+## Шаг 1. Текстуры земли P1
+`tiling_textures.py`; правила albedo теперь общие с `style_check.albedo_rules`. Исключения в
+`style.json → albedo.exceptions` сопоставляются по `match`/`skip_prefix`, у снега, инея и льда
+свой коридор медианы. Новый пресет `sand_wet`. Режим `-- <id> --preview` перерисовывает только превью.
+- [x] `rock_cliff_mossy` ← Poly Haven mossy_rock
+- [x] `ground_leaves_autumn` ← Poly Haven dry_decay_leaves (цветной, без tint: правило `foliage_tintable` на `ground_*` не действует)
+- [x] `ground_grass_dry` ← Poly Haven withered_grass
+- [x] `ground_snow` ← Poly Haven snow_02
+- [x] `ground_ice_cracked` ← ambientCG Ice004 + маска `_cracks.png` (это и есть `ice_cracks_mask` из раздела воды)
+- [x] `ground_frost` ← ambientCG Snow013
+- [x] `ground_sand_shore` ← Poly Haven damp_beach_sand
+- [x] validate / style_check без ошибок, превью `previews/ground_*.png` (4 колонки, 16 наборов)
+
+## Шаг 2. Осенний биом: модели
+- [ ] `ice_chunk` ×3, `snow_drift` ×2, `rock_shore` ×3
+- [ ] `veg_reeds` ×2, `veg_log` ×2, `veg_stump` ×2, `veg_branches` ×3, `veg_mushroom` ×2
+- [ ] превью-сцена берега замёрзшего озера по `docs/refs/autumn_frost.jpg`
+
+## Шаг 3. Зелёный лес P1
+- [ ] `veg_oak` ×3, `veg_roots` ×3, `veg_groundcover` ×2, `veg_flower` ×6, `veg_lilypad` ×2
+- [ ] `rock_terrace_block` ×4
+
+## Шаг 4. Замок на возвышении P1
+- [ ] `bld_castle_wall` ×4, `bld_castle_tower` ×2, `bld_castle_keep`
+
+## Шаг 5. VFX и декали P1
+- [ ] fx_lightning, fx_leaf_falling, fx_snowflake, fx_godray, fx_circle_portal, fx_vortex, fx_beam,
+      fx_electric_arc, fx_shadow_wisp, fx_ghost_trail, fx_ooze_drip
+- [ ] decal_cracks, decal_roots, decal_blood_ooze

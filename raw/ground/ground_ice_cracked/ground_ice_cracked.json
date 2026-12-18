@@ -1,0 +1,15 @@
+{
+  "id": "ground_ice_cracked",
+  "preset": "ice",
+  "tile_m": 4.0,
+  "orm_b": "height",
+  "normal": "opengl",
+  "source": "https://ambientcg.com/view?id=Ice004",
+  "license": "CC0",
+  "masks": {
+    "cracks": {
+      "file": "ground_ice_cracked_cracks.png",
+      "desc": "маска трещин (R=G=B), 1 = трещина"
+    }
+  }
+}

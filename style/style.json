@@ -58,10 +58,13 @@
     "hsv_s_max": 0.55,
     "baked_ao_max_darkening": 0.2,
     "exceptions": {
-      "snow": { "lab_L_max": 92 },
-      "ice": { "lab_L_max": 88 },
-      "charcoal_ooze": { "lab_L_min": 8 },
-      "foliage_tintable": { "hsv_s_max": 0.25, "lab_L_median_range": [55, 75] }
+      "_doc": "Применяются по имени файла: match — подстроки, skip_prefix — имена-исключения. Следующее правило перекрывает предыдущее.",
+      "snow": { "match": ["snow"], "lab_L_max": 92, "lab_L_median_range": [62, 85] },
+      "frost": { "match": ["frost"], "lab_L_max": 88, "lab_L_median_range": [50, 72] },
+      "ice": { "match": ["ice"], "lab_L_max": 88, "lab_L_median_range": [45, 72] },
+      "charcoal_ooze": { "match": ["ooze", "charcoal"], "lab_L_min": 8 },
+      "foliage_tintable": { "match": ["foliage", "leaf", "leaves", "needle", "veg_"], "skip_prefix": ["ground_"],
+                            "hsv_s_max": 0.25, "lab_L_median_range": [55, 75] }
     }
   },
 
@@ -106,6 +109,7 @@
     "dirt":       { "roughness": [0.80, 0.95], "metallic": 0.0 },
     "grass":      { "roughness": [0.75, 0.90], "metallic": 0.0 },
     "mud_wet":    { "roughness": [0.25, 0.45], "metallic": 0.0 },
+    "sand_wet":   { "roughness": [0.45, 0.7], "metallic": 0.0 },
     "wood":       { "roughness": [0.70, 0.85], "metallic": 0.0 },
     "wood_old":   { "roughness": [0.80, 0.95], "metallic": 0.0 },
     "foliage":    { "roughness": [0.60, 0.75], "metallic": 0.0, "alpha": "cutout", "alpha_cutoff": 0.5, "double_sided": true },
