@@ -1,0 +1,29 @@
+# Передача между сессиями
+
+Новая сессия: «git pull, прочитай CLAUDE.md, HANDOFF.md и PROGRESS.md, продолжаем».
+Правило: после каждого шага — коммит и push в main.
+
+## Состояние на 2026-12-18
+Итерация 1 (P0 окружения, шаги 0–8) закрыта, все пункты PROGRESS.md отмечены.
+`python3 tools/validate.py raw` и `style_check.py -- textures raw` — 0 ошибок.
+
+Последнее (шаг 8):
+- вода `tools/blender/water.py` → `raw/water/` (FFT-рябь, пена, каустика, дождь, водопады S/M/L);
+  превью `tools/blender/preview_water.py` (+ `-- --anim village`, `-- --biomes ...`);
+  шейдер превью — `lib/style.py` (`water_material`, `waterfall_material`, `flipbook_material`,
+  `splat_material`); рецепт для игры — `docs/WATER.md`, числа — `raw/water/water.json`;
+- декали `decals.py` → `raw/decal/`, VFX `vfx.py` → `raw/fx/`, LUT `lut.py` → `raw/lut/`;
+- листы текстур `preview_sheet.py -- --all`; общий 2D-код `lib/img.py`.
+
+## Отложено / открыто
+- Шейдер воды в игре (репо twilka) не собран и на телефоне не проверен — главный следующий шаг.
+- LUT подогнаны по тестовой сцене: медиана L = цель, p95 ниже (на рефах лёд/свечение).
+  Перепроверить на скриншотах игры: `style_check.py -- frame shot.png --biome X`, при нужде `lut.py`.
+- Глубина воды в превью запечена в сетку; в игре — буфер глубины (см. docs/WATER.md).
+- VFX P1 не сделаны: fx_lightning, fx_leaf_falling, fx_snowflake, fx_godray, fx_circle_portal,
+  fx_vortex, fx_beam, fx_electric_arc, fx_shadow_wisp, fx_ghost_trail, fx_ooze_drip.
+  Декали P1: decal_cracks, decal_roots, decal_blood_ooze. Вода P1/P2: ice_cracks_mask.
+- Замок на возвышении (P1, кроме ворот) — docs/ASSETS.md.
+- Мелочи: часть пропов/рун/надгробий легче минимального бюджета (только warn);
+  bld_house_M_02 1539 tris (warn < 2000); цвет обрыва — серый скан, можно сменить.
+- Живой Blender (MCP) упал при сборке сцены — перезапустить для интерактивных проверок.
