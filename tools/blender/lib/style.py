@@ -408,3 +408,362 @@ def apply_biome_tint(biome):
                 _sock(node.inputs, "A").default_value = bsdf.inputs["Base Color"].default_value
             nt.links.new(_sock(node.outputs, "Result"), bsdf.inputs["Base Color"])
         _sock(node.inputs, "B").default_value = tint
+
+
+# --- вода и сплат земли (превью; рецепт шейдера игры — docs/WATER.md) ----------
+
+def _img(nt, path, non_color=True, loc=(0, 0)):
+    t = nt.nodes.new("ShaderNodeTexImage")
+    t.image = bpy.data.images.load(path, check_existing=True)
+    if non_color:
+        t.image.colorspace_settings.name = "Non-Color"
+    t.location = loc
+    return t
+
+
+def _math(nt, op, a=None, b=None, loc=(0, 0), clamp=False):
+    m = nt.nodes.new("ShaderNodeMath")
+    m.operation = op
+    m.use_clamp = clamp
+    m.location = loc
+    for i, v in enumerate((a, b)):
+        if v is None:
+            continue
+        if isinstance(v, (int, float)):
+            m.inputs[i].default_value = v
+        else:
+            nt.links.new(v, m.inputs[i])
+    return m.outputs[0]
+
+
+def _vmath(nt, op, a=None, b=None, scale=None):
+    m = nt.nodes.new("ShaderNodeVectorMath")
+    m.operation = op
+    for i, v in enumerate((a, b)):
+        if v is None:
+            continue
+        if isinstance(v, (tuple, list)):
+            m.inputs[i].default_value = v
+        else:
+            nt.links.new(v, m.inputs[i])
+    if scale is not None:
+        m.inputs["Scale"].default_value = scale
+    return m.outputs["Value"] if op in ("DOT_PRODUCT", "LENGTH", "DISTANCE") else m.outputs["Vector"]
+
+
+def _attr(nt, name, kind="Fac"):
+    a = nt.nodes.new("ShaderNodeAttribute")
+    a.attribute_name = name
+    return a.outputs[kind]
+
+
+def _uv_scaled(nt, scale, offset_driver=None, uv_map="UVMap", speed=(0.0, 0.0)):
+    """UV / scale + speed × время (время — значение узла 'Time' материала, ведётся драйвером кадра)."""
+    uv = nt.nodes.new("ShaderNodeUVMap")
+    uv.uv_map = uv_map
+    v = _vmath(nt, "SCALE", uv.outputs["UV"], scale=1.0 / scale)
+    if any(speed):
+        t = _time(nt)
+        sh = _vmath(nt, "MULTIPLY", (speed[0], speed[1], 0.0))
+        nt.links.new(_comb(nt, t, t, 0.0), sh.node.inputs[1])
+        v = _vmath(nt, "ADD", v, sh)
+    return v
+
+
+def _comb(nt, x, y, z):
+    c = nt.nodes.new("ShaderNodeCombineXYZ")
+    for i, v in enumerate((x, y, z)):
+        if isinstance(v, (int, float)):
+            c.inputs[i].default_value = v
+        else:
+            nt.links.new(v, c.inputs[i])
+    return c.outputs[0]
+
+
+def _time(nt):
+    """Секунды анимации: узел Value 'Time' с драйвером frame / fps."""
+    n = nt.nodes.get("Time")
+    if n is None:
+        n = nt.nodes.new("ShaderNodeValue")
+        n.name = n.label = "Time"
+        d = n.outputs[0].driver_add("default_value").driver
+        d.expression = "frame / 24.0"
+    return n.outputs[0]
+
+
+def _mix_rgb(nt, fac, a, b, blend="MIX"):
+    m = nt.nodes.new("ShaderNodeMix")
+    m.data_type, m.blend_type = "RGBA", blend
+    for sock, v in ((_sock(m.inputs, "Factor", "VALUE"), fac), (_sock(m.inputs, "A"), a), (_sock(m.inputs, "B"), b)):
+        if isinstance(v, (int, float)):
+            sock.default_value = v
+        elif isinstance(v, tuple):
+            sock.default_value = v
+        else:
+            nt.links.new(v, sock)
+    return _sock(m.outputs, "Result")
+
+
+def splat_material(name, set_ids, weights_attr="Splat", tile_m=4.0):
+    """Земля из 2–3 наборов raw/ground, смешанных по каналам R, G атрибута weights_attr
+    (как сплат-карта террейна в игре). UV — по миру (Object XY / tile_m)."""
+    mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    co = nt.nodes.new("ShaderNodeTexCoord")
+    uv = _vmath(nt, "SCALE", co.outputs["Object"], scale=1.0 / tile_m)
+    w = nt.nodes.new("ShaderNodeSeparateColor")
+    vc = nt.nodes.new("ShaderNodeVertexColor")
+    vc.layer_name = weights_attr
+    nt.links.new(vc.outputs["Color"], w.inputs["Color"])
+    alb = nrm = rgh = None
+    for i, sid in enumerate(set_ids):
+        d = os.path.join(_ROOT, "raw", "ground", sid)
+        ta = _img(nt, os.path.join(d, f"{sid}_albedo.png"), non_color=False)
+        tn = _img(nt, os.path.join(d, f"{sid}_normal.png"))
+        to = _img(nt, os.path.join(d, f"{sid}_orm.png"))
+        for t in (ta, tn, to):
+            nt.links.new(uv, t.inputs["Vector"])
+        so = nt.nodes.new("ShaderNodeSeparateColor")
+        nt.links.new(to.outputs["Color"], so.inputs["Color"])
+        if i == 0:
+            alb, nrm, rgh = ta.outputs["Color"], tn.outputs["Color"], so.outputs["Green"]
+        else:
+            f = w.outputs[("Red", "Green", "Blue")[i - 1]]
+            alb = _mix_rgb(nt, f, alb, ta.outputs["Color"])
+            nrm = _mix_rgb(nt, f, nrm, tn.outputs["Color"])
+            rgh = _mix_rgb(nt, f, rgh, so.outputs["Green"])
+    nm = nt.nodes.new("ShaderNodeNormalMap")
+    nm.space = "OBJECT" if False else "TANGENT"
+    nt.links.new(nrm, nm.inputs["Color"])
+    # UV для касательных: у сетки террейна UV = XY / tile_m (делает генератор сцены)
+    nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
+    nt.links.new(alb, bsdf.inputs["Base Color"])
+    nt.links.new(rgh if rgh.type != "RGBA" else _math(nt, "ADD", rgh, 0.0), bsdf.inputs["Roughness"])
+    mat["preset"] = "terrain_splat"
+    return mat, bsdf
+
+
+def hdri_for_biome(biome):
+    """Путь к HDRI отражений биома (raw/hdri/*.json → biomes), иначе первый по алфавиту."""
+    d = os.path.join(_ROOT, "raw", "hdri")
+    files = sorted(f for f in os.listdir(d) if f.endswith(".json"))
+    for f in files:
+        j = json.load(open(os.path.join(d, f), encoding="utf-8"))
+        if biome in j.get("biomes", []):
+            return os.path.join(d, j["id"] + ".hdr")
+    return os.path.join(d, json.load(open(os.path.join(d, files[0]), encoding="utf-8"))["id"] + ".hdr")
+
+
+def _lum(c):
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def water_material(name, biome, depth_attr="Depth", foam_attr="Foam"):
+    """Вода как в шейдере игры (docs/WATER.md), для превью в Eevee.
+
+    Сетка: UV = метры вдоль/поперёк течения (V — по течению), атрибуты точек
+    depth_attr (глубина до дна, м; в игре — из буфера глубины) и foam_attr (0..1, пена
+    у водопада и камней; в игре — маска/вершинный цвет).
+      нормаль   = две normal-карты ряби со скроллом (whiteout-смешение)
+      отражение = HDRI биома по reflect(взгляд, нормаль) × френель (Шлик, f0 из water.json:
+                  0.035 — чуть выше физических 0.02, чтобы небо читалось с игровой камеры),
+                  приглушено к цвету неба биома; блик солнца — спекуляр
+      толща     = shallow→deep по exp(−глубина/depth_color_m); непрозрачность по глубине
+      пена      = water_foam × (берег + foam_attr), порог по маске — рваный край
+    """
+    st = load()
+    W = json.load(open(os.path.join(_ROOT, "raw", "water", "water.json"), encoding="utf-8"))
+    S = W["surface"]
+    wc = st["biomes"][biome].get("water") or st["biomes"]["neutral"]["water"]
+    L = st["biomes"][biome]["lighting"]
+    p = st["materials"]["water"]
+    wd = os.path.join(_ROOT, "raw", "water")
+
+    mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+
+    # --- нормаль
+    def nmap(tex, key):
+        t = _img(nt, os.path.join(wd, tex + ".png"))
+        nt.links.new(_uv_scaled(nt, S[key]["tile_m"], speed=S[key]["scroll"]), t.inputs["Vector"])
+        v = _vmath(nt, "MULTIPLY_ADD", t.outputs["Color"], (2.0, 2.0, 2.0))
+        v.node.inputs[2].default_value = (-1.0, -1.0, -1.0)
+        return v
+    n1, n2 = nmap("water_normal_01", "normal_01"), nmap("water_normal_02", "normal_02")
+    s1 = nt.nodes.new("ShaderNodeSeparateXYZ")
+    s2 = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(n1, s1.inputs[0])
+    nt.links.new(n2, s2.inputs[0])
+    k = S["normal_strength"]
+    nx = _math(nt, "MULTIPLY", _math(nt, "ADD", s1.outputs[0], s2.outputs[0]), k)
+    ny = _math(nt, "MULTIPLY", _math(nt, "ADD", s1.outputs[1], s2.outputs[1]), k)
+    nz = _math(nt, "MULTIPLY", s1.outputs[2], s2.outputs[2])
+    tn = _vmath(nt, "NORMALIZE", _comb(nt, nx, ny, nz))
+    tn01 = _vmath(nt, "MULTIPLY_ADD", tn, (0.5, 0.5, 0.5))
+    tn01.node.inputs[2].default_value = (0.5, 0.5, 0.5)
+    nm = nt.nodes.new("ShaderNodeNormalMap")
+    nm.uv_map = "UVMap"
+    nt.links.new(tn01, nm.inputs["Color"])
+    N = nm.outputs["Normal"]
+
+    # --- глубина, френель
+    depth = _math(nt, "MAXIMUM", _attr(nt, depth_attr), 0.0)
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    ndv = _math(nt, "MAXIMUM", _vmath(nt, "DOT_PRODUCT", N, geo.outputs["Incoming"]), 0.0)
+    f0 = S["f0"]
+    fres = _math(nt, "MULTIPLY_ADD", _math(nt, "POWER", _math(nt, "SUBTRACT", 1.0, ndv), S["fresnel_power"]),
+                 1 - f0)
+    fres.node.inputs[2].default_value = f0
+
+    # --- отражение HDRI
+    hdr = hdri_for_biome(biome)
+    env = nt.nodes.new("ShaderNodeTexEnvironment")
+    env.image = bpy.data.images.load(hdr, check_existing=True)
+    rv = _vmath(nt, "REFLECT", _vmath(nt, "SCALE", geo.outputs["Incoming"], scale=-1.0), N)
+    nt.links.new(rv, env.inputs["Vector"])
+    # яркость: медиана HDRI → яркость неба биома × 1.6, цвет — 60% к небу
+    import numpy as _np
+    im = env.image
+    px = _np.empty(im.size[0] * im.size[1] * 4, _np.float32)
+    im.pixels.foreach_get(px)
+    px = px.reshape(-1, 4)[::16, :3]
+    med = float(_np.median(px @ _np.array([0.2126, 0.7152, 0.0722], _np.float32)))
+    sky = hex_to_linear(L["sky"])[:3]
+    gain = S["reflection_gain"] * _lum(sky) / max(med, 1e-4)
+    tint = [0.4 + 0.6 * c / max(sky) for c in sky]
+    # потолок яркости: солнце в HDRI не должно давать искр (в игре — clamp в шейдере)
+    cap = S["reflection_max"] * max(med, 1e-4)
+    env_c = _vmath(nt, "MINIMUM", env.outputs["Color"], (cap, cap, cap))
+    refl = _mix_rgb(nt, 1.0, env_c, (tint[0] * gain, tint[1] * gain, tint[2] * gain, 1.0), "MULTIPLY")
+    emis = nt.nodes.new("ShaderNodeEmission")
+    nt.links.new(refl, emis.inputs["Color"])
+
+    # --- толща
+    t_col = _math(nt, "EXPONENT", _math(nt, "DIVIDE", _math(nt, "MULTIPLY", depth, -1.0), S["depth_color_m"]))
+    body_c = _mix_rgb(nt, t_col, hex_to_linear(wc["deep"]), hex_to_linear(wc["shallow"]))
+    body = nt.nodes.new("ShaderNodeBsdfDiffuse")
+    nt.links.new(body_c, body.inputs["Color"])
+    alpha = _math(nt, "SUBTRACT", 1.0, _math(nt, "EXPONENT",
+                                             _math(nt, "DIVIDE", _math(nt, "MULTIPLY", depth, -1.0), S["clarity_m"])))
+    transp = nt.nodes.new("ShaderNodeBsdfTransparent")
+    m_body = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(alpha, m_body.inputs[0])
+    nt.links.new(transp.outputs[0], m_body.inputs[1])
+    nt.links.new(body.outputs[0], m_body.inputs[2])
+    m_refl = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(fres, m_refl.inputs[0])
+    nt.links.new(m_body.outputs[0], m_refl.inputs[1])
+    nt.links.new(emis.outputs[0], m_refl.inputs[2])
+    spec = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    spec.inputs["Base Color"].default_value = (0, 0, 0, 1)
+    spec.inputs["Roughness"].default_value = sum(p["roughness"]) / 2
+    spec.inputs["IOR"].default_value = 1.33
+    nt.links.new(N, spec.inputs["Normal"])
+    add = nt.nodes.new("ShaderNodeAddShader")
+    nt.links.new(m_refl.outputs[0], add.inputs[0])
+    nt.links.new(spec.outputs[0], add.inputs[1])
+
+    # --- пена
+    ft = _img(nt, os.path.join(wd, "water_foam.png"))
+    nt.links.new(_uv_scaled(nt, S["foam_tile_m"], speed=S["foam_scroll"]), ft.inputs["Vector"])
+    shore = _math(nt, "SUBTRACT", 1.0, _math(nt, "DIVIDE", depth, S["foam_shore_m"]), clamp=True)
+    shore = _math(nt, "MULTIPLY", _math(nt, "POWER", shore, 2.0), S["foam_shore_strength"])
+    mask = _math(nt, "MAXIMUM", shore, _attr(nt, foam_attr), clamp=True)
+    # рваный край: пена там, где текстура выше (1 − маска); мягкий порог, не «соль»
+    thr = _math(nt, "SUBTRACT", 1.0, mask)
+    foam = _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", ft.outputs["Alpha"], thr), S["foam_sharpness"], clamp=True)
+    foam = _math(nt, "MULTIPLY", foam, _math(nt, "MULTIPLY", mask, S["foam_opacity"]))
+    fbsdf = nt.nodes.new("ShaderNodeBsdfDiffuse")
+    fbsdf.inputs["Color"].default_value = hex_to_linear(st["albedo_colors"]["water_foam"])
+    m_foam = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(foam, m_foam.inputs[0])
+    nt.links.new(add.outputs[0], m_foam.inputs[1])
+    nt.links.new(fbsdf.outputs[0], m_foam.inputs[2])
+    nt.links.new(m_foam.outputs[0], out.inputs["Surface"])
+
+    mat.use_backface_culling = False
+    mat["preset"] = "water"
+    mat["water"] = "surface"
+    return mat
+
+
+def waterfall_material(name, biome):
+    """Лента водопада: waterfall_strip скроллится по V, цвет — светлая аэрированная вода
+    (shallow → пена по яркости струи), альфа = струя × COLOR_0.a (края ленты)."""
+    st = load()
+    W = json.load(open(os.path.join(_ROOT, "raw", "water", "water.json"), encoding="utf-8"))
+    wc = st["biomes"][biome].get("water") or st["biomes"]["neutral"]["water"]
+    wd = os.path.join(_ROOT, "raw", "water")
+    mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    t = _img(nt, os.path.join(wd, "waterfall_strip.png"))
+    nt.links.new(_uv_scaled(nt, 1.0, speed=(0.0, W["waterfall"]["strip_scroll_v"])), t.inputs["Vector"])
+    inten = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(t.outputs["Color"], inten.inputs["Color"])
+    col = _mix_rgb(nt, inten.outputs["Red"], hex_to_linear(wc["shallow"]),
+                   hex_to_linear(st["albedo_colors"]["water_foam"]))
+    vc = nt.nodes.new("ShaderNodeVertexColor")
+    vc.layer_name = "Col"
+    a = _math(nt, "MULTIPLY", t.outputs["Alpha"], vc.outputs["Alpha"])
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    nt.links.new(col, bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.25
+    nt.links.new(a, bsdf.inputs["Alpha"])
+    nt.links.new(bsdf.outputs[0], out.inputs["Surface"])
+    mat.use_backface_culling = False
+    mat["preset"] = "water"
+    mat["water"] = "waterfall"
+    return mat
+
+
+def flipbook_material(name, png, grid=(4, 4), fps=12, color="#ffffff", lit=True):
+    """Спрайт-флипбук (кадр 0 — верхний левый), кадр = floor(time × fps) mod N."""
+    mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    cols, rows = grid
+    n = cols * rows
+    f = _math(nt, "FLOOR", _math(nt, "MULTIPLY", _time(nt), fps))
+    f = _math(nt, "FLOORED_MODULO", f, n)
+    cx = _math(nt, "FLOORED_MODULO", f, cols)
+    cy = _math(nt, "SUBTRACT", rows - 1, _math(nt, "FLOOR", _math(nt, "DIVIDE", f, cols)))
+    uv = nt.nodes.new("ShaderNodeUVMap")
+    su = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(uv.outputs["UV"], su.inputs[0])
+    u = _math(nt, "DIVIDE", _math(nt, "ADD", su.outputs[0], cx), cols)
+    v = _math(nt, "DIVIDE", _math(nt, "ADD", su.outputs[1], cy), rows)
+    t = _img(nt, png)
+    nt.links.new(_comb(nt, u, v, 0.0), t.inputs["Vector"])
+    vc = nt.nodes.new("ShaderNodeVertexColor")
+    vc.layer_name = "Col"
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled") if lit else nt.nodes.new("ShaderNodeEmission")
+    c = _mix_rgb(nt, 1.0, t.outputs["Color"], hex_to_linear(color), "MULTIPLY")
+    nt.links.new(c, bsdf.inputs["Base Color" if lit else "Color"])
+    a = _math(nt, "MULTIPLY", t.outputs["Alpha"], vc.outputs["Alpha"])
+    if lit:
+        bsdf.inputs["Roughness"].default_value = 0.6
+        nt.links.new(a, bsdf.inputs["Alpha"])
+        nt.links.new(bsdf.outputs[0], out.inputs["Surface"])
+    else:
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+        mx = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(a, mx.inputs[0])
+        nt.links.new(tr.outputs[0], mx.inputs[1])
+        nt.links.new(bsdf.outputs[0], mx.inputs[2])
+        nt.links.new(mx.outputs[0], out.inputs["Surface"])
+    mat.use_backface_culling = False
+    mat["preset"] = "fx"
+    return mat

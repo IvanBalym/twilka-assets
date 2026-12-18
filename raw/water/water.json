@@ -1,0 +1,114 @@
+{
+  "normals": {
+    "water_normal_01": {
+      "tile_m": 4.0,
+      "wind_ms": 2.5,
+      "wind_dir_deg": 30
+    },
+    "water_normal_02": {
+      "tile_m": 12.0,
+      "wind_ms": 5.0,
+      "wind_dir_deg": 115
+    }
+  },
+  "_doc": "Параметры воды для шейдера игры, см. docs/WATER.md. Скорости — тайлов в секунду.",
+  "surface": {
+    "normal_01": {
+      "tile_m": 4.0,
+      "scroll": [
+        0.021,
+        0.013
+      ]
+    },
+    "normal_02": {
+      "tile_m": 12.0,
+      "scroll": [
+        -0.008,
+        0.011
+      ]
+    },
+    "normal_strength": 0.4,
+    "fresnel_power": 5.0,
+    "f0": 0.035,
+    "roughness": 0.04,
+    "depth_color_m": 1.2,
+    "clarity_m": 0.35,
+    "reflection_gain": 1.2,
+    "reflection_max": 3.0,
+    "edge_fade_m": 0.25,
+    "foam_shore_m": 0.35,
+    "foam_shore_strength": 0.55,
+    "foam_sharpness": 1.6,
+    "foam_opacity": 0.85,
+    "foam_tile_m": 2.0,
+    "foam_scroll": [
+      0.01,
+      0.006
+    ],
+    "caustics_tile_m": 1.6,
+    "caustics_depth_m": [
+      0.1,
+      2.0
+    ],
+    "river_flow_ms": 0.8
+  },
+  "rain": {
+    "ripple_flipbook": {
+      "grid": [
+        4,
+        4
+      ],
+      "fps": 24,
+      "cell_m": 0.5
+    }
+  },
+  "waterfall": {
+    "strip_scroll_v": -1.6,
+    "strip_tile_m": 2.0,
+    "foam_flipbook": {
+      "grid": [
+        4,
+        4
+      ],
+      "fps": 12
+    },
+    "splash_flipbook": {
+      "grid": [
+        4,
+        4
+      ],
+      "fps": 20
+    }
+  },
+  "biomes": {
+    "enchanted_glade": {
+      "shallow": "#4a8f8f",
+      "deep": "#1d3b40"
+    },
+    "deep_forest": {
+      "shallow": "#3a5048",
+      "deep": "#15211a"
+    },
+    "autumn_frost": {
+      "shallow": "#2c4250",
+      "deep": "#14202a"
+    },
+    "storm_forest": {
+      "shallow": "#2a4048",
+      "deep": "#0f1a20"
+    },
+    "village": {
+      "shallow": "#3e6a6a",
+      "deep": "#1c2e33"
+    },
+    "crypt_approach": {
+      "shallow": "#2e3a40",
+      "deep": "#11171c"
+    },
+    "neutral": {
+      "shallow": "#4a6a6e",
+      "deep": "#1e2e32"
+    }
+  },
+  "source": "сгенерировано кодом tools/blender/water.py (numpy), сторонних исходников нет"
+}

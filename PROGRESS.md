@@ -104,7 +104,11 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] превью `previews/{ruin,grave,crypt}_*.png` (+ `crypt_approach` для склепа и надгробий)
 
 ## Шаг 8. Вода, декали, VFX, LUT (P0)
-- [ ] вода: `water_normal_01/02`, `water_foam`, `water_ripple_flipbook`
+- [x] вода (`tools/blender/water.py`, всё кодом): `water_normal_01/02` (FFT, спектр Филлипса),
+      `water_foam`, `water_ripple_flipbook`, `water_caustics`; сверх P0 — `waterfall_strip`,
+      `waterfall_foam`, `water_splash_flipbook`, меши `water_waterfall_{S,M,L}_01` под модули обрыва
+- [x] рецепт шейдера для игры — `docs/WATER.md`, числа — `raw/water/water.json`;
+      превью `preview_water.py`: река с водопадом в 4 биомах + видео `previews/water_village.mp4`
 - [ ] декали: `decal_puddle` ×3, `decal_leaves_scatter`
 - [ ] VFX P0 (13 текстур)
 - [ ] LUT: `storm_night`, `forest_green`, `autumn_frost`
