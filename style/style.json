@@ -53,6 +53,21 @@
     }
   },
 
+  "albedo_colors": {
+    "_doc": "Базовые albedo для генераторов без текстур и для рисованных атласов (sRGB). foliage_* — светлые и почти нейтральные: цвет даёт tint биома.",
+    "foliage_needle": "#a7ad9c",
+    "foliage_needle_dark": "#8d9483",
+    "foliage_needle_core": "#959c8a",
+    "foliage_leaf": "#adb2a2",
+    "foliage_leaf_vein": "#949a89",
+    "foliage_fern": "#aab09e",
+    "foliage_grass": "#b3b6a4",
+    "foliage_stem": "#8f8a7c",
+    "bark": "#6e6052",
+    "bark_dead": "#7d756b",
+    "preview_ground": "#7a6f60"
+  },
+
   "materials": {
     "_doc": "Пресеты PBR. roughness — диапазон, генератор берёт середину плюс шум в пределах.",
     "stone":      { "roughness": [0.80, 0.95], "metallic": 0.0 },
@@ -95,6 +110,10 @@
     "vertex_gradient_bottom": 0.45,
     "vertex_gradient_top": 1.0,
     "spherical_normals": true,
+    "band_darkening": 0.3,
+    "_band_doc": "ярусы (ель): внутри яруса низ темнее на band_darkening — светлые полосы по верху юбок, как у WC3-ели",
+    "tiered_normal_blend": 0.55,
+    "_blend_doc": "для ярусных крон: доля сферической нормали, остальное — геометрическая (чтобы ярусы читались)",
     "vertex_color_layer": "Col"
   },
 

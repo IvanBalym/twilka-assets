@@ -176,8 +176,12 @@ def _alpha_clip(nt, alpha_socket, bsdf, cutoff):
 
 # --- листва -------------------------------------------------------------
 
-def foliage_gradient(obj):
-    """Градиент света сверху вниз в vertex color (низ темнее). Blender Z-up."""
+def foliage_gradient(obj, bands=None):
+    """Градиент света сверху вниз в vertex color (низ темнее). Blender Z-up.
+
+    bands — список (z_низ, z_верх) ярусов: внутри яруса низ ещё темнее на
+    foliage_shading.band_darkening (светлые полосы по верху юбок ели).
+    """
     fs = load()["foliage_shading"]
     me = obj.data
     layer = fs["vertex_color_layer"]
@@ -187,21 +191,41 @@ def foliage_gradient(obj):
     span = max(zmax - zmin, 1e-6)
     b, t = fs["vertex_gradient_bottom"], fs["vertex_gradient_top"]
     for loop in me.loops:
-        k = (me.vertices[loop.vertex_index].co.z - zmin) / span
-        v = b + (t - b) * k
+        z = me.vertices[loop.vertex_index].co.z
+        v = b + (t - b) * (z - zmin) / span
+        if bands:
+            band = next(((lo, hi) for lo, hi in bands if lo - 1e-4 <= z <= hi + 1e-4), None)
+            if band:
+                kb = (z - band[0]) / max(band[1] - band[0], 1e-6)
+                v *= 1 - fs["band_darkening"] * (1 - min(max(kb, 0.0), 1.0))
         attr.data[loop.index].color = (v, v, v, 1.0)
     me.color_attributes.active_color = attr
 
 
-def spherical_normals(obj, center=None):
-    """Нормали кроны направлены от центра клуба — мягкая «облачная» светотень листвы."""
-    if not load()["foliage_shading"]["spherical_normals"]:
+def spherical_normals(obj, center=None, tiered=False):
+    """Нормали кроны направлены от центра клуба — мягкая «облачная» светотень листвы.
+
+    tiered=True (ярусные кроны): смесь сферической и геометрической нормали
+    в доле foliage_shading.tiered_normal_blend — ярусы остаются читаемыми.
+    """
+    fs = load()["foliage_shading"]
+    if not fs["spherical_normals"]:
         return
     me = obj.data
     if center is None:
         center = sum((v.co for v in me.vertices), Vector()) / max(len(me.vertices), 1)
-    normals = [(v.co - center).normalized() for v in me.vertices]
-    me.normals_split_custom_set_from_vertices(normals)
+    if not tiered:
+        me.normals_split_custom_set_from_vertices([(v.co - center).normalized() for v in me.vertices])
+        return
+    w = fs["tiered_normal_blend"]
+    loops = []
+    for poly in me.polygons:
+        for li in poly.loop_indices:
+            vi = me.loops[li].vertex_index
+            sph = (me.vertices[vi].co - center).normalized()
+            geo = poly.normal if poly.normal.dot(sph) >= 0 else -poly.normal  # карточки двусторонние
+            loops.append((geo * (1 - w) + sph * w).normalized())
+    me.normals_split_custom_set(loops)
 
 
 # --- превью-сцена ------------------------------------------------------
