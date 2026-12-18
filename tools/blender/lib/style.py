@@ -63,7 +63,7 @@ def _sock(sockets, name, kind="RGBA"):
 
 def material(name, preset, base_color="#9a9a94", albedo=None, normal=None, orm=None,
              emissive_key=None, emissive_strength=2.0, tintable=False, vertex_gradient=False,
-             seed=0):
+             seed=0, triplanar=None):
     """PBR-материал по пресету из style.json.
 
     preset            ключ из style.materials (stone, wood, foliage, ...)
@@ -71,6 +71,8 @@ def material(name, preset, base_color="#9a9a94", albedo=None, normal=None, orm=N
     emissive_key      ключ палитры свечения или None
     tintable          листва и прочее, что игра красит tint-ом биома
     vertex_gradient   умножать base color на vertex color (градиент листвы)
+    triplanar         id набора из raw/ground (rock_cliff_01): игра кладёт его triplanar-ом,
+                      base_color — множитель поверх; в extras.triplanar
 
     Метаданные (preset, tintable, emissive_key) пишутся в custom properties
     материала: экспортёр glTF кладёт их в extras, игра их читает.
@@ -156,6 +158,10 @@ def material(name, preset, base_color="#9a9a94", albedo=None, normal=None, orm=N
     mat["tintable"] = bool(tintable)
     if emissive_key:
         mat["emissive_key"] = emissive_key
+    if triplanar:
+        if not os.path.isdir(os.path.join(_ROOT, "raw", "ground", triplanar)):
+            raise ValueError(f"triplanar: нет набора raw/ground/{triplanar}")
+        mat["triplanar"] = triplanar
     return mat
 
 

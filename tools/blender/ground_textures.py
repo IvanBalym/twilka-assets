@@ -41,7 +41,7 @@ SETS = {
     "ground_dirt_path":     ("polyhaven", "dirt_floor", "dirt"),
     "ground_cobble":        ("polyhaven", "cobblestone_floor_001", "stone"),
     "ground_crypt_tiles":   ("polyhaven", "monastery_stone_floor", "stone"),
-    "rock_cliff_01":        ("polyhaven", "rock_wall_02", "stone"),
+    "rock_cliff_01":        ("ambientcg", "Rock014", "stone"),
 }
 PREVIEW_BIOMES = ("neutral", "enchanted_glade", "autumn_frost")
 

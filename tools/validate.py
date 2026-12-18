@@ -11,7 +11,8 @@
   * где нужен LOD: узлы <имя>_LOD0 и <имя>_LOD1, LOD1 ≈ lod1_ratio от LOD0;
   * материалы: extras.preset из style.json, foliage → doubleSided и (с текстурой) alphaMode MASK,
     emissive_key из палитры, rune_gold / danger_red — только у fx/маркеров;
-  * встроенные текстуры не больше texture_max_px.
+  * встроенные текстуры не больше texture_max_px; extras.triplanar ссылается на набор raw/ground;
+  * модульные семейства (budgets.*.modular): pivot — точка привязки сетки, а не центр.
 Наборы текстур (папка <id>/ с <id>_albedo.png): normal и orm рядом, все 1024², есть <id>.json и LICENSE.txt.
 Скачанные наборы (*.hdr): рядом LICENSE.txt.
 
@@ -142,12 +143,21 @@ def check_glb(path):
 
     lo, hi = mesh_bounds(j, lod0["mesh"])
     size = [h - l for l, h in zip(lo, hi)]
-    if abs(lo[1]) > EPS:
-        errs.append(f"pivot: низ модели на y={lo[1]:.3f}, нужен 0")
-    for ax, i in (("x", 0), ("z", 2)):
-        c = (lo[i] + hi[i]) / 2
-        if abs(c) > max(EPS, size[i] * 0.02):
-            errs.append(f"pivot: центр по {ax} = {c:.3f}, нужен 0")
+    grid = budget.get("modular") if budget else None
+    if grid:
+        # модуль: pivot — точка привязки сетки; низ может быть под землёй до 0.5 м
+        if not -0.5 - EPS <= lo[1] <= EPS:
+            errs.append(f"модуль: низ на y={lo[1]:.3f}, нужен от -0.5 до 0")
+        for ax, i in (("x", 0), ("z", 2)):
+            if lo[i] < -grid - EPS or hi[i] > grid + EPS:
+                errs.append(f"модуль: по {ax} выходит за ±{grid} м от точки привязки")
+    else:
+        if abs(lo[1]) > EPS:
+            errs.append(f"pivot: низ модели на y={lo[1]:.3f}, нужен 0")
+        for ax, i in (("x", 0), ("z", 2)):
+            c = (lo[i] + hi[i]) / 2
+            if abs(c) > max(EPS, size[i] * 0.02):
+                errs.append(f"pivot: центр по {ax} = {c:.3f}, нужен 0")
     if max(size) > 60 or max(size) < 0.02:
         errs.append(f"размер {max(size):.2f} м — не метры или не Y-up?")
 
@@ -161,6 +171,9 @@ def check_glb(path):
             errs.append(f"материал {mn}: preset={preset!r} не из style.json (создавай через style.material)")
             continue
         p = STYLE["materials"][preset]
+        tri = ex.get("triplanar")
+        if tri is not None and not os.path.isdir(os.path.join(ROOT, "raw", "ground", tri)):
+            errs.append(f"материал {mn}: triplanar={tri} — нет набора raw/ground/{tri}")
         textured = "baseColorTexture" in m.get("pbrMetallicRoughness", {})
         if p.get("alpha") == "cutout" and textured and m.get("alphaMode") != "MASK":
             errs.append(f"материал {mn}: {preset} с текстурой должен быть alphaMode MASK")

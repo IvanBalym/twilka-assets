@@ -55,8 +55,11 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] общий превью-лист категории `tools/blender/preview_category.py` → `previews/veg_*.png`
 
 ## Шаг 5. Камни P0
-- [ ] `rock_boulder` ×6
-- [ ] `rock_pebbles` (атлас + 4 меша)
+- [x] `rock_boulder` ×6 (S×2, M×2, L×2) — `tools/blender/rocks.py` + `lib/rock.py`: срез icosphere
+      плоскостями (крупные грани), плоский верх под мох, фаска рёбер
+- [x] `rock_pebbles` ×4 — россыпи гранёных камешков. Своего атласа нет: все камни берут
+      triplanar `rock_cliff_01` (`extras.triplanar`), base color — холодный множитель `stone_tint`
+- [x] `rock_cliff_01` перенесён на ambientCG Rock014 (серый холодный вместо буро-зелёного)
 - [ ] `cliff_module` ×8
 
 ## Шаг 6. Деревня P0

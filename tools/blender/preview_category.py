@@ -75,6 +75,34 @@ def vertex_color_multiply():
         nt.links.new(style._sock(mix.outputs, "Result"), bsdf.inputs["Base Color"])
 
 
+def triplanar_preview():
+    """Материалы с extras.triplanar: albedo/normal набора raw/ground box-проекцией по миру,
+    base color материала — множитель (как в шейдере игры)."""
+    tile = 1024 / style.load()["texel_density_px_per_m"]["terrain"]
+    for mat in bpy.data.materials:
+        tri = mat.get("triplanar") if mat.use_nodes else None
+        if not tri or mat.node_tree.nodes.get("TriAlb"):
+            continue
+        nt = mat.node_tree
+        bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+        d = os.path.join(ROOT, "raw", "ground", tri)
+        coord = nt.nodes.new("ShaderNodeTexCoord")
+        mp = nt.nodes.new("ShaderNodeMapping")
+        mp.inputs["Scale"].default_value = (1 / tile,) * 3
+        nt.links.new(coord.outputs["Object"], mp.inputs["Vector"])
+        alb = nt.nodes.new("ShaderNodeTexImage")
+        alb.name = "TriAlb"
+        alb.image = bpy.data.images.load(os.path.join(d, f"{tri}_albedo.png"), check_existing=True)
+        alb.projection, alb.projection_blend = "BOX", 0.25
+        nt.links.new(mp.outputs["Vector"], alb.inputs["Vector"])
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
+        style._sock(mix.inputs, "Factor", "VALUE").default_value = 1.0
+        style._sock(mix.inputs, "A").default_value = bsdf.inputs["Base Color"].default_value
+        nt.links.new(alb.outputs["Color"], style._sock(mix.inputs, "B"))
+        nt.links.new(style._sock(mix.outputs, "Result"), bsdf.inputs["Base Color"])
+
+
 def main():
     cat, ground_id = args()
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -88,6 +116,7 @@ def main():
         items.append((z1 - z0, max(x1 - x0, y1 - y0), objs))
     items.sort(key=lambda t: t[0])
     vertex_color_multiply()
+    triplanar_preview()
 
     # ряды: ширина ряда ~ как у самой высокой модели × 3, чтобы кадр был близок к квадрату
     gap = 0.4
@@ -124,7 +153,7 @@ def main():
     os.makedirs(os.path.join(ROOT, "previews"), exist_ok=True)
     for biome in BIOMES:
         cam = style.preview_scene(biome, resolution=(1280, 960))
-        style.frame_objects(all_objs, cam, margin=0.78)
+        style.frame_objects(all_objs, cam, margin=1.0)
         style.apply_biome_tint(biome)
         bpy.context.scene.render.filepath = os.path.join(ROOT, "previews", f"{cat}_{biome}.png")
         bpy.ops.render.render(write_still=True)

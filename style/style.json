@@ -17,7 +17,7 @@
     "veg_enchanted_tree": { "tris": [1500, 4000], "lod": true },
     "veg":          { "tris": [20, 1500],   "lod": false },
     "rock":         { "tris": [200, 1500],  "lod": false },
-    "cliff":        { "tris": [200, 1500],  "lod": false },
+    "cliff":        { "tris": [200, 1500],  "lod": false, "modular": 4.0 },
     "ice":          { "tris": [200, 1500],  "lod": false },
     "snow":         { "tris": [100, 1500],  "lod": false },
     "prop":         { "tris": [200, 1500],  "lod": false },
@@ -27,6 +27,7 @@
     "bld":          { "tris": [2000, 6000], "lod": true },
     "crypt":        { "tris": [2000, 6000], "lod": true },
     "lod1_ratio":   [0.25, 0.55],
+    "_modular_doc": "modular: шаг сетки, м. Pivot таких модулей — точка привязки на сетке (0,0,0), а не центр bbox; низ может уходить под землю до 0.5 м.",
     "texture_max_px": 1024
   },
 
@@ -64,6 +65,8 @@
     "foliage_grass": "#b3b6a4",
     "foliage_stem": "#8f8a7c",
     "bark": "#6e6052",
+    "stone_tint": "#d9dde0",
+    "_stone_doc": "stone_tint — множитель поверх triplanar-текстуры камня (холодный, почти белый)",
     "bark_dead": "#7d756b",
     "preview_ground": "#7a6f60"
   },

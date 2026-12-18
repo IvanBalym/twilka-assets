@@ -78,14 +78,20 @@ def _decimate(obj, ratio):
     bpy.ops.object.modifier_apply(modifier=mod.name)
 
 
-def export_asset(objs, name, category, lod=False, lod1_objs=None, lod_ratio=0.4, out_dir=None):
-    """Экспорт в raw/<category>/<name>.glb. Возвращает путь и число треугольников по LOD."""
+def export_asset(objs, name, category, lod=False, lod1_objs=None, lod_ratio=0.4, out_dir=None,
+                 pivot="base"):
+    """Экспорт в raw/<category>/<name>.glb. Возвращает путь и число треугольников по LOD.
+
+    pivot="base"   — центр основания по bbox (по умолчанию);
+    pivot="origin" — мировой (0,0,0) остаётся pivot-ом: модульные куски (обрывы, стены),
+                     которые генератор уже построил от точки привязки сетки.
+    """
     out_dir = out_dir or os.path.join(_ROOT, "raw", category)
     os.makedirs(out_dir, exist_ok=True)
     if bpy.context.object and bpy.context.object.mode != "OBJECT":
         bpy.ops.object.mode_set(mode="OBJECT")
 
-    pivot = _base_pivot([o for o in objs if o.type == "MESH"])
+    pivot = _base_pivot([o for o in objs if o.type == "MESH"]) if pivot == "base" else Vector()
     lods = [_bake_copy(objs, f"{name}_LOD0" if lod else name)]
     if lod:
         if lod1_objs:
