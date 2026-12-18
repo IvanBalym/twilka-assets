@@ -60,7 +60,10 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] `rock_pebbles` ×4 — россыпи гранёных камешков. Своего атласа нет: все камни берут
       triplanar `rock_cliff_01` (`extras.triplanar`), base color — холодный множитель `stone_tint`
 - [x] `rock_cliff_01` перенесён на ambientCG Rock014 (серый холодный вместо буро-зелёного)
-- [ ] `cliff_module` ×8
+- [x] `cliff_module` ×8 — `tools/blender/cliffs.py`: straight, high, low, ledge, end, corner_in,
+      corner_out, scree. Клетка 4×4 м, pivot — центр клетки (`export(pivot="origin")`), профиль
+      по высоте общий для всех модулей (стыки без щелей и без плоских «рамок»), triplanar rock_cliff_01
+- [x] `validate.py raw` без ошибок, превью `previews/{rock,cliff}_{neutral,enchanted_glade,autumn_frost}.png`
 
 ## Шаг 6. Деревня P0
 - [ ] стены, башня, ворота, дома ×3, забор, мост
