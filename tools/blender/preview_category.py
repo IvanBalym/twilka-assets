@@ -194,4 +194,5 @@ def main():
         print("preview", cat, biome)
 
 
-main()
+if __name__ == "__main__":
+    main()
