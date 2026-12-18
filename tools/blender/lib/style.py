@@ -383,10 +383,11 @@ def _fit_fog(scene, dist, game_dist, radius):
 
 
 def apply_biome_tint(biome):
-    """Для превью: красит tintable-материалы цветом листвы биома (в игре это делает шейдер)."""
+    """Для превью: красит tintable-листву цветом листвы биома (в игре это делает шейдер).
+    Прочие tintable (ткань навесов, флаги) красятся в игре своим цветом — здесь не трогаем."""
     tint = hex_to_linear(vegetation_tint(load()["biomes"][biome]["vegetation_tint"]))
     for mat in bpy.data.materials:
-        if not mat.get("tintable") or not mat.use_nodes:
+        if not mat.get("tintable") or mat.get("preset") != "foliage" or not mat.use_nodes:
             continue
         nt = mat.node_tree
         bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)

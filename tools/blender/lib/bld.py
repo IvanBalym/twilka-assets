@@ -31,7 +31,11 @@ MATS = {
     "thatch":  ("thatch_roof", "thatch_tint", "tex/tex_thatch"),
     "log":     ("bark", "log_tint", "tex/tex_log_bark"),
     "window":  ("wood", "window_dark", None),
+    "cobble":  ("stone", "stone_tint", "ground/ground_cobble"),
+    "cloth":   ("cloth", "cloth_tint", None),       # навесы лавок; цвет — tint в игре
+    "iron":    ("iron_rusty", "iron_tint", None),
 }
+TINTABLE = {"cloth"}
 # масштаб UV: сколько тайлов на TILE_M (сланец в рефе мельче, чем в скане)
 UV_SCALE = {"slate": 2.0, "thatch": 1.5}
 _cache = {}
@@ -46,7 +50,8 @@ def mat(key):
                            emissive_key="fire_orange", emissive_strength=1.5)
     else:
         preset, tint, til = MATS[key]
-        m = style.material("bld_" + key, preset, base_color=st["albedo_colors"][tint], tiling=til)
+        m = style.material("bld_" + key, preset, base_color=st["albedo_colors"][tint], tiling=til,
+                           tintable=key in TINTABLE)
     _cache[key] = m
     return m
 
@@ -106,6 +111,81 @@ class Builder:
         if u.cross(v).dot(n) < 0:
             v = -v
         self.box(a - v * 0.5, u, v, n * d, key, skip, grain=u)
+
+    def poly_dir(self, verts, key, hint, grain=None, off=None):
+        """Грань с нормалью в сторону hint (обход разворачивается сам)."""
+        verts = [Vector(v) for v in verts]
+        n = (verts[1] - verts[0]).cross(verts[2] - verts[0])
+        if len(verts) > 3 and n.length < 1e-9:
+            n = (verts[2] - verts[0]).cross(verts[3] - verts[0])
+        if n.dot(Vector(hint)) < 0:
+            verts = verts[::-1]
+        self.poly(verts, key, grain, off)
+
+    def log(self, a, c, r, key="log", sides=7, point=0.0, cap=True, tip_key="timber", phase=0.0):
+        """Бревно от a до c радиуса r; point > 0 — заострённый конец длиной point.
+        Низ (у a) не закрывается — он в земле или прижат."""
+        a, c = Vector(a), Vector(c)
+        d = (c - a).normalized()
+        u = perp(d) if abs(d.z) < 0.99 else Vector((1, 0, 0))
+        u = (u - d * u.dot(d)).normalized()
+        v = d.cross(u)
+        ra, rc = [], []
+        for i in range(sides):
+            t = phase + 2 * math.pi * i / sides
+            rr = r * (1 + 0.06 * math.sin(3 * t + phase * 7))
+            w = u * (math.cos(t) * rr) + v * (math.sin(t) * rr)
+            ra.append(a + w)
+            rc.append(c + w)
+        off = (self.rng.random(), self.rng.random())
+        for i in range(sides):
+            j = (i + 1) % sides
+            self.poly([ra[i], ra[j], rc[j], rc[i]], key, d, off)
+        if point > 0:
+            tip = c + d * point
+            for i in range(sides):
+                j = (i + 1) % sides
+                self.poly([rc[i], rc[j], tip], tip_key, d, off)
+        elif cap:
+            self.poly(rc, tip_key, u)
+
+    def pyramid(self, center, hx, hy, z, h, key, th=0.15):
+        """Шатровая крыша: карниз — прямоугольник ±hx × ±hy на высоте z, вершина на z + h."""
+        cx, cy = center[0], center[1]
+        cs = [Vector((cx - hx, cy - hy, z)), Vector((cx + hx, cy - hy, z)),
+              Vector((cx + hx, cy + hy, z)), Vector((cx - hx, cy + hy, z))]
+        apex = Vector((cx, cy, z + h))
+        off = (self.rng.random(), self.rng.random())
+        for i in range(4):
+            a, c = cs[i], cs[(i + 1) % 4]
+            mid = (a + c) * 0.5 - Vector((cx, cy, z))
+            self.poly_dir([a, c, apex], key, mid + Z * 0.5, grain=c - a, off=off)
+            self.poly_dir([a - Z * th, c - Z * th, c, a], key, mid, grain=c - a, off=off)
+
+    def merlons(self, a, c, n, z, h=0.7, w=0.6, gap=0.45, d=0.5, key="masonry"):
+        """Зубцы вдоль стены от a до c (по верху z), толщина d внутрь от наружной плоскости
+        (n — наружу)."""
+        a, c, n = Vector(a), Vector(c), Vector(n)
+        L = (c - a).length
+        t = (c - a).normalized()
+        k = max(1, int((L + gap) / (w + gap)))
+        step = L / k
+        for i in range(k):
+            p0 = a + t * (i * step + (step - w) / 2)
+            self.box(p0 - n * d + Z * z, t * w, n * d, Z * h, key, skip=("-z",))
+
+    def quoins(self, corner, da, db, z0, z1, size=0.45, out=0.05, key="masonry"):
+        """Угловые блоки кладки: чередуются длинной стороной по da и db, выступают на out."""
+        corner, da, db = Vector(corner), Vector(da).normalized(), Vector(db).normalized()
+        z = z0
+        k = 0
+        while z + size * 0.6 < z1:
+            h = min(size * 0.62, z1 - z)
+            la, lb = (size * 1.3, size * 0.7) if k % 2 == 0 else (size * 0.7, size * 1.3)
+            o = corner - da * out - db * out + Z * z
+            self.box(o, da * (la + out), db * (lb + out), Z * (h - 0.04), key, skip=("-z",))
+            z += h
+            k += 1
 
     def slab(self, o, e1, e2, th, key):
         """Плита (скат крыши): угол o, e1 — вдоль карниза (волокно), e2 — вверх по скату,
