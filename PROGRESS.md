@@ -11,7 +11,7 @@
 - [x] `.gitignore` для `__pycache__`
 
 ## Шаг 1. Текстуры земли P0 (CC0: Poly Haven / ambientCG → приведение к style.json)
-Генератор: `tools/blender/ground_textures.py`, результат `raw/ground/<id>/` (albedo, normal GL,
+Генератор: `tools/blender/tiling_textures.py` (бывш. ground_textures.py), результат `raw/ground/<id>/` (albedo, normal GL,
 ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 256 px/м).
 - [x] инструмент: скачивание (кэш в `cache/`) + нормализация albedo по style.json + ORM
 - [x] `ground_mud_wet` ← Poly Haven brown_mud_02
@@ -65,9 +65,16 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
       по высоте общий для всех модулей (стыки без щелей и без плоских «рамок»), triplanar rock_cliff_01
 - [x] `validate.py raw` без ошибок, превью `previews/{rock,cliff}_{neutral,enchanted_glade,autumn_frost}.png`
 
-## Шаг 6. Деревня P0
-- [ ] стены, башня, ворота, дома ×3, забор, мост
-- [ ] факелы, фонарь, бочка, ящик, мешок, телега, колодец, указатель, скамья, костёр
+## Шаг 6. Деревня P0 (реф `docs/refs/village_overview.jpg`)
+- [x] реф сохранён, биом `village` переснят с рефа: сумерки, frame_target L 24/44, палитра кадра
+- [x] список деревни в `docs/ASSETS.md` сверен с рефом: частокол, вышки, лавки, причалы,
+      каменные мосты; замок — P1 (кроме закрытых ворот с решёткой)
+- [x] тайлящиеся наборы построек `raw/tex/`: wood_planks, plaster, roof_slate, thatch, stone_wall,
+      log_bark (`tiling_textures.py`, бывш. ground_textures.py); материал ссылается на набор через
+      `extras.tiling`, UV модели в тайлах; превью `previews/tex_*.png`
+- [ ] общий модуль построек `lib/bld.py` + пробный дом (показать)
+- [ ] частокол, башня, вышка, ворота, дома ×4, сарай, лавки, мосты, причал, забор, ворота замка
+- [ ] факелы, фонарь, бочка, ящик, мешок, телега, колодец, указатель, скамья, костёр, лодка
 
 ## Шаг 7. Руины и склеп P0
 - [ ] `ruin_column` ×4, `ruin_wall` ×3, `crypt_entrance`, `grave_stone` ×4, `prop_chest`

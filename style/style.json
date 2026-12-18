@@ -66,6 +66,14 @@
     "foliage_stem": "#8f8a7c",
     "bark": "#6e6052",
     "stone_tint": "#d9dde0",
+    "timber_tint": "#8a7a6a",
+    "plank_tint": "#c8bcae",
+    "plaster_tint": "#e6dfd2",
+    "masonry_tint": "#c9ccce",
+    "roof_slate_tint": "#c4ccd4",
+    "thatch_tint": "#d2c6b0",
+    "window_dark": "#2a2622",
+    "_bld_doc": "*_tint — множители поверх tiling-наборов raw/tex (постройки); timber — тёмный брус фахверка из того же набора досок",
     "_stone_doc": "stone_tint — множитель поверх triplanar-текстуры камня (холодный, почти белый)",
     "bark_dead": "#7d756b",
     "preview_ground": "#7a6f60"
@@ -230,17 +238,20 @@
       "lut": "storm_night"
     },
     "village": {
-      "_doc": "Предварительно, рефа нет.",
-      "frame_target": { "lab_L_median": 34, "lab_L_p95": 70, "emissive_share": 0.003 },
+      "ref": "docs/refs/village_overview.jpg",
+      "_doc": "Снято с рефа village_overview: пасмурные сумерки, холодный серо-бирюзовый свет, тёплые окна и костёр. Свет — предварительно, подгонять по кадру игры (style_check frame).",
+      "frame_target": { "lab_L_median": 24, "lab_L_p95": 44, "emissive_share": 0.002 },
+      "frame_palette": ["#242927", "#29373c", "#37484e", "#3f3b2d", "#171a16", "#534f43", "#515e5f", "#74756f"],
       "lighting": {
-        "sun": "#f0dcb4", "sun_intensity": 1.0,
-        "sky": "#7a96a8", "ground": "#3a3426",
-        "fog": "#8a9aa0", "fog_density": 0.005,
-        "rim": "#f0dcb4"
+        "sun": "#c4ccc8", "sun_intensity": 0.65,
+        "sky": "#515e5f", "ground": "#242927",
+        "fog": "#37484e", "fog_density": 0.006,
+        "rim": "#e8c48c"
       },
-      "vegetation_tint": "green",
-      "accents": ["fire_orange"],
-      "lut": "village_day"
+      "vegetation_tint": "deep_green",
+      "water": { "shallow": "#3e6a6a", "deep": "#1c2e33" },
+      "accents": ["fire_orange", "spirit_cyan", "void_green"],
+      "lut": "village_dusk"
     },
     "crypt_approach": {
       "_doc": "Предварительно, рефа нет.",

@@ -1,0 +1,9 @@
+{
+  "id": "tex_wood_planks",
+  "preset": "wood_old",
+  "tile_m": 4.0,
+  "orm_b": "height",
+  "normal": "opengl",
+  "source": "https://polyhaven.com/a/old_planks_02",
+  "license": "CC0"
+}

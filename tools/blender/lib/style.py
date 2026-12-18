@@ -63,7 +63,7 @@ def _sock(sockets, name, kind="RGBA"):
 
 def material(name, preset, base_color="#9a9a94", albedo=None, normal=None, orm=None,
              emissive_key=None, emissive_strength=2.0, tintable=False, vertex_gradient=False,
-             seed=0, triplanar=None):
+             seed=0, triplanar=None, tiling=None):
     """PBR-материал по пресету из style.json.
 
     preset            ключ из style.materials (stone, wood, foliage, ...)
@@ -73,6 +73,8 @@ def material(name, preset, base_color="#9a9a94", albedo=None, normal=None, orm=N
     vertex_gradient   умножать base color на vertex color (градиент листвы)
     triplanar         id набора из raw/ground (rock_cliff_01): игра кладёт его triplanar-ом,
                       base_color — множитель поверх; в extras.triplanar
+    tiling            "tex/<id>": тайлящийся набор raw/tex по UV модели (UV в тайлах),
+                      base_color — множитель; в extras.tiling
 
     Метаданные (preset, tintable, emissive_key) пишутся в custom properties
     материала: экспортёр glTF кладёт их в extras, игра их читает.
@@ -162,6 +164,10 @@ def material(name, preset, base_color="#9a9a94", albedo=None, normal=None, orm=N
         if not os.path.isdir(os.path.join(_ROOT, "raw", "ground", triplanar)):
             raise ValueError(f"triplanar: нет набора raw/ground/{triplanar}")
         mat["triplanar"] = triplanar
+    if tiling:
+        if not os.path.isdir(os.path.join(_ROOT, "raw", tiling)):
+            raise ValueError(f"tiling: нет набора raw/{tiling}")
+        mat["tiling"] = tiling
     return mat
 
 

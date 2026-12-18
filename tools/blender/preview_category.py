@@ -103,6 +103,38 @@ def triplanar_preview():
         nt.links.new(style._sock(mix.outputs, "Result"), bsdf.inputs["Base Color"])
 
 
+def tiling_preview():
+    """Материалы с extras.tiling: albedo/normal набора raw/<tiling> по UV модели
+    (UV уже в тайлах), base color материала — множитель (как в шейдере игры)."""
+    for mat in bpy.data.materials:
+        til = mat.get("tiling") if mat.use_nodes else None
+        if not til or mat.node_tree.nodes.get("TilAlb"):
+            continue
+        nt = mat.node_tree
+        bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+        d = os.path.join(ROOT, "raw", til)
+        sid = os.path.basename(til)
+        alb = nt.nodes.new("ShaderNodeTexImage")
+        alb.name = "TilAlb"
+        alb.image = bpy.data.images.load(os.path.join(d, f"{sid}_albedo.png"), check_existing=True)
+        nrm = nt.nodes.new("ShaderNodeTexImage")
+        nrm.image = bpy.data.images.load(os.path.join(d, f"{sid}_normal.png"), check_existing=True)
+        nrm.image.colorspace_settings.name = "Non-Color"
+        nmap = nt.nodes.new("ShaderNodeNormalMap")
+        nt.links.new(nrm.outputs["Color"], nmap.inputs["Color"])
+        nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
+        style._sock(mix.inputs, "Factor", "VALUE").default_value = 1.0
+        link = next((l for l in nt.links if l.to_socket == bsdf.inputs["Base Color"]), None)
+        if link:
+            nt.links.new(link.from_socket, style._sock(mix.inputs, "A"))
+        else:
+            style._sock(mix.inputs, "A").default_value = bsdf.inputs["Base Color"].default_value
+        nt.links.new(alb.outputs["Color"], style._sock(mix.inputs, "B"))
+        nt.links.new(style._sock(mix.outputs, "Result"), bsdf.inputs["Base Color"])
+
+
 def main():
     cat, ground_id = args()
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -117,6 +149,7 @@ def main():
     items.sort(key=lambda t: t[0])
     vertex_color_multiply()
     triplanar_preview()
+    tiling_preview()
 
     # ряды: ширина ряда ~ как у самой высокой модели × 3, чтобы кадр был близок к квадрату
     gap = 0.4

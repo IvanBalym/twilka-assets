@@ -11,7 +11,7 @@
   * где нужен LOD: узлы <имя>_LOD0 и <имя>_LOD1, LOD1 ≈ lod1_ratio от LOD0;
   * материалы: extras.preset из style.json, foliage → doubleSided и (с текстурой) alphaMode MASK,
     emissive_key из палитры, rune_gold / danger_red — только у fx/маркеров;
-  * встроенные текстуры не больше texture_max_px; extras.triplanar ссылается на набор raw/ground;
+  * встроенные текстуры не больше texture_max_px; extras.triplanar / extras.tiling ссылаются на наборы raw/;
   * модульные семейства (budgets.*.modular): pivot — точка привязки сетки, а не центр.
 Наборы текстур (папка <id>/ с <id>_albedo.png): normal и orm рядом, все 1024², есть <id>.json и LICENSE.txt.
 Скачанные наборы (*.hdr): рядом LICENSE.txt.
@@ -174,6 +174,9 @@ def check_glb(path):
         tri = ex.get("triplanar")
         if tri is not None and not os.path.isdir(os.path.join(ROOT, "raw", "ground", tri)):
             errs.append(f"материал {mn}: triplanar={tri} — нет набора raw/ground/{tri}")
+        til = ex.get("tiling")
+        if til is not None and not os.path.isdir(os.path.join(ROOT, "raw", til)):
+            errs.append(f"материал {mn}: tiling={til} — нет набора raw/{til}")
         textured = "baseColorTexture" in m.get("pbrMetallicRoughness", {})
         if p.get("alpha") == "cutout" and textured and m.get("alphaMode") != "MASK":
             errs.append(f"материал {mn}: {preset} с текстурой должен быть alphaMode MASK")

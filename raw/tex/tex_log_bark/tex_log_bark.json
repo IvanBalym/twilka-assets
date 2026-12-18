@@ -1,0 +1,9 @@
+{
+  "id": "tex_log_bark",
+  "preset": "bark",
+  "tile_m": 4.0,
+  "orm_b": "height",
+  "normal": "opengl",
+  "source": "https://polyhaven.com/a/bark_brown_02",
+  "license": "CC0"
+}

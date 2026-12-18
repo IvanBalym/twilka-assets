@@ -1,0 +1,9 @@
+{
+  "id": "tex_stone_wall",
+  "preset": "stone",
+  "tile_m": 4.0,
+  "orm_b": "height",
+  "normal": "opengl",
+  "source": "https://polyhaven.com/a/castle_wall_slates",
+  "license": "CC0"
+}

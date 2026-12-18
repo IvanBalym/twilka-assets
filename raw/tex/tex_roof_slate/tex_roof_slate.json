@@ -1,0 +1,9 @@
+{
+  "id": "tex_roof_slate",
+  "preset": "roof_tile",
+  "tile_m": 4.0,
+  "orm_b": "height",
+  "normal": "opengl",
+  "source": "https://polyhaven.com/a/grey_roof_tiles_02",
+  "license": "CC0"
+}

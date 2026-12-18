@@ -1,0 +1,9 @@
+{
+  "id": "tex_thatch",
+  "preset": "thatch_roof",
+  "tile_m": 4.0,
+  "orm_b": "height",
+  "normal": "opengl",
+  "source": "https://polyhaven.com/a/riet_01",
+  "license": "CC0"
+}

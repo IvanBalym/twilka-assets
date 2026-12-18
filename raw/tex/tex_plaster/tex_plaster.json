@@ -1,0 +1,9 @@
+{
+  "id": "tex_plaster",
+  "preset": "plaster",
+  "tile_m": 4.0,
+  "orm_b": "height",
+  "normal": "opengl",
+  "source": "https://polyhaven.com/a/painted_plaster_wall",
+  "license": "CC0"
+}

@@ -1,15 +1,21 @@
-"""Текстуры земли P0: CC0-сканы (Poly Haven, ambientCG), приведённые к style.json.
+"""Тайлящиеся PBR-наборы: CC0-сканы (Poly Haven, ambientCG), приведённые к style.json.
 
-  "$BLENDER" -b --python-exit-code 1 -P tools/blender/ground_textures.py [-- id ...]
+  "$BLENDER" -b --python-exit-code 1 -P tools/blender/tiling_textures.py [-- id ...]
+
+Категории:
+  ground  текстуры земли и скал (terrain, triplanar камней)
+  tex     поверхности построек и пропов: модели ссылаются на них через
+          style.material(tiling="tex/<id>") — текстуры не встраиваются в каждый glb,
+          UV моделей в тайлах (1 = tile_m метров)
 
 Для каждого набора:
-  raw/ground/<id>/<id>_albedo.png   sRGB, яркость и насыщенность по style.json → albedo
-  raw/ground/<id>/<id>_normal.png   OpenGL (Y+)
-  raw/ground/<id>/<id>_orm.png      R = AO, G = roughness (в диапазоне пресета), B = height
-  raw/ground/<id>/<id>.json         источник, пресет, размер тайла в метрах
-  raw/ground/<id>/LICENSE.txt       CC0 + ссылка на источник
+  raw/<кат>/<id>/<id>_albedo.png   sRGB, яркость и насыщенность по style.json → albedo
+  raw/<кат>/<id>/<id>_normal.png   OpenGL (Y+)
+  raw/<кат>/<id>/<id>_orm.png      R = AO, G = roughness (в диапазоне пресета), B = height
+  raw/<кат>/<id>/<id>.json         источник, пресет, размер тайла в метрах
+  raw/<кат>/<id>/LICENSE.txt       CC0 + ссылка на источник
 Исходники кэшируются в cache/ground/ (в git не идут).
-Превью: previews/ground_<биом>.png (neutral, enchanted_glade, autumn_frost).
+Превью: previews/<кат>_<биом>.png (neutral, enchanted_glade, autumn_frost).
 
 Детерминированно: одни и те же исходники дают те же PNG.
 """
@@ -27,22 +33,33 @@ import style  # noqa: E402
 
 ROOT = style._ROOT
 CACHE = os.path.join(ROOT, "cache", "ground")
-OUT = os.path.join(ROOT, "raw", "ground")
 SIZE = 1024
 UA = {"User-Agent": "asset-tools/1.0"}
 
-# id: (источник, id ассета, пресет материала из style.json)
+# id: (категория, источник, id ассета, пресет материала из style.json)
 SETS = {
-    "ground_mud_wet":       ("polyhaven", "brown_mud_02", "mud_wet"),
-    "ground_pebbles":       ("polyhaven", "river_small_rocks", "stone"),
-    "ground_forest_floor":  ("polyhaven", "forest_leaves_04", "dirt"),
-    "ground_moss":          ("ambientcg", "Moss002", "moss"),
-    "ground_grass_short":   ("ambientcg", "Grass004", "grass"),
-    "ground_dirt_path":     ("polyhaven", "dirt_floor", "dirt"),
-    "ground_cobble":        ("polyhaven", "cobblestone_floor_001", "stone"),
-    "ground_crypt_tiles":   ("polyhaven", "monastery_stone_floor", "stone"),
-    "rock_cliff_01":        ("ambientcg", "Rock014", "stone"),
+    "ground_mud_wet":       ("ground", "polyhaven", "brown_mud_02", "mud_wet"),
+    "ground_pebbles":       ("ground", "polyhaven", "river_small_rocks", "stone"),
+    "ground_forest_floor":  ("ground", "polyhaven", "forest_leaves_04", "dirt"),
+    "ground_moss":          ("ground", "ambientcg", "Moss002", "moss"),
+    "ground_grass_short":   ("ground", "ambientcg", "Grass004", "grass"),
+    "ground_dirt_path":     ("ground", "polyhaven", "dirt_floor", "dirt"),
+    "ground_cobble":        ("ground", "polyhaven", "cobblestone_floor_001", "stone"),
+    "ground_crypt_tiles":   ("ground", "polyhaven", "monastery_stone_floor", "stone"),
+    "rock_cliff_01":        ("ground", "ambientcg", "Rock014", "stone"),
+    # постройки деревни (docs/refs/village_overview.jpg)
+    "tex_wood_planks":      ("tex", "polyhaven", "old_planks_02", "wood_old"),
+    "tex_plaster":          ("tex", "polyhaven", "painted_plaster_wall", "plaster"),
+    "tex_roof_slate":       ("tex", "polyhaven", "grey_roof_tiles_02", "roof_tile"),
+    "tex_thatch":           ("tex", "polyhaven", "riet_01", "thatch_roof"),
+    "tex_stone_wall":       ("tex", "polyhaven", "castle_wall_slates", "stone"),
+    "tex_log_bark":         ("tex", "polyhaven", "bark_brown_02", "bark"),
 }
+DENSITY = {"ground": "terrain", "tex": "buildings"}  # style.json → texel_density_px_per_m
+
+
+def out_dir(set_id):
+    return os.path.join(ROOT, "raw", SETS[set_id][0], set_id)
 PREVIEW_BIOMES = ("neutral", "enchanted_glade", "autumn_frost")
 
 
@@ -187,10 +204,10 @@ def remap_range(x, lo, hi):
 
 
 def build(set_id):
-    src, asset, preset = SETS[set_id]
+    cat, src, asset, preset = SETS[set_id]
     maps, url = (fetch_polyhaven if src == "polyhaven" else fetch_ambientcg)(asset)
     st = style.load()
-    d = os.path.join(OUT, set_id)
+    d = out_dir(set_id)
     os.makedirs(d, exist_ok=True)
 
     alb = read(maps["albedo"])[..., :3]
@@ -211,7 +228,7 @@ def build(set_id):
     orm = np.stack([ao, remap_range(rough, lo, hi), height], -1)
     write(os.path.join(d, f"{set_id}_orm.png"), orm)
 
-    tile_m = SIZE / st["texel_density_px_per_m"]["terrain"]
+    tile_m = SIZE / st["texel_density_px_per_m"][DENSITY[cat]]
     meta = {"id": set_id, "preset": preset, "tile_m": tile_m, "orm_b": "height",
             "normal": "opengl", "source": url, "license": "CC0"}
     with open(os.path.join(d, f"{set_id}.json"), "w", encoding="utf-8") as f:
@@ -228,9 +245,10 @@ def build(set_id):
 
 # --- превью -------------------------------------------------------------
 
-def preview(ids):
+def preview(cat):
+    ids = [k for k, v in SETS.items() if v[0] == cat]
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    tile = SIZE / style.load()["texel_density_px_per_m"]["terrain"]
+    tile = SIZE / style.load()["texel_density_px_per_m"][DENSITY[cat]]
     cols = 3
     objs = []
     for i, set_id in enumerate(ids):
@@ -240,9 +258,9 @@ def preview(ids):
         o = bpy.context.object
         for uv in o.data.uv_layers.active.data:
             uv.uv = (uv.uv[0] * 2, uv.uv[1] * 2)
-        d = os.path.join(OUT, set_id)
+        d = out_dir(set_id)
         o.data.materials.append(style.material(
-            set_id, SETS[set_id][2],
+            set_id, SETS[set_id][3],
             albedo=os.path.join(d, f"{set_id}_albedo.png"),
             normal=os.path.join(d, f"{set_id}_normal.png"),
             orm=os.path.join(d, f"{set_id}_orm.png")))
@@ -251,7 +269,7 @@ def preview(ids):
     for biome in PREVIEW_BIOMES:
         cam = style.preview_scene(biome, resolution=(1024, 1024))
         style.frame_objects(objs, cam, margin=0.75)
-        bpy.context.scene.render.filepath = os.path.join(ROOT, "previews", f"ground_{biome}.png")
+        bpy.context.scene.render.filepath = os.path.join(ROOT, "previews", f"{cat}_{biome}.png")
         bpy.ops.render.render(write_still=True)
 
 
@@ -260,7 +278,8 @@ def main():
     ids = argv or list(SETS)
     for set_id in ids:
         build(set_id)
-    preview(list(SETS))
+    for cat in sorted({SETS[i][0] for i in ids}):
+        preview(cat)
 
 
 main()
