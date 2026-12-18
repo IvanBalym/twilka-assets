@@ -1,0 +1,5 @@
+HDRI: Poly Haven, лицензия CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
+
+hdri_night_overcast.hdr ← «kloppenheim_07»: https://polyhaven.com/a/kloppenheim_07
+hdri_dusk.hdr ← «kloppenheim_01»: https://polyhaven.com/a/kloppenheim_01
+hdri_forest_day.hdr ← «forest_slope»: https://polyhaven.com/a/forest_slope

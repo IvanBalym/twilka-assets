@@ -1,0 +1,11 @@
+{
+  "id": "hdri_forest_day",
+  "source": "https://polyhaven.com/a/forest_slope",
+  "license": "CC0",
+  "resolution": "2k",
+  "biomes": [
+    "village",
+    "deep_forest"
+  ],
+  "use": "reflections / IBL"
+}

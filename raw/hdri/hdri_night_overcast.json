@@ -1,0 +1,12 @@
+{
+  "id": "hdri_night_overcast",
+  "source": "https://polyhaven.com/a/kloppenheim_07",
+  "license": "CC0",
+  "resolution": "2k",
+  "biomes": [
+    "storm_forest",
+    "crypt_approach",
+    "enchanted_glade"
+  ],
+  "use": "reflections / IBL"
+}

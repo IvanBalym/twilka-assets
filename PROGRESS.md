@@ -26,7 +26,10 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] `style_check.py textures raw/ground` без FAIL, превью `previews/ground_{neutral,enchanted_glade,autumn_frost}.png`
 
 ## Шаг 2. HDRI P0 (3 шт., 1–2K)
-- [ ] ночь пасмурная, сумерки, лес днём
+Генератор: `tools/blender/hdri.py`, результат `raw/hdri/` (2K .hdr + json с биомами), превью `previews/hdri.png`.
+- [x] `hdri_night_overcast` ← Poly Haven kloppenheim_07
+- [x] `hdri_dusk` ← Poly Haven kloppenheim_01
+- [x] `hdri_forest_day` ← Poly Haven forest_slope
 
 ## Шаг 3. Общий экспорт и валидатор
 - [ ] `tools/blender/lib/export.py` (apply transforms, pivot, Y-up, LOD0/LOD1, glb)
