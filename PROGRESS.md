@@ -32,8 +32,14 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] `hdri_forest_day` ← Poly Haven forest_slope
 
 ## Шаг 3. Общий экспорт и валидатор
-- [ ] `tools/blender/lib/export.py` (apply transforms, pivot, Y-up, LOD0/LOD1, glb)
-- [ ] `tools/validate.py`
+- [x] `tools/blender/lib/export.py`: копии с применёнными модификаторами и трансформами, слияние в один меш
+      на LOD, pivot в центр основания, `_LOD0`/`_LOD1` (свой LOD1 или Decimate до 40%), .glb Y-up,
+      текстуры встроены, custom properties материалов → `extras`
+- [x] `tools/validate.py` (без зависимостей): имя, трансформы, pivot, бюджет треугольников и LOD
+      из `style.json → budgets`, пресеты/alpha/doubleSided/свечение материалов, размер текстур,
+      наборы текстур земли и лицензии
+- [x] `tools/blender/export_smoke.py`: экспорт двух тестовых ассетов в `cache/` + валидатор
+- [x] `style.material`: односторонние материалы для всех пресетов, кроме двусторонних
 
 ## Шаг 4. Растительность P0
 - [ ] `veg_spruce` ×4 (S, M, L, XL)

@@ -10,6 +10,26 @@
     "distance_m": 22
   },
 
+  "budgets": {
+    "_doc": "Треугольники LOD0 по семействам (docs/ASSETS.md). lod: нужен ли _LOD1 (~40% от LOD0). Ключ — префикс имени ассета, берётся самый длинный совпавший.",
+    "veg_spruce":   { "tris": [1500, 4000], "lod": true },
+    "veg_oak":      { "tris": [1500, 4000], "lod": true },
+    "veg_enchanted_tree": { "tris": [1500, 4000], "lod": true },
+    "veg":          { "tris": [20, 1500],   "lod": false },
+    "rock":         { "tris": [200, 1500],  "lod": false },
+    "cliff":        { "tris": [200, 1500],  "lod": false },
+    "ice":          { "tris": [200, 1500],  "lod": false },
+    "snow":         { "tris": [100, 1500],  "lod": false },
+    "prop":         { "tris": [200, 1500],  "lod": false },
+    "grave":        { "tris": [200, 1500],  "lod": false },
+    "ruin":         { "tris": [200, 1500],  "lod": false },
+    "bld_fence":    { "tris": [200, 1500],  "lod": false },
+    "bld":          { "tris": [2000, 6000], "lod": true },
+    "crypt":        { "tris": [2000, 6000], "lod": true },
+    "lod1_ratio":   [0.25, 0.55],
+    "texture_max_px": 1024
+  },
+
   "texel_density_px_per_m": {
     "terrain": 256,
     "props": 320,

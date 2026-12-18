@@ -149,8 +149,8 @@ def material(name, preset, base_color="#9a9a94", albedo=None, normal=None, orm=N
         bsdf.inputs["Emission Color"].default_value = hex_to_linear(emissive_color(emissive_key))
         bsdf.inputs["Emission Strength"].default_value = emissive_strength
 
-    if p.get("double_sided"):
-        mat.use_backface_culling = False
+    # glTF doubleSided = not use_backface_culling; односторонние по умолчанию
+    mat.use_backface_culling = not p.get("double_sided", False)
 
     mat["preset"] = preset
     mat["tintable"] = bool(tintable)
