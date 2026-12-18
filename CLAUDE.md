@@ -2,6 +2,7 @@
 
 3D isometric ORPG (Vite + React Three Fiber). Здесь только ассеты и инструменты для их генерации.
 Полный список ассетов и приоритеты: `docs/ASSETS.md`. Это источник правды по ID, количеству вариантов и бюджетам.
+Стиль: `docs/STYLE.md` (почему) и `style/style.json` (числа и цвета). Прочитай оба перед любой генерацией.
 
 Игра этот репо напрямую не использует: модели собираются в компактные GLB скриптом
 `twilka/tools/assets/build_assets.py` из основного репо (github.com/IvanBalym/twilka).
@@ -11,6 +12,9 @@
 
 Всё, что создаётся в Blender, делается **Python-скриптом** из `tools/blender/`, который можно перезапустить.
 Никакой ручной правки сцен без скрипта. Seed фиксирован, повторный запуск даёт тот же результат.
+
+Материалы, градиент листвы и превью-сцена — **только через `tools/blender/lib/style.py`**.
+Цвета и roughness не хардкодить в генераторах: если значения не хватает, добавь его в `style/style.json`.
 
 ## Запуск Blender
 
@@ -42,6 +46,11 @@ docs/ASSETS.md           спецификация
 tools/blender/           генераторы (по одному на семейство ассетов) + lib/ (общий код)
 tools/blender/lib/export.py    общий экспортёр: apply transforms, pivot, LOD, glb
 tools/validate.py        валидатор raw/ (обычный python, без Blender, если можно)
+tools/style_check.py     проверка albedo/VFX и кадров против style.json
+tools/blender/lib/style.py  материалы по пресетам, листва, превью-сцена
+style/style.json         палитры, пресеты, биомы, фракции
+docs/STYLE.md            стиль-гайд
+docs/refs/               референсы биомов
 raw/<категория>/         результат: .glb, текстуры, LICENSE.txt
 previews/<категория>.png превью-лист (contact sheet) каждой категории
 PROGRESS.md              чек-лист: что сделано, что осталось
@@ -52,8 +61,10 @@ PROGRESS.md              чек-лист: что сделано, что оста
 1. Генератор в `tools/blender/`.
 2. Экспорт через `lib/export.py`.
 3. `python tools/validate.py raw/<категория>` без ошибок.
-4. Отрендерить превью-лист в `previews/` (изометрическая камера, как в игре, нейтральный свет).
-5. Отметить в `PROGRESS.md`, коммит с понятным сообщением.
+4. `"$BLENDER" -b --python-exit-code 1 -P tools/style_check.py -- textures raw/<категория>` без FAIL.
+5. Превью-лист в `previews/`: `style.preview_scene(биом)` + `style.frame_objects(...)`.
+   Рендерить в `neutral` и в двух биомах с рефами (`enchanted_glade`, `autumn_frost`), файлы `previews/<категория>_<биом>.png`.
+6. Отметить в `PROGRESS.md`, коммит с понятным сообщением.
 
 ## Внешние ресурсы
 

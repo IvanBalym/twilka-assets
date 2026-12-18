@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "_doc": "Машиночитаемая часть docs/STYLE.md. Читают генераторы Blender (tools/blender/lib/style.py), проверка текстур (tools/style_check.py) и, позже, игра (освещение и тинты биомов). Цвета — sRGB hex.",
+
+  "camera": {
+    "_doc": "Игровая камера, она же камера превью-листов.",
+    "pitch_deg": 58,
+    "yaw_deg": 45,
+    "fov_deg": 30,
+    "distance_m": 22
+  },
+
+  "texel_density_px_per_m": {
+    "terrain": 256,
+    "props": 320,
+    "buildings": 256,
+    "vegetation": 256,
+    "characters": 512
+  },
+
+  "albedo": {
+    "_doc": "Albedo без запечённого света. Настроение кадра дают свет, туман и LUT биома, а не тёмные текстуры.",
+    "lab_L_min": 18,
+    "lab_L_max": 82,
+    "lab_L_median_range": [35, 60],
+    "hsv_s_max": 0.55,
+    "baked_ao_max_darkening": 0.2,
+    "exceptions": {
+      "snow": { "lab_L_max": 92 },
+      "ice": { "lab_L_max": 88 },
+      "charcoal_ooze": { "lab_L_min": 8 },
+      "foliage_tintable": { "hsv_s_max": 0.25, "lab_L_median_range": [55, 75] }
+    }
+  },
+
+  "materials": {
+    "_doc": "Пресеты PBR. roughness — диапазон, генератор берёт середину плюс шум в пределах.",
+    "stone":      { "roughness": [0.80, 0.95], "metallic": 0.0 },
+    "stone_wet":  { "roughness": [0.30, 0.50], "metallic": 0.0 },
+    "moss":       { "roughness": [0.85, 1.00], "metallic": 0.0 },
+    "dirt":       { "roughness": [0.80, 0.95], "metallic": 0.0 },
+    "mud_wet":    { "roughness": [0.25, 0.45], "metallic": 0.0 },
+    "wood":       { "roughness": [0.70, 0.85], "metallic": 0.0 },
+    "wood_old":   { "roughness": [0.80, 0.95], "metallic": 0.0 },
+    "foliage":    { "roughness": [0.60, 0.75], "metallic": 0.0, "alpha": "cutout", "alpha_cutoff": 0.5, "double_sided": true },
+    "bark":       { "roughness": [0.80, 0.95], "metallic": 0.0 },
+    "thatch_roof":{ "roughness": [0.85, 1.00], "metallic": 0.0 },
+    "roof_tile":  { "roughness": [0.60, 0.80], "metallic": 0.0 },
+    "plaster":    { "roughness": [0.85, 0.95], "metallic": 0.0 },
+    "iron":       { "roughness": [0.40, 0.60], "metallic": 1.0 },
+    "iron_rusty": { "roughness": [0.70, 0.90], "metallic": 0.6 },
+    "gold":       { "roughness": [0.25, 0.40], "metallic": 1.0 },
+    "ice":        { "roughness": [0.10, 0.25], "metallic": 0.0 },
+    "snow":       { "roughness": [0.70, 0.85], "metallic": 0.0 },
+    "cloth":      { "roughness": [0.85, 1.00], "metallic": 0.0 },
+    "leather":    { "roughness": [0.55, 0.75], "metallic": 0.0 },
+    "skin":       { "roughness": [0.50, 0.65], "metallic": 0.0 },
+    "bone":       { "roughness": [0.60, 0.80], "metallic": 0.0 },
+    "armor_dark": { "roughness": [0.30, 0.50], "metallic": 1.0 }
+  },
+
+  "shape": {
+    "_doc": "Форма читается с камеры на ~20 м. Детали мельче min_feature_m уходят в normal/albedo.",
+    "min_feature_m": 0.05,
+    "bevel_m": [0.02, 0.04],
+    "rock_facets": "крупные плоскости 3-7 на видимую сторону, верх плоский под мох",
+    "foliage": "кластеры-клубы, а не отдельные листья; 3-6 клубов на крону",
+    "character_head_ratio": 6.5,
+    "weapon_scale": 1.2
+  },
+
+  "foliage_shading": {
+    "_doc": "Ключ к стилизованной листве: градиент света сверху вниз в vertex color + сферические нормали кроны.",
+    "vertex_gradient_bottom": 0.45,
+    "vertex_gradient_top": 1.0,
+    "spherical_normals": true,
+    "vertex_color_layer": "Col"
+  },
+
+  "emissive": {
+    "_doc": "Свечение — только магия, руны, глаза, светящаяся флора, огонь. Текстуры VFX белые/серые, цвет отсюда.",
+    "max_frame_share": 0.01,
+    "palette": {
+      "arcane_pink":  { "core": "#ec86dc", "edge": "#d470c2", "meaning": "арканный урон, магия тьмы (рыцарь, лучи)" },
+      "spirit_cyan":  { "core": "#78d9e4", "edge": "#60b3d0", "meaning": "природа, светящаяся флора, нейтральные духи" },
+      "rune_gold":    { "core": "#e8cf8e", "edge": "#cfb276", "meaning": "игровые маркеры: кольцо цели, порталы, спавн, интерактив" },
+      "void_green":   { "core": "#8de1ae", "edge": "#7cd09d", "meaning": "пустота, порталы-воронки, проклятия" },
+      "frost_blue":   { "core": "#98edf5", "edge": "#6db4cd", "meaning": "лёд, духи-призраки, руны святилищ" },
+      "fire_orange":  { "core": "#ffb45a", "edge": "#e0702a", "meaning": "факелы, костры, огненная магия (рефа нет, предварительно)" },
+      "ooze_violet":  { "core": "#b07cff", "edge": "#7e5f86", "meaning": "чёрная жижа по лору, тени, wraith (предварительно)" },
+      "danger_red":   { "core": "#ff6a55", "edge": "#d8402e", "meaning": "только телеграфы вражеских атак: зоны урона на земле (предварительно)" }
+    },
+    "reserved": {
+      "rune_gold": "только игровые маркеры, никогда не собственное свечение моба или героя",
+      "danger_red": "только телеграфы вражеских атак"
+    }
+  },
+
+  "characters": {
+    "_doc": "Персонажи читаются силуэтом, одним акцентным цветом и одним emissive. Основа приглушённая, чтобы сидеть в окружении.",
+    "base_albedo": { "lab_L_range": [22, 55], "hsv_s_max": 0.35 },
+    "accent_albedo": { "hsv_s_max": 0.6, "max_area_share": 0.2 },
+    "rim_light": "общий для всех персонажей френель в шейдере игры, цвет = biome.lighting.rim",
+    "factions": {
+      "hero":    { "accent": "#3f6f8a", "emissive": "spirit_cyan", "note": "холодная сталь, сине-бирюзовая ткань" },
+      "undead":  { "accent": "#9a9070", "emissive": "spirit_cyan", "note": "кость, ржавчина, глаза-огоньки" },
+      "dark":    { "accent": "#3a2a4a", "emissive": "arcane_pink", "note": "чёрно-фиолетовая броня, рыцари, демоны" },
+      "shadow":  { "accent": "#2a2433", "emissive": "ooze_violet", "note": "тени, wraith, дым" },
+      "beast":   { "accent": "#3b3036", "emissive": "arcane_pink", "note": "оборотни, твари; свечение только глаза и раны" },
+      "spirit":  { "accent": "#cfe6ee", "emissive": "frost_blue",  "note": "полупрозрачные духи, wisp" },
+      "villager":{ "accent": "#7a5a3a", "emissive": null,          "note": "без свечения" }
+    },
+    "boss_extra_accent": 1
+  },
+
+  "vegetation_tints": {
+    "_doc": "Множитель в шейдере поверх нейтрального foliage-альбедо. Одна модель — разные сезоны.",
+    "green":     "#6f9a4c",
+    "deep_green":"#4e7a3a",
+    "blue_teal": "#4f9a9a",
+    "rust":      "#b4602e",
+    "rust_dark": "#8a4422",
+    "frost":     "#b8c8cc",
+    "dead":      "#7a6a58"
+  },
+
+  "biomes": {
+    "enchanted_glade": {
+      "ref": "docs/refs/enchanted_glade.jpg",
+      "frame_target": { "lab_L_median": 29, "lab_L_p95": 50, "emissive_share": 0.006 },
+      "frame_palette": ["#1d3b40", "#395f65", "#284a55", "#142b32", "#315246", "#4a727b", "#7e5f86"],
+      "lighting": {
+        "sun": "#9fd2e0", "sun_intensity": 0.6,
+        "sky": "#395f65", "ground": "#142b32",
+        "fog": "#4a727b", "fog_density": 0.035,
+        "rim": "#78d9e4"
+      },
+      "vegetation_tint": "blue_teal",
+      "water": { "shallow": "#4a8f8f", "deep": "#1d3b40" },
+      "accents": ["spirit_cyan", "arcane_pink"],
+      "lut": "enchanted"
+    },
+    "deep_forest": {
+      "ref": "docs/refs/deep_forest.jpg",
+      "frame_target": { "lab_L_median": 20, "lab_L_p95": 41, "emissive_share": 0.002 },
+      "frame_palette": ["#15211a", "#233222", "#35422f", "#1d2b2f", "#2c3d43", "#485439", "#676a4a"],
+      "lighting": {
+        "sun": "#c8c48a", "sun_intensity": 0.7,
+        "sky": "#2c3d43", "ground": "#15211a",
+        "fog": "#435354", "fog_density": 0.04,
+        "rim": "#a7a573",
+        "god_rays": true
+      },
+      "vegetation_tint": "deep_green",
+      "water": { "shallow": "#3a5048", "deep": "#15211a" },
+      "accents": ["void_green", "rune_gold"],
+      "lut": "forest_green"
+    },
+    "autumn_frost": {
+      "ref": "docs/refs/autumn_frost.jpg",
+      "frame_target": { "lab_L_median": 22, "lab_L_p95": 64, "emissive_share": 0.0012 },
+      "frame_palette": ["#1b100a", "#351b10", "#552b19", "#7c4124", "#3b3b35", "#474d4f", "#587185", "#88a3b8"],
+      "lighting": {
+        "sun": "#c9d6e2", "sun_intensity": 0.8,
+        "sky": "#728ea3", "ground": "#252b28",
+        "fog": "#587185", "fog_density": 0.025,
+        "rim": "#98edf5"
+      },
+      "vegetation_tint": "rust",
+      "water": { "shallow": "#2c4250", "deep": "#14202a" },
+      "accents": ["frost_blue"],
+      "lut": "autumn_frost"
+    },
+    "storm_forest": {
+      "_doc": "Рефа в репо нет — значения предварительные, уточнить по рефу ночного ливня.",
+      "frame_target": { "lab_L_median": 18, "lab_L_p95": 45, "emissive_share": 0.004 },
+      "lighting": {
+        "sun": "#8fa8c8", "sun_intensity": 0.35,
+        "sky": "#22323f", "ground": "#0f171c",
+        "fog": "#2e4250", "fog_density": 0.05,
+        "rim": "#9cc4e4"
+      },
+      "vegetation_tint": "blue_teal",
+      "water": { "shallow": "#2a4048", "deep": "#0f1a20" },
+      "accents": ["fire_orange", "spirit_cyan"],
+      "lut": "storm_night"
+    },
+    "village": {
+      "_doc": "Предварительно, рефа нет.",
+      "frame_target": { "lab_L_median": 34, "lab_L_p95": 70, "emissive_share": 0.003 },
+      "lighting": {
+        "sun": "#f0dcb4", "sun_intensity": 1.0,
+        "sky": "#7a96a8", "ground": "#3a3426",
+        "fog": "#8a9aa0", "fog_density": 0.015,
+        "rim": "#f0dcb4"
+      },
+      "vegetation_tint": "green",
+      "accents": ["fire_orange"],
+      "lut": "village_day"
+    },
+    "crypt_approach": {
+      "_doc": "Предварительно, рефа нет.",
+      "frame_target": { "lab_L_median": 17, "lab_L_p95": 42, "emissive_share": 0.004 },
+      "lighting": {
+        "sun": "#9aa6b8", "sun_intensity": 0.45,
+        "sky": "#2a2e38", "ground": "#141418",
+        "fog": "#3a3e4a", "fog_density": 0.045,
+        "rim": "#b07cff"
+      },
+      "vegetation_tint": "dead",
+      "accents": ["ooze_violet", "spirit_cyan"],
+      "lut": "crypt"
+    },
+    "neutral": {
+      "_doc": "Для проверочных превью: ровный свет, видно albedo.",
+      "lighting": {
+        "sun": "#ffffff", "sun_intensity": 1.0,
+        "sky": "#9aa4ad", "ground": "#4a4a46",
+        "fog": "#9aa4ad", "fog_density": 0.0,
+        "rim": "#ffffff"
+      },
+      "vegetation_tint": "green"
+    }
+  }
+}
