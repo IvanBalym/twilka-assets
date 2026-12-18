@@ -71,6 +71,16 @@ class Builder:
     # --- примитивы -----------------------------------------------------
     def poly(self, verts, key, grain=None, off=None):
         verts = [Vector(v) for v in verts]
+        # вырожденные вершины (нос лодки, конец профиля на оси) — выбросить
+        clean = []
+        for v in verts:
+            if not clean or (v - clean[-1]).length > 1e-6:
+                clean.append(v)
+        if len(clean) > 1 and (clean[0] - clean[-1]).length < 1e-6:
+            clean.pop()
+        if len(clean) < 3:
+            return
+        verts = clean
         if off is None:
             off = (self.rng.random(), self.rng.random())
         self.polys.append((verts, key, grain, off))
@@ -148,6 +158,32 @@ class Builder:
                 self.poly([rc[i], rc[j], tip], tip_key, d, off)
         elif cap:
             self.poly(rc, tip_key, u)
+
+    def lathe(self, center, profile, key, sides=12, axis=Z, cap=True, cap_key=None, phase=0.0, grain=None):
+        """Тело вращения: profile — [(r, h)] вдоль оси axis от center. Нормали наружу по ходу
+        профиля (вверх снаружи, вниз внутри — как у стенок колодца). cap — крышка последнего
+        кольца (если r > 0)."""
+        center, a = Vector(center), Vector(axis).normalized()
+        u = perp(a) if abs(a.z) < 0.99 else Vector((1, 0, 0))
+        u = (u - a * u.dot(a)).normalized()
+        v = a.cross(u)
+        rings = []
+        for r, h in profile:
+            ring = []
+            for i in range(sides):
+                t = phase + 2 * math.pi * i / sides
+                ring.append(center + a * h + (u * math.cos(t) + v * math.sin(t)) * r)
+            rings.append(ring)
+        off = (self.rng.random(), self.rng.random())
+        g = grain if grain is not None else a
+        for j in range(len(rings) - 1):
+            ra, rb = rings[j], rings[j + 1]
+            for i in range(sides):
+                k = (i + 1) % sides
+                self.poly([ra[i], ra[k], rb[k], rb[i]], key, g, off)
+        if cap and profile[-1][0] > 1e-4:
+            self.poly(rings[-1], cap_key or key, u, off)
+        return rings
 
     def pyramid(self, center, hx, hy, z, h, key, th=0.15):
         """Шатровая крыша: карниз — прямоугольник ±hx × ±hy на высоте z, вершина на z + h."""

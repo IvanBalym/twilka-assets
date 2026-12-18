@@ -19,7 +19,7 @@ import style  # noqa: E402
 
 ROOT = style._ROOT
 BIOMES = ("neutral", "enchanted_glade", "autumn_frost")
-EXTRA_BIOMES = {"bld": ("village",)}  # категории со своим биомом-рефом
+EXTRA_BIOMES = {"bld": ("village",), "prop": ("village",)}  # категории со своим биомом-рефом
 
 
 def args():
