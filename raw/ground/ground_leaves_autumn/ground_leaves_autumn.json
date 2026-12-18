@@ -5,5 +5,10 @@
   "orm_b": "height",
   "normal": "opengl",
   "source": "https://polyhaven.com/a/dry_decay_leaves",
-  "license": "CC0"
+  "license": "CC0",
+  "deform": {
+    "mode": "press",
+    "recover_s": 10,
+    "darken": 0.08
+  }
 }

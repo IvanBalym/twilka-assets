@@ -1,0 +1,4 @@
+ground_snow_trampled: на основе «Snow006» (ambientCG), лицензия CC0 1.0.
+Источник: https://ambientcg.com/view?id=Snow006
+https://creativecommons.org/publicdomain/zero/1.0/
+Изменения: яркость и насыщенность albedo приведены к style/style.json, ORM собран из AO / Roughness / Displacement.

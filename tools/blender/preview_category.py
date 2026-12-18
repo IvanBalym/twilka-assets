@@ -154,6 +154,7 @@ def main():
         items.append((z1 - z0, max(x1 - x0, y1 - y0), objs))
     items.sort(key=lambda t: t[0])
     vertex_color_multiply()
+    style.bend_foliage_material([o for _, _, objs in items for o in objs])
     triplanar_preview()
     tiling_preview()
 

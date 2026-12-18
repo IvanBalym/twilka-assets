@@ -56,6 +56,7 @@ SETS = {
     "ground_leaves_autumn": ("ground", "polyhaven", "dry_decay_leaves", "dirt"),
     "ground_grass_dry":     ("ground", "polyhaven", "withered_grass", "grass"),
     "ground_snow":          ("ground", "polyhaven", "snow_02", "snow"),
+    "ground_snow_trampled": ("ground", "ambientcg", "Snow006", "snow"),  # дно следов (docs/DEFORM.md)
     "ground_ice_cracked":   ("ground", "ambientcg", "Ice004", "ice"),
     "ground_frost":         ("ground", "ambientcg", "Snow013", "snow"),
     "ground_sand_shore":    ("ground", "polyhaven", "damp_beach_sand", "sand_wet"),
@@ -251,6 +252,9 @@ def build(set_id):
             "normal": "opengl", "source": url, "license": "CC0"}
     if masks:
         meta["masks"] = masks
+    deform = st["deformation"]["surfaces"].get(set_id)
+    if deform:
+        meta["deform"] = deform  # следы и приминание: docs/DEFORM.md
     with open(os.path.join(d, f"{set_id}.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
         f.write("\n")

@@ -15,6 +15,8 @@
   * модульные семейства (budgets.*.modular): pivot — точка привязки сетки, а не центр.
 Наборы текстур (папка <id>/ с <id>_albedo.png): normal и orm рядом, все 1024², есть <id>.json и LICENSE.txt.
 Скачанные наборы (*.hdr): рядом LICENSE.txt.
+Деформация (style.json → deformation): у трав/папоротников/кустов атрибут _BEND 0..1, поверхности
+следов ссылаются на существующие наборы, атлас штампов raw/trail/ на месте.
 
 Код выхода 1, если есть ошибки (warn не считаются).
 """
@@ -193,6 +195,8 @@ def check_glb(path):
         elif any(c > 0.01 for c in m.get("emissiveFactor", [0, 0, 0])):
             errs.append(f"материал {mn}: светится без emissive_key")
 
+    errs += check_bend(name, j, binc)
+
     tmax = STYLE["budgets"]["texture_max_px"]
     views = j.get("bufferViews", [])
     for im in j.get("images", []):
@@ -205,6 +209,53 @@ def check_glb(path):
         if sz and max(sz) > tmax:
             errs.append(f"текстура {im.get('name')} {sz[0]}×{sz[1]} > {tmax}")
     return errs, warns
+
+
+def check_bend(name, j, binc):
+    """Растительность из deformation.bend.models: у каждого примитива SCALAR-атрибут _BEND,
+    0 у корня и 1 на кончике (иначе трава не приминается и не качается)."""
+    cfg = STYLE["deformation"]["bend"]
+    if not any(name.startswith(m) for m in cfg["models"]):
+        return []
+    errs = []
+    attr = cfg["attribute"]
+    views = j.get("bufferViews", [])
+    for m in j.get("meshes", []):
+        for pr in m["primitives"]:
+            ai = pr["attributes"].get(attr)
+            if ai is None:
+                errs.append(f"меш {m.get('name')}: нет атрибута {attr} (veg.bend_weights)")
+                continue
+            acc = j["accessors"][ai]
+            if acc["type"] != "SCALAR" or acc["componentType"] != 5126:
+                errs.append(f"меш {m.get('name')}: {attr} должен быть float SCALAR")
+                continue
+            v = views[acc["bufferView"]]
+            o = v.get("byteOffset", 0) + acc.get("byteOffset", 0)
+            vals = struct.unpack(f"<{acc['count']}f", binc[o:o + 4 * acc["count"]])
+            if min(vals) > 0.02 or max(vals) < 0.98:
+                errs.append(f"меш {m.get('name')}: {attr} в [{min(vals):.2f}, {max(vals):.2f}], нужно 0..1")
+    return errs
+
+
+def check_deformation():
+    """style.json → deformation: поверхности и trampled ссылаются на наборы raw/ground, штампы есть."""
+    errs = []
+    st = STYLE["deformation"]
+    for sid, cfg in st["surfaces"].items():
+        if sid.startswith("_"):
+            continue
+        for ref in (sid, cfg.get("trampled")):
+            if ref and not os.path.isdir(os.path.join(ROOT, "raw", "ground", ref)):
+                errs.append(f"deformation.surfaces.{sid}: нет набора raw/ground/{ref}")
+    atlas = os.path.join(ROOT, "raw", st["stamps"]["atlas"])
+    if not os.path.exists(atlas):
+        errs.append(f"нет атласа штампов {st['stamps']['atlas']} (tools/blender/trail.py)")
+    else:
+        n = st["stamps"]["cell_px"] * st["stamps"]["grid"][0]
+        if png_size(open(atlas, "rb").read(32)) != (n, n):
+            errs.append(f"{st['stamps']['atlas']}: нужно {n}×{n}")
+    return errs
 
 
 # --- наборы текстур -------------------------------------------------------
@@ -242,6 +293,7 @@ def walk(target, rep):
 def main(argv):
     targets = argv[1:] or [os.path.join(ROOT, "raw")]
     rep = Report()
+    rep.item(os.path.join(ROOT, "style", "style.json"), check_deformation(), [])
     for t in targets:
         if os.path.isfile(t):
             rep.item(t, *check_glb(t))

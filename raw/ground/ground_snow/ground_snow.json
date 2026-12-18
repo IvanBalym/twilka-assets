@@ -5,5 +5,14 @@
   "orm_b": "height",
   "normal": "opengl",
   "source": "https://polyhaven.com/a/snow_02",
-  "license": "CC0"
+  "license": "CC0",
+  "deform": {
+    "mode": "displace",
+    "depth_m": 0.1,
+    "rim_m": 0.025,
+    "recover_s": 120,
+    "trampled": "ground_snow_trampled",
+    "darken": 0.12,
+    "rough_mul": 0.9
+  }
 }

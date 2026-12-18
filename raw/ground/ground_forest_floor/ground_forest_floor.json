@@ -5,5 +5,10 @@
   "orm_b": "height",
   "normal": "opengl",
   "source": "https://polyhaven.com/a/forest_leaves_04",
-  "license": "CC0"
+  "license": "CC0",
+  "deform": {
+    "mode": "press",
+    "recover_s": 10,
+    "darken": 0.06
+  }
 }

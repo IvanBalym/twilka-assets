@@ -382,6 +382,43 @@ def _fit_fog(scene, dist, game_dist, radius):
     scene.compositing_node_group = ng
 
 
+def bend_foliage_material(objs):
+    """Материал приминаемой растительности (объекты с атрибутом _BEND: трава, папоротник, кусты):
+    копия листвы, где задняя грань карточки берёт нормаль передней, а не перевёрнутую.
+
+    Нормали такой листвы почти вертикальны (сферические от точки глубоко под землёй), поэтому
+    стандартный разворот на задней грани (Блендер; three.js DoubleSide: normal *= faceDirection)
+    направляет их в землю и карточка, видимая сзади, темнеет (тёмные «веера» травы). В игре у этой
+    растительности и так свой материал (vertex shader по _BEND), в нём faceDirection = 1
+    (docs/DEFORM.md). Ель и прочие кроны остаются со стандартным разворотом: их нижние ярусы
+    видны сзади и с ним светлее."""
+    attr = load()["deformation"]["bend"]["attribute"]
+    for o in objs:
+        if o.type != "MESH" or attr not in o.data.attributes:
+            continue
+        for slot in o.material_slots:
+            mat = slot.material
+            if mat is None or mat.get("preset") != "foliage" or mat.get("bend_front_normals"):
+                continue
+            name = mat.name + "_bend"
+            bm = bpy.data.materials.get(name)
+            if bm is None:
+                bm = mat.copy()
+                bm.name = name
+                bm["bend_front_normals"] = True
+                nt = bm.node_tree
+                bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+                if bsdf is not None and not bsdf.inputs["Normal"].is_linked:
+                    geo = nt.nodes.new("ShaderNodeNewGeometry")
+                    sign = _math(nt, "SUBTRACT", 1.0, _math(nt, "MULTIPLY", geo.outputs["Backfacing"], 2.0))
+                    n = nt.nodes.new("ShaderNodeVectorMath")
+                    n.operation = "SCALE"
+                    nt.links.new(geo.outputs["Normal"], n.inputs[0])
+                    nt.links.new(sign, n.inputs["Scale"])
+                    nt.links.new(n.outputs["Vector"], bsdf.inputs["Normal"])
+            slot.material = bm
+
+
 def apply_biome_tint(biome):
     """Для превью: красит tintable-листву цветом листвы биома (в игре это делает шейдер).
     Прочие tintable (ткань навесов, флаги) красятся в игре своим цветом — здесь не трогаем."""
@@ -546,6 +583,82 @@ def splat_material(name, set_ids, weights_attr="Splat", tile_m=4.0):
     nt.links.new(rgh if rgh.type != "RGBA" else _math(nt, "ADD", rgh, 0.0), bsdf.inputs["Roughness"])
     mat["preset"] = "terrain_splat"
     return mat, bsdf
+
+
+def trail_ground_material(name, set_id, rt_png, rt_rect, tile_m=4.0):
+    """Земля, читающая карту следов (превью рецепта docs/DEFORM.md; в игре — шейдер террейна).
+
+    rt_png — карта следов RGBA (R вдавливание, G бортик, B примятость), rt_rect = (x0, y0, size_m)
+    в мировых XY. Параметры поверхности — style.json → deformation.surfaces[set_id]:
+      displace / imprint — рельеф дна и бортика (bump по пикселю; вершины опускает генератор сцены),
+                           смешивание к trampled, затемнение darken, roughness × rough_mul;
+      press              — только затемнение по B (примятая трава)."""
+    cfg = load()["deformation"]["surfaces"].get(set_id, {"mode": "none"})
+    mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    co = nt.nodes.new("ShaderNodeTexCoord")
+    uv = _vmath(nt, "SCALE", co.outputs["Object"], scale=1.0 / tile_m)
+
+    def ground(sid):
+        d = os.path.join(_ROOT, "raw", "ground", sid)
+        ta = _img(nt, os.path.join(d, f"{sid}_albedo.png"), non_color=False)
+        tn = _img(nt, os.path.join(d, f"{sid}_normal.png"))
+        to = _img(nt, os.path.join(d, f"{sid}_orm.png"))
+        for t in (ta, tn, to):
+            nt.links.new(uv, t.inputs["Vector"])
+        so = nt.nodes.new("ShaderNodeSeparateColor")
+        nt.links.new(to.outputs["Color"], so.inputs["Color"])
+        return ta.outputs["Color"], tn.outputs["Color"], so.outputs["Green"]
+
+    alb, nrm, rgh = ground(set_id)
+    x0, y0, size = rt_rect
+    rt_uv = _vmath(nt, "SCALE", _vmath(nt, "SUBTRACT", co.outputs["Object"], (x0, y0, 0.0)), scale=1.0 / size)
+    rt = _img(nt, rt_png)
+    rt.extension = "CLIP"
+    rt.interpolation = "Cubic"   # билинейная карта 3 см/px даёт в bump ступеньки по текселям
+    nt.links.new(rt_uv, rt.inputs["Vector"])
+    ch = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(rt.outputs["Color"], ch.inputs["Color"])
+    R, G, B = ch.outputs["Red"], ch.outputs["Green"], ch.outputs["Blue"]
+
+    nm = nt.nodes.new("ShaderNodeNormalMap")
+    nt.links.new(nrm, nm.inputs["Color"])
+    normal = nm.outputs["Normal"]
+    if cfg["mode"] in ("displace", "imprint"):
+        trampled = cfg.get("trampled")
+        if trampled:
+            t_alb, _, t_rgh = ground(trampled)
+            w = _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", R, 0.05), 3.0, clamp=True)
+            alb = _mix_rgb(nt, w, alb, t_alb)
+            rgh = _math(nt, "ADD", _math(nt, "MULTIPLY", rgh, _math(nt, "SUBTRACT", 1.0, w)),
+                        _math(nt, "MULTIPLY", t_rgh, w))
+        # высота следа в метрах: бортик вверх, дно вниз → bump по пикселю (в игре — производные карты)
+        hgt = _math(nt, "SUBTRACT", _math(nt, "MULTIPLY", G, cfg.get("rim_m", 0.0)),
+                    _math(nt, "MULTIPLY", R, cfg["depth_m"]))
+        bump = nt.nodes.new("ShaderNodeBump")
+        bump.inputs["Distance"].default_value = 1.0
+        bump.inputs["Strength"].default_value = 1.0
+        nt.links.new(hgt, bump.inputs["Height"])
+        nt.links.new(normal, bump.inputs["Normal"])
+        normal = bump.outputs["Normal"]
+        dark = _math(nt, "SUBTRACT", 1.0, _math(nt, "MULTIPLY", R, cfg.get("darken", 0.0)))
+        rgh = _math(nt, "MULTIPLY", rgh, _math(nt, "ADD", 1.0, _math(nt, "MULTIPLY", R, cfg.get("rough_mul", 1.0) - 1.0)))
+    elif cfg["mode"] == "press":
+        dark = _math(nt, "SUBTRACT", 1.0, _math(nt, "MULTIPLY", B, cfg.get("darken", 0.0)))
+    else:
+        dark = None
+    if dark is not None:
+        alb = _mix_rgb(nt, 1.0, alb, _comb(nt, dark, dark, dark), blend="MULTIPLY")
+    nt.links.new(alb, bsdf.inputs["Base Color"])
+    nt.links.new(rgh, bsdf.inputs["Roughness"])
+    nt.links.new(normal, bsdf.inputs["Normal"])
+    mat["preset"] = "terrain_trail"
+    return mat
 
 
 def hdri_for_biome(biome):

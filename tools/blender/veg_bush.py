@@ -87,6 +87,7 @@ def main():
             return [clump(f"{name}_{i}{suffix}", (x, y, z), r, rng, mat, cards_k, core)
                     for i, (x, y, z, r) in enumerate(clumps)]
         objs = make(26, True, "")
+        veg.bend_weights(objs)
         export.export_asset(objs, name, "veg")
 
 

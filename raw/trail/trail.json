@@ -1,0 +1,187 @@
+{
+  "_doc": "Собрано tools/blender/trail.py из style.json → deformation. Рецепт — docs/DEFORM.md.",
+  "render_target": {
+    "world_m": 32,
+    "size_high": 1024,
+    "size_low": 512,
+    "format": "RGBA8",
+    "channels": {
+      "R": "вдавливание 0..1 (× depth_m поверхности)",
+      "G": "бортик выдавленного 0..1 (× rim_m)",
+      "B": "примятость травы и кустов 0..1",
+      "A": "направление движения по примятому: угол / 2π (0 — к −Z мира, против часовой, если смотреть сверху); пишется штампом body заменой там, где его B > 0.3; читать без фильтрации (texelFetch)"
+    },
+    "axes": "u — вдоль +X мира, v — вдоль −Z мира (glTF Y-up; это +Y Blender)",
+    "_follow_doc": "центр — на игроке, сдвиг кратно текселю; при сдвиге содержимое переносится, ушедшее за край забывается"
+  },
+  "stamps": {
+    "atlas": "trail_stamps.png",
+    "grid": [
+      2,
+      2
+    ],
+    "cell_px": 256,
+    "_doc": "ячейка 0 — левый верхний. R — форма вдавливания, G — бортик, B — примятость. Правый след = левый с U → 1 − U. Носок — вверх по V: при повороте штампа на угол heading (как в канале A) носок смотрит по ходу.",
+    "boot": {
+      "cell": 0,
+      "size_m": [
+        0.16,
+        0.32
+      ],
+      "stride_m": 0.75,
+      "_doc": "сапог/ботинок гуманоида"
+    },
+    "hoof": {
+      "cell": 1,
+      "size_m": [
+        0.13,
+        0.15
+      ],
+      "stride_m": 0.9,
+      "_doc": "копыто (сатир, босс)"
+    },
+    "paw": {
+      "cell": 2,
+      "size_m": [
+        0.18,
+        0.2
+      ],
+      "stride_m": 0.9,
+      "_doc": "лапа зверя"
+    },
+    "body": {
+      "cell": 3,
+      "size_m": [
+        1.0,
+        1.0
+      ],
+      "_doc": "мягкий круг: тело (примятость B каждый кадр, размер = 2 × радиус коллайдера), волочение, падение тела"
+    },
+    "size_px": [
+      512,
+      512
+    ]
+  },
+  "surfaces": {
+    "_doc": "mode: displace — вершины террейна опускаются (нужна сетка ≤ 0.25 м рядом с камерой), imprint — только normal + затемнение + смена текстуры, press — землю не мнём, только траву. recover_s — время, за которое R/G возвращаются к 0. trampled — набор, к которому смешивается след. darken — затемнение albedo на дне следа. rough_mul — множитель roughness на дне (мокрый след блестит).",
+    "ground_snow": {
+      "mode": "displace",
+      "depth_m": 0.1,
+      "rim_m": 0.025,
+      "recover_s": 120,
+      "trampled": "ground_snow_trampled",
+      "darken": 0.12,
+      "rough_mul": 0.9
+    },
+    "ground_frost": {
+      "mode": "imprint",
+      "depth_m": 0.01,
+      "rim_m": 0.0,
+      "recover_s": 25,
+      "trampled": "ground_forest_floor",
+      "darken": 0.1,
+      "rough_mul": 1.0
+    },
+    "ground_mud_wet": {
+      "mode": "imprint",
+      "depth_m": 0.03,
+      "rim_m": 0.01,
+      "recover_s": 60,
+      "trampled": null,
+      "darken": 0.25,
+      "rough_mul": 0.6
+    },
+    "ground_sand_shore": {
+      "mode": "imprint",
+      "depth_m": 0.03,
+      "rim_m": 0.01,
+      "recover_s": 40,
+      "trampled": null,
+      "darken": 0.2,
+      "rough_mul": 0.8
+    },
+    "ground_dirt_path": {
+      "mode": "imprint",
+      "depth_m": 0.01,
+      "rim_m": 0.0,
+      "recover_s": 15,
+      "trampled": null,
+      "darken": 0.08,
+      "rough_mul": 1.0
+    },
+    "ground_grass_short": {
+      "mode": "press",
+      "recover_s": 6,
+      "darken": 0.15
+    },
+    "ground_grass_dry": {
+      "mode": "press",
+      "recover_s": 8,
+      "darken": 0.06
+    },
+    "ground_moss": {
+      "mode": "press",
+      "recover_s": 10,
+      "darken": 0.1
+    },
+    "ground_forest_floor": {
+      "mode": "press",
+      "recover_s": 10,
+      "darken": 0.06
+    },
+    "ground_leaves_autumn": {
+      "mode": "press",
+      "recover_s": 10,
+      "darken": 0.08
+    }
+  },
+  "bend": {
+    "_doc": "Приминание и ветер растительности. Атрибут вершин _BEND (float, glTF-атрибут _BEND, в three.js — geometry.attributes._bend): 0 у корня, 1 на кончике, растёт как (h/H)^power. Pivot модели — центр основания, от него трава отклоняется от персонажа.",
+    "attribute": "_BEND",
+    "power": 1.5,
+    "push_curve": [
+      0.0,
+      0.4
+    ],
+    "_push_curve_doc": "наклон = smoothstep(push_curve, B): края тропы (B 0.2–0.4) уже отклонены и открывают её; приминание к земле (flatten, darken) — линейно по B. Направление наклона: normalize(наружу × (1 − B) + по ходу (канал A) × B) — у края трава расходится в стороны, в середине ложится «причёсанной» по ходу",
+    "models": {
+      "veg_grass_clump": {
+        "push": 0.7,
+        "flatten": 0.85,
+        "darken": 0.5,
+        "recover_s": 6
+      },
+      "veg_fern": {
+        "push": 0.45,
+        "flatten": 0.5,
+        "darken": 0.3,
+        "recover_s": 6
+      },
+      "veg_bush": {
+        "push": 0.15,
+        "flatten": 0.1,
+        "darken": 0.0,
+        "recover_s": 3
+      },
+      "veg_reeds": {
+        "push": 0.5,
+        "flatten": 0.4,
+        "darken": 0.3,
+        "recover_s": 5
+      },
+      "veg_flower": {
+        "push": 0.5,
+        "flatten": 0.6,
+        "darken": 0.3,
+        "recover_s": 5
+      },
+      "veg_groundcover": {
+        "push": 0.3,
+        "flatten": 0.8,
+        "darken": 0.3,
+        "recover_s": 8
+      }
+    },
+    "_models_doc": "push — смещение кончика вбок, доля высоты модели; flatten — насколько кончик опускается к земле при B = 1; darken — затемнение примятого (× B × sqrt(_BEND), почти весь стебель): лежащие стебли в тени соседних, по нему тропа и читается сверху"
+  }
+}

@@ -143,6 +143,21 @@ def finish_foliage(obj, center, bands=None):
     style.spherical_normals(obj, Vector(center), tiered=bool(bands))
 
 
+def bend_weights(objs):
+    """Вес изгиба для приминания и ветра (style.json → deformation.bend): атрибут вершин
+    _BEND = ((z − z_низ) / высота)^power по всей модели. glTF пишет его как _BEND
+    (export_attributes), в игре — geometry.attributes._bend. 0 у корня — корень не двигается."""
+    cfg = style.load()["deformation"]["bend"]
+    meshes = [o for o in objs if o.type == "MESH"]
+    zs = [(o.matrix_world @ v.co).z for o in meshes for v in o.data.vertices]
+    z0, span = min(zs), max(max(zs) - min(zs), 1e-6)
+    for o in meshes:
+        me = o.data
+        attr = me.attributes.get(cfg["attribute"]) or me.attributes.new(cfg["attribute"], "FLOAT", "POINT")
+        w = [min(max(((o.matrix_world @ v.co).z - z0) / span, 0.0), 1.0) ** cfg["power"] for v in me.vertices]
+        attr.data.foreach_set("value", w)
+
+
 def solid_colors(obj, v=1.0):
     """Белый (или серый v) vertex color для не-листвы: при слиянии с листвой в один меш
     слой Col есть у всех частей, и glTF COLOR_0 не затемнит кору."""

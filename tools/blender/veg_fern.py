@@ -46,6 +46,7 @@ def main():
                      bend=rng.uniform(0.32, 0.45), twist=rng.uniform(-0.25, 0.25))
         o = mb.build(name, mat)
         veg.finish_foliage(o, (0, 0, -length * 0.4))
+        veg.bend_weights([o])
         export.export_asset([o], name, "veg")
 
 

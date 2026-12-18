@@ -136,21 +136,38 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] `ground_ice_cracked` ← ambientCG Ice004 + маска `_cracks.png` (это и есть `ice_cracks_mask` из раздела воды)
 - [x] `ground_frost` ← ambientCG Snow013
 - [x] `ground_sand_shore` ← Poly Haven damp_beach_sand
-- [x] validate / style_check без ошибок, превью `previews/ground_*.png` (4 колонки, 16 наборов)
+- [x] validate / style_check без ошибок, превью `previews/ground_*.png` (4 колонки)
 
-## Шаг 2. Осенний биом: модели
+## Шаг 2. Следы и приминание (фундамент под деформацию от движения)
+Рецепт для игры — `docs/DEFORM.md`, числа — `style.json → deformation` (копия в `raw/trail/trail.json`).
+- [x] карта следов RGBA8 вокруг игрока: R вдавливание, G бортик, B примятость, A направление хода;
+      тороидальная адресация, затухание без ping-pong (ReverseSubtract)
+- [x] `tools/blender/trail.py` → `raw/trail/trail_stamps.png`: сапог, копыто, лапа, тело
+- [x] поверхности: снег displace (0.10 м + бортик 2.5 см, дно → `ground_snow_trampled` ← ambientCG
+      Snow006), иней / грязь / песок / тропа imprint, трава / мох / подстилка / листья press;
+      блок `deform` в json каждого набора
+- [x] растительность: атрибут `_BEND` (`veg.bend_weights`, экспорт `export_attributes`) у травы,
+      папоротников и кустов; валидатор требует его у семейств из `deformation.bend.models`
+- [x] трава у края тропы раздвигается (`push_curve`), в середине ложится по ходу и темнеет
+- [x] материал приминаемой листвы без разворота нормали задней грани
+      (`style.bend_foliage_material`: убрал тёмные «звёзды» папоротников и травы в превью);
+      ели не трогаем
+- [x] превью `tools/blender/preview_deform.py` → `previews/deform_{neutral,autumn_frost,enchanted_glade}.png`
+      + `deform_closeup_autumn_frost.png`; перерисованы `previews/veg_*.png`
+
+## Шаг 3. Осенний биом: модели
 - [ ] `ice_chunk` ×3, `snow_drift` ×2, `rock_shore` ×3
-- [ ] `veg_reeds` ×2, `veg_log` ×2, `veg_stump` ×2, `veg_branches` ×3, `veg_mushroom` ×2
+- [ ] `veg_reeds` ×2 (с `_BEND`), `veg_log` ×2, `veg_stump` ×2, `veg_branches` ×3, `veg_mushroom` ×2
 - [ ] превью-сцена берега замёрзшего озера по `docs/refs/autumn_frost.jpg`
 
-## Шаг 3. Зелёный лес P1
-- [ ] `veg_oak` ×3, `veg_roots` ×3, `veg_groundcover` ×2, `veg_flower` ×6, `veg_lilypad` ×2
+## Шаг 4. Зелёный лес P1
+- [ ] `veg_oak` ×3, `veg_roots` ×3, `veg_groundcover` ×2 и `veg_flower` ×6 (с `_BEND`), `veg_lilypad` ×2
 - [ ] `rock_terrace_block` ×4
 
-## Шаг 4. Замок на возвышении P1
+## Шаг 5. Замок на возвышении P1
 - [ ] `bld_castle_wall` ×4, `bld_castle_tower` ×2, `bld_castle_keep`
 
-## Шаг 5. VFX и декали P1
+## Шаг 6. VFX и декали P1
 - [ ] fx_lightning, fx_leaf_falling, fx_snowflake, fx_godray, fx_circle_portal, fx_vortex, fx_beam,
       fx_electric_arc, fx_shadow_wisp, fx_ghost_trail, fx_ooze_drip
 - [ ] decal_cracks, decal_roots, decal_blood_ooze

@@ -134,6 +134,7 @@ def export_asset(objs, name, category, lod=False, lod1_objs=None, lod_ratio=0.4,
         export_texcoords=True,
         export_normals=True,
         export_vertex_color="ACTIVE",
+        export_attributes=True,  # пользовательские атрибуты с «_» в начале: _BEND (docs/DEFORM.md)
         export_cameras=False,
         export_lights=False,
         export_animations=False,

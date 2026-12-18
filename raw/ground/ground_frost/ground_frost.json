@@ -5,5 +5,14 @@
   "orm_b": "height",
   "normal": "opengl",
   "source": "https://ambientcg.com/view?id=Snow013",
-  "license": "CC0"
+  "license": "CC0",
+  "deform": {
+    "mode": "imprint",
+    "depth_m": 0.01,
+    "rim_m": 0.0,
+    "recover_s": 25,
+    "trampled": "ground_forest_floor",
+    "darken": 0.1,
+    "rough_mul": 1.0
+  }
 }
