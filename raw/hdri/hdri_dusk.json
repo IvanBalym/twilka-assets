@@ -4,8 +4,9 @@
   "license": "CC0",
   "resolution": "2k",
   "biomes": [
-    "autumn_frost",
-    "deep_forest"
+    "forest_autumn",
+    "forest",
+    "lakeside"
   ],
   "use": "reflections / IBL"
 }

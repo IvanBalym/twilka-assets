@@ -6,7 +6,7 @@
 башни, по углам квадратные башни, на востоке и западе по круглой башне посередине, на севере
 пролом. Внутри донжон. Дорога спускается от ворот, по склону ели и дубы, камни.
 Как стыкуются модули (повороты: снаружи −Y у модуля по умолчанию) — образец для расстановки в игре.
-Результат: previews/castle_scene_{neutral,autumn_frost,village}.png. Seed фиксирован.
+Результат: previews/castle_scene_{neutral,forest_autumn,village}.png. Seed фиксирован.
 """
 import math
 import os
@@ -25,7 +25,7 @@ ROOT = style._ROOT
 TILE = 1024 / style.load()["texel_density_px_per_m"]["terrain"]
 E = 16.0                                          # полуразмер ограды
 PLATEAU, FOOT, DROP = 18.5, 30.0, 8.0             # плато, подножие (по «квадратному» радиусу), перепад
-BIOMES = ("neutral", "autumn_frost", "village")
+BIOMES = ("neutral", "forest_autumn", "village")
 
 
 def road_x(y):

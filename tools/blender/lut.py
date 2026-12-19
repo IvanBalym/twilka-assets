@@ -10,7 +10,7 @@
   2. сплит-тон: средний оттенок (a, b) теней и светов кадра сдвигается к рефу;
   3. насыщенность: медиана хромы кадра → рефа (в пределах 0.85–1.25).
   Всё с силой STRENGTH: свет биома уже задаёт настроение, LUT доводит.
-  Биомы без рефа (storm_forest, crypt_approach) — параметрический грейд из PARAMETRIC.
+  Биомы без рефа (crypt_approach) — параметрический грейд из PARAMETRIC.
 Выход: raw/lut/<id>.cube, raw/lut/lut.json, previews/lut_<id>.png (кадр | с LUT | реф).
 """
 import json
@@ -31,7 +31,6 @@ STRENGTH = 0.75
 SLOPE = (0.6, 1.6)
 # без рефа: сдвиг (a, b) теней и светов, множитель хромы, подъём чёрного (L)
 PARAMETRIC = {
-    "storm_forest":   {"shadow_ab": (-2.0, -7.0), "high_ab": (-1.0, -2.0), "chroma": 0.8, "lift": 2.0},
     "crypt_approach": {"shadow_ab": (4.0, -8.0), "high_ab": (-2.0, 2.0), "chroma": 0.75, "lift": 1.5},
 }
 

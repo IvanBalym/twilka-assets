@@ -23,7 +23,7 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] `ground_cobble` ← Poly Haven cobblestone_floor_001
 - [x] `ground_crypt_tiles` ← Poly Haven monastery_stone_floor
 - [x] `rock_cliff_01` ← Poly Haven rock_wall_02
-- [x] `style_check.py textures raw/ground` без FAIL, превью `previews/ground_{neutral,enchanted_glade,autumn_frost}.png`
+- [x] `style_check.py textures raw/ground` без FAIL, превью `previews/ground_{neutral,enchanted_glade,forest_autumn}.png`
 
 ## Шаг 2. HDRI P0 (3 шт., 1–2K)
 Генератор: `tools/blender/hdri.py`, результат `raw/hdri/` (2K .hdr + json с биомами), превью `previews/hdri.png`.
@@ -49,7 +49,7 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] `veg_fern` ×3 (S, M, L) — `tools/blender/veg_fern.py`: розетка вай-арок
 - [x] `veg_grass_clump` ×4 — `tools/blender/veg_grass.py`: обычный, высокий, «сухой», «заиндевевший»
       (цвет — tint биома, варианты отличаются формой)
-- [x] `validate.py raw/veg` без ошибок, `style_check` атласа ok, превью `previews/veg_{neutral,enchanted_glade,autumn_frost}.png`
+- [x] `validate.py raw/veg` без ошибок, `style_check` атласа ok, превью `previews/veg_{neutral,enchanted_glade,forest_autumn}.png`
 - [x] атлас карточек листвы `raw/veg/atlas/veg_foliage_atlas_albedo.png` (`tools/blender/veg_atlas.py`):
       лапа, клуб листьев, вайя, трава + сплошные образцы для ядер
 - [x] общий превью-лист категории `tools/blender/preview_category.py` → `previews/veg_*.png`
@@ -63,7 +63,7 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] `cliff_module` ×8 — `tools/blender/cliffs.py`: straight, high, low, ledge, end, corner_in,
       corner_out, scree. Клетка 4×4 м, pivot — центр клетки (`export(pivot="origin")`), профиль
       по высоте общий для всех модулей (стыки без щелей и без плоских «рамок»), triplanar rock_cliff_01
-- [x] `validate.py raw` без ошибок, превью `previews/{rock,cliff}_{neutral,enchanted_glade,autumn_frost}.png`
+- [x] `validate.py raw` без ошибок, превью `previews/{rock,cliff}_{neutral,enchanted_glade,forest_autumn}.png`
 
 ## Шаг 6. Деревня P0 (реф `docs/refs/village_overview.jpg`)
 - [x] реф сохранён, биом `village` переснят с рефа: сумерки, frame_target L 24/44, палитра кадра
@@ -114,7 +114,7 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] VFX P0 (`vfx.py`, белые/серые): rain_streak, rain_splash, fog_noise, smoke_soft (8×8),
       glow_dot, firefly, circle_cast, circle_target (по рефу), slash_arc ×2, impact_flash, spark,
       dissolve_noise; сверх P0 — `fx_rune_marker` (руны в круге с осеннего рефа). Превью `previews/fx.png`
-- [x] LUT (`lut.py`, 33³ .cube): `storm_night`, `forest_green`, `autumn_frost` + `enchanted`, `crypt`,
+- [x] LUT (`lut.py`, 33³ .cube): `storm_night`, `forest_green`, `forest_autumn` + `enchanted`, `crypt`,
       `village_dusk`. По кадру сцены и рефу биома (тон, сплит-тон, насыщенность; наклон кривой
       ограничен), без рефа — параметрически. До/после — `previews/lut_*.png`
 
@@ -122,8 +122,8 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 
 # PROGRESS — итерация 2
 
-Объём: **P1** окружения из `docs/ASSETS.md`, по биомам. Первым идёт `autumn_frost` (есть реф),
-затем `deep_forest`, потом замок и остаток VFX/декалей. Персонажи по-прежнему вне скоупа.
+Объём: **P1** окружения из `docs/ASSETS.md`, по биомам. Первым идёт `forest_autumn` (есть реф),
+затем `forest`, потом замок и остаток VFX/декалей. Персонажи по-прежнему вне скоупа.
 
 ## Шаг 1. Текстуры земли P1
 `tiling_textures.py`; правила albedo теперь общие с `style_check.albedo_rules`. Исключения в
@@ -152,8 +152,8 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] материал приминаемой листвы без разворота нормали задней грани
       (`style.bend_foliage_material`: убрал тёмные «звёзды» папоротников и травы в превью);
       ели не трогаем
-- [x] превью `tools/blender/preview_deform.py` → `previews/deform_{neutral,autumn_frost,enchanted_glade}.png`
-      + `deform_closeup_autumn_frost.png`; перерисованы `previews/veg_*.png`
+- [x] превью `tools/blender/preview_deform.py` → `previews/deform_{neutral,forest_autumn,enchanted_glade}.png`
+      + `deform_closeup_forest_autumn.png`; перерисованы `previews/veg_*.png`
 
 ## Шаг 3. Осенний биом: модели
 - [x] `frozen_shore.py`: `ice_chunk_{S,M,L}_01` (63–189 tris, верх — снег, бока — лёд),
@@ -166,7 +166,7 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
       `veg_branches_0{1,2,3}`; мох и затенение у земли — `bld.deadwood_shade`
 - [x] `veg_mushroom.py`: `veg_mushroom_01` (семейка), `veg_mushroom_02` (россыпь)
 - [x] превью категорий `ice`, `snow`, `rock`, `veg` + `veg_shore_*` (`preview_category.py --only ... --out ...`)
-- [x] сцена берега `preview_frozen_shore.py` → `previews/shore_scene_{autumn_frost,neutral,enchanted_glade}.png`
+- [x] сцена берега `preview_frozen_shore.py` → `previews/shore_scene_{forest_autumn,neutral,enchanted_glade}.png`
 - [x] validate / style_check без ошибок; генераторы детерминированы (md5 трёх запусков;
       для составных камней — `rock.canonical_order`)
 
@@ -182,7 +182,7 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] `veg_roots.py`: `veg_roots_01..03` — цепочки брёвен, полузарыты, мох `deadwood_shade`
 - [x] `rock_terrace.py`: `rock_terrace_block_01..04` (`rock.block_bmesh`: блок, ряд, угол, ступени)
 - [x] превью `veg_*`, `rock_*`, `veg_forest_*`; сцена `preview_green_forest.py` →
-      `previews/forest_scene_{enchanted_glade,deep_forest,neutral}.png` + `forest_closeup_enchanted_glade.png`
+      `previews/forest_scene_{enchanted_glade,forest,neutral}.png` + `forest_closeup_enchanted_glade.png`
 - [x] validate / style_check без ошибок; генераторы детерминированы (md5 двух запусков)
 
 ## Шаг 5. Замок на возвышении P1
@@ -193,7 +193,7 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] `bld_castle_tower_round_01` (682 / LOD1 208), `bld_castle_tower_square_01` (1614 / 630) — машикули, зубцы
 - [x] `bld_castle_keep_01` (1971 / 530): корпус 11×9×14 м, угловые башенки с шатрами, кровля за парапетом,
       вход по ступеням, знамя (ткань — tint)
-- [x] превью `previews/castle_*.png`; сцена `preview_castle.py` → `previews/castle_scene_{neutral,autumn_frost,village}.png`
+- [x] превью `previews/castle_*.png`; сцена `preview_castle.py` → `previews/castle_scene_{neutral,forest_autumn,village}.png`
       (ограда 32×32 м на холме — образец расстановки и поворотов модулей)
 - [x] validate / style_check без ошибок; генератор детерминирован
 
@@ -201,7 +201,7 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] пайплайн AAA-эффектов (docs/VFX.md): объёмная симуляция `fx_sim.py` + `lib/fluid.py` → pack-флипбуки
       (взрыв, огненный клуб, дым, клочья тени), слои `vfx_cine.py`, `lib/fx.py`, `preview_fx.py`
       (листы ключевых кадров, bloom; `--mp4` — ролик), проверка эффектов в validate.py
-- [x] эталон `fx_fireball` (одобрен), листы в neutral / enchanted_glade / autumn_frost, ролики `previews/fx/*.mp4`
+- [x] эталон `fx_fireball` (одобрен), листы в neutral / enchanted_glade / forest_autumn, ролики `previews/fx/*.mp4`
 - [x] текстуры P1 (`vfx_p1.py`): fx_lightning, fx_electric_arc, fx_snowflake, fx_leaf_falling, fx_godray,
       fx_circle_portal, fx_vortex, fx_beam + fx_beam_core, fx_ghost_trail, fx_ooze_drip; fx_shadow_wisp_pack (`fx_sim.py`)
 - [x] эффекты: fx_lightning_strike, fx_arcane_beam, fx_electric_arc_burst, fx_portal, fx_void_vortex,
@@ -218,3 +218,30 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 ---
 
 Дальше: итерация 3 — P2 окружения, итерация 4 — персонажи и мобы. Подробная очередь — `TODO.md`.
+
+## Итерация 3 — наши ассеты в мире (план — `TODO.md`)
+
+### Шаг 0. Биомы: одни имена с игрой (2026-12-19)
+Ключи `style.json → biomes` = id биомов игры (`twilka/world/biomes.jsonc`), облик — по регионам
+`docs/WORLD_MAP.md` и рефам пользователя `docs/refs/biomes/`.
+
+| Биом | Регион карты | Было | Реф | LUT |
+|---|---|---|---|---|
+| `village` | Tarwell | `village` | village_overview | `village_dusk` |
+| `meadow` | Highcroft Vale днём, луг у деревни | новый | biomes/highcroft_day | **`highcroft_noon`**, новый |
+| `forest` | Hornwood, ельник у деревни | `deep_forest` | deep_forest | `forest_green` |
+| `cursed_forest` | Pitchwood (ночь, ливень) | `storm_forest` | **biomes/pitchwood_night** (был без рефа) | `storm_night`, теперь по рефу |
+| `lakeside` | Stillpond в Pitchwood (вечер) | новый | biomes/pitchwood_dusk | **`pitch_dusk`**, новый |
+| `crypt_approach` | Lantern Hill | — | — | `crypt` |
+| `enchanted_glade` | Glimmerfall (в игре пока нет) | — | enchanted_glade | `enchanted` |
+| `forest_autumn` | Rimewater (в игре пока нет) | `autumn_frost` | autumn_frost | `frost` (был `autumn_frost`) |
+
+- [x] переименование по всему репо (код, `raw/*.json`, доки, имена превью); файлы рефов не трогал
+- [x] `style_check.py -- ref <картинка>` — снимает с рефа `frame_target` и `frame_palette`
+- [x] `cursed_forest`: реф, палитра, свет ярче (солнце 0.35 → 0.5), акцент `ooze_violet`; `meadow`, `lakeside` — новые
+- [x] HDRI: `meadow` → `hdri_forest_day`, `lakeside` → `hdri_dusk`; `water.json → biomes` из style.json
+- [x] LUT: `lut.py` — Pitchwood по рефу, `highcroft_noon`, `pitch_dusk`; остальные .cube не изменились
+      (листы `previews/lut_*.png`: кадр | с LUT | реф)
+- [x] `style_smoke.py` — все биомы, общий лист `previews/_style_test_all.png`
+- [x] validate — 0 ошибок
+

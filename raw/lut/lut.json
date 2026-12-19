@@ -21,7 +21,7 @@
       "note": "медиана ок; p95 зависит от содержимого кадра"
     },
     "forest_green": {
-      "biome": "deep_forest",
+      "biome": "forest",
       "method": "по рефу docs/refs/deep_forest.jpg",
       "frame_L_before": [
         24.2,
@@ -37,8 +37,8 @@
       ],
       "note": "медиана ок; p95 зависит от содержимого кадра"
     },
-    "autumn_frost": {
-      "biome": "autumn_frost",
+    "frost": {
+      "biome": "forest_autumn",
       "method": "по рефу docs/refs/autumn_frost.jpg",
       "frame_L_before": [
         33.8,
@@ -55,19 +55,53 @@
       "note": "медиана ок; p95 зависит от содержимого кадра"
     },
     "storm_night": {
-      "biome": "storm_forest",
-      "method": "параметрический (рефа нет)",
+      "biome": "cursed_forest",
+      "method": "по рефу docs/refs/biomes/pitchwood_night.jpg",
       "frame_L_before": [
-        17.3,
-        21.3
+        19.4,
+        24.8
       ],
       "frame_L_after": [
         17.0,
-        22.0
+        24.2
       ],
       "target_L": [
-        18,
-        45
+        16,
+        34
+      ],
+      "note": "медиана ок; p95 зависит от содержимого кадра"
+    },
+    "pitch_dusk": {
+      "biome": "lakeside",
+      "method": "по рефу docs/refs/biomes/pitchwood_dusk.jpg",
+      "frame_L_before": [
+        23.0,
+        29.9
+      ],
+      "frame_L_after": [
+        21.5,
+        31.0
+      ],
+      "target_L": [
+        21,
+        39
+      ],
+      "note": "медиана ок; p95 зависит от содержимого кадра"
+    },
+    "highcroft_noon": {
+      "biome": "meadow",
+      "method": "по рефу docs/refs/biomes/highcroft_day.jpg",
+      "frame_L_before": [
+        45.3,
+        55.2
+      ],
+      "frame_L_after": [
+        44.3,
+        58.3
+      ],
+      "target_L": [
+        48,
+        72
       ],
       "note": "медиана ок; p95 зависит от содержимого кадра"
     },

@@ -85,17 +85,25 @@
       "shallow": "#4a8f8f",
       "deep": "#1d3b40"
     },
-    "deep_forest": {
+    "forest": {
       "shallow": "#3a5048",
       "deep": "#15211a"
     },
-    "autumn_frost": {
+    "forest_autumn": {
       "shallow": "#2c4250",
       "deep": "#14202a"
     },
-    "storm_forest": {
+    "cursed_forest": {
       "shallow": "#2a4048",
       "deep": "#0f1a20"
+    },
+    "lakeside": {
+      "shallow": "#1e2a2e",
+      "deep": "#080d10"
+    },
+    "meadow": {
+      "shallow": "#5a7f7a",
+      "deep": "#25393a"
     },
     "village": {
       "shallow": "#3e6a6a",

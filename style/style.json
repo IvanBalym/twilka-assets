@@ -306,7 +306,7 @@
   },
 
   "biomes": {
-    "_doc": "fog_density — только лёгкая общая дымка (~20% цвета на игровой дистанции 22 м, FogExp). Основной туман — локальные слои/облака в игре (fx_fog_noise), а не пелена на весь экран.",
+    "_doc": "fog_density — только лёгкая общая дымка (~20% цвета на игровой дистанции 22 м, FogExp). Основной туман — локальные слои/облака в игре (fx_fog_noise), а не пелена на весь экран. Ключи = id биомов игры (twilka/world/biomes.jsonc), регионы карты — docs/WORLD_MAP.md: village — Tarwell, meadow — Highcroft, forest — Hornwood и ельник у деревни, cursed_forest — Pitchwood, lakeside — Stillpond, crypt_approach — Lantern Hill. enchanted_glade (Glimmerfall) и forest_autumn (Rimewater) в игре пока нет.",
     "enchanted_glade": {
       "ref": "docs/refs/enchanted_glade.jpg",
       "frame_target": { "lab_L_median": 29, "lab_L_p95": 50, "emissive_share": 0.006 },
@@ -322,7 +322,7 @@
       "accents": ["spirit_cyan", "arcane_pink"],
       "lut": "enchanted"
     },
-    "deep_forest": {
+    "forest": {
       "ref": "docs/refs/deep_forest.jpg",
       "frame_target": { "lab_L_median": 20, "lab_L_p95": 41, "emissive_share": 0.002 },
       "frame_palette": ["#15211a", "#233222", "#35422f", "#1d2b2f", "#2c3d43", "#485439", "#676a4a"],
@@ -338,7 +338,7 @@
       "accents": ["void_green", "rune_gold"],
       "lut": "forest_green"
     },
-    "autumn_frost": {
+    "forest_autumn": {
       "ref": "docs/refs/autumn_frost.jpg",
       "frame_target": { "lab_L_median": 22, "lab_L_p95": 64, "emissive_share": 0.0012 },
       "frame_palette": ["#1b100a", "#351b10", "#552b19", "#7c4124", "#3b3b35", "#474d4f", "#587185", "#88a3b8"],
@@ -351,21 +351,55 @@
       "vegetation_tint": "rust",
       "water": { "shallow": "#2c4250", "deep": "#14202a" },
       "accents": ["frost_blue"],
-      "lut": "autumn_frost"
+      "lut": "frost"
     },
-    "storm_forest": {
-      "_doc": "Рефа в репо нет — значения предварительные, уточнить по рефу ночного ливня.",
-      "frame_target": { "lab_L_median": 18, "lab_L_p95": 45, "emissive_share": 0.004 },
+    "cursed_forest": {
+      "ref": "docs/refs/biomes/pitchwood_night.jpg",
+      "_doc": "Pitchwood: ельник ночью в ливень (бывший storm_forest). Реф — ночь; вечер без ливня — lakeside.",
+      "frame_target": { "lab_L_median": 16, "lab_L_p95": 34, "emissive_share": 0.003 },
+      "frame_palette": ["#101b22", "#1c2529", "#1d2e3c", "#081114", "#2c3f4d", "#363835", "#465159", "#7f7267"],
       "lighting": {
-        "sun": "#8fa8c8", "sun_intensity": 0.35,
+        "sun": "#9ab8d8", "sun_intensity": 0.5,
         "sky": "#22323f", "ground": "#0f171c",
         "fog": "#2e4250", "fog_density": 0.015,
         "rim": "#9cc4e4"
       },
       "vegetation_tint": "blue_teal",
       "water": { "shallow": "#2a4048", "deep": "#0f1a20" },
-      "accents": ["fire_orange", "spirit_cyan"],
+      "accents": ["spirit_cyan", "ooze_violet", "fire_orange"],
       "lut": "storm_night"
+    },
+    "lakeside": {
+      "ref": "docs/refs/biomes/pitchwood_dusk.jpg",
+      "_doc": "Stillpond и берега в Pitchwood: тот же ельник вечером без ливня, чёрная стоячая вода, туман над водой.",
+      "frame_target": { "lab_L_median": 21, "lab_L_p95": 39, "emissive_share": 0.003 },
+      "frame_palette": ["#232d2d", "#172120", "#404c4c", "#293c44", "#383d34", "#0c1412", "#4e5c5e", "#637176"],
+      "lighting": {
+        "sun": "#b4c4d0", "sun_intensity": 0.65,
+        "sky": "#2f3f47", "ground": "#172120",
+        "fog": "#404c4c", "fog_density": 0.012,
+        "rim": "#9cc4e4"
+      },
+      "vegetation_tint": "blue_teal",
+      "water": { "shallow": "#1e2a2e", "deep": "#080d10" },
+      "accents": ["spirit_cyan", "ooze_violet", "fire_orange"],
+      "lut": "pitch_dusk"
+    },
+    "meadow": {
+      "ref": "docs/refs/biomes/highcroft_day.jpg",
+      "_doc": "Луг и поля днём (Highcroft Vale; в игре — родитель village). Единственный солнечный биом. Доля свечения с рефа (0.016) завышена жёлтой пшеницей — взято 0.001.",
+      "frame_target": { "lab_L_median": 48, "lab_L_p95": 72, "emissive_share": 0.001 },
+      "frame_palette": ["#8f7a53", "#75664b", "#a28c68", "#5c5444", "#b59f7d", "#48402f", "#312b1d", "#c6b598"],
+      "lighting": {
+        "sun": "#f2dfb4", "sun_intensity": 1.0,
+        "sky": "#a9b8c2", "ground": "#5c5444",
+        "fog": "#b4ab92", "fog_density": 0.004,
+        "rim": "#ffe0a8"
+      },
+      "vegetation_tint": "green",
+      "water": { "shallow": "#5a7f7a", "deep": "#25393a" },
+      "accents": ["fire_orange", "arcane_pink"],
+      "lut": "highcroft_noon"
     },
     "village": {
       "ref": "docs/refs/village_overview.jpg",

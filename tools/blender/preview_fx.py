@@ -1,6 +1,6 @@
 """Превью эффектов: ролик и лист ключевых кадров, ровно то, что насчитал lib/fx.py.
 
-  "$BLENDER" -b --python-exit-code 1 -P tools/blender/preview_fx.py -- fx_fireball [--biome autumn_frost]
+  "$BLENDER" -b --python-exit-code 1 -P tools/blender/preview_fx.py -- fx_fireball [--biome forest_autumn]
         [--mp4] [--cams game,cine] [--fps 30] [--dim 0.3]
 
 По умолчанию — только листы ключевых кадров; --mp4 — ещё и ролик. Биом, сумерки (dim), камеры, точка
@@ -331,7 +331,7 @@ def quad_mesh(name, aspect=1.0):
 
 
 def build_ground(biome):
-    sets = {"autumn_frost": ["ground_leaves_autumn", "ground_frost", "ground_dirt_path"],
+    sets = {"forest_autumn": ["ground_leaves_autumn", "ground_frost", "ground_dirt_path"],
             "enchanted_glade": ["ground_grass_short", "ground_moss", "ground_dirt_path"]}.get(
         biome, ["ground_grass_short", "ground_dirt_path", "ground_pebbles"])
     tile = 4.0
@@ -627,7 +627,7 @@ def place_camera(cam, kind, st, target, cine_dist=9.5):
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     fx_id = argv[0] if argv and not argv[0].startswith("--") else "fx_fireball"
-    biome = argv[argv.index("--biome") + 1] if "--biome" in argv else "autumn_frost"
+    biome = argv[argv.index("--biome") + 1] if "--biome" in argv else "forest_autumn"
     cams = argv[argv.index("--cams") + 1].split(",") if "--cams" in argv else ["game", "cine"]
     fps = int(argv[argv.index("--fps") + 1]) if "--fps" in argv else 30
     sheet_only = "--sheet-only" in argv or "--mp4" not in argv

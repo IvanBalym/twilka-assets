@@ -68,7 +68,7 @@ PROGRESS.md              чек-лист: что сделано, что оста
 3. `python tools/validate.py raw/<категория>` без ошибок.
 4. `"$BLENDER" -b --python-exit-code 1 -P tools/style_check.py -- textures raw/<категория>` без FAIL.
 5. Превью-лист в `previews/`: `style.preview_scene(биом)` + `style.frame_objects(...)`.
-   Рендерить в `neutral` и в двух биомах с рефами (`enchanted_glade`, `autumn_frost`), файлы `previews/<категория>_<биом>.png`.
+   Рендерить в `neutral` и в двух биомах с рефами (`enchanted_glade`, `forest_autumn`), файлы `previews/<категория>_<биом>.png`.
 6. Отметить в `PROGRESS.md`, коммит с понятным сообщением.
 
 ## Внешние ресурсы

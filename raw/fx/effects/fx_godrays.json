@@ -1,6 +1,6 @@
 {
   "id": "fx_godrays",
-  "_doc": "Лучи света сквозь кроны (enchanted_glade, deep_forest): наклонные полосы fx_godray по направлению солнца, медленно проявляются и гаснут. Аддитивно и слабо: свет, а не магия.",
+  "_doc": "Лучи света сквозь кроны (enchanted_glade, forest): наклонные полосы fx_godray по направлению солнца, медленно проявляются и гаснут. Аддитивно и слабо: свет, а не магия.",
   "duration": 12.0,
   "emitters": [
     { "name": "rays", "type": "beam", "uv_along": "v", "attach": "world", "texture": "fx_godray", "shader": "add",

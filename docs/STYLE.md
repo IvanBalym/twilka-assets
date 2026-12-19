@@ -92,9 +92,9 @@ VFX-текстуры рисуются **белыми или серыми**, цв
 | Биом | Свет | Листва | Акценты |
 |---|---|---|---|
 | `enchanted_glade` | лунный бирюзовый, туман бирюзовый | blue_teal | spirit_cyan, arcane_pink |
-| `deep_forest` | тусклый тёплый сквозь туман, god rays | deep_green | void_green, rune_gold |
-| `autumn_frost` | холодный пасмурный, светлый лёд | rust | frost_blue |
-| `storm_forest` | ночь, ливень (предварительно) | blue_teal | fire_orange, spirit_cyan |
+| `forest` | тусклый тёплый сквозь туман, god rays | deep_green | void_green, rune_gold |
+| `forest_autumn` | холодный пасмурный, светлый лёд | rust | frost_blue |
+| `cursed_forest` | ночь, ливень (предварительно) | blue_teal | fire_orange, spirit_cyan |
 | `village` | дневной тёплый (предварительно) | green | fire_orange |
 | `crypt_approach` | холодный сумрак (предварительно) | dead | ooze_violet, spirit_cyan |
 

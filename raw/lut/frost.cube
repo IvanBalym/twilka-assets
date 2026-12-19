@@ -1,4 +1,4 @@
-TITLE "autumn_frost"
+TITLE "frost"
 # Blackwick, tools/blender/lut.py; input/output: sRGB 0..1
 LUT_3D_SIZE 33
 DOMAIN_MIN 0.0 0.0 0.0

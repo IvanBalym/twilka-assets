@@ -1,8 +1,8 @@
-"""Смоук-тест стиля: камень + куст + столб с руной в трёх биомах.
+"""Смоук-тест стиля: камень + куст + столб с руной во всех биомах style.json (или в перечисленных).
 
-  "$BLENDER" -b --python-exit-code 1 -P tools/blender/style_smoke.py
+  "$BLENDER" -b --python-exit-code 1 -P tools/blender/style_smoke.py [-- биом ...]
 
-Результат: previews/_style_test_<биом>.png. Если все три картинки выглядят как
+Результат: previews/_style_test_<биом>.png и общий лист previews/_style_test_all.png. Если все картинки выглядят как
 одна игра в разное время суток — стиль и lib/style.py работают.
 """
 import math
@@ -58,10 +58,18 @@ pillar.data.materials.append(style.material("t_rune", "stone", base_color="#8a8a
 
 objs = [ground, rock, bush, pillar]
 os.makedirs(os.path.join(ROOT, "previews"), exist_ok=True)
-for biome in ("neutral", "enchanted_glade", "deep_forest", "autumn_frost"):
+_argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+_all = [k for k, v in style.load()["biomes"].items() if isinstance(v, dict)]
+for biome in (_argv or _all):
     cam = style.preview_scene(biome, resolution=(768, 768))
     style.frame_objects(objs, cam, margin=0.9)
     style.apply_biome_tint(biome)
     bpy.context.scene.render.filepath = os.path.join(ROOT, "previews", f"_style_test_{biome}.png")
     bpy.ops.render.render(write_still=True)
     print("rendered", biome)
+
+if not _argv:
+    # общий лист: биомы в порядке style.json, 3 в ряд (img.atlas: кадр 0 — верхний левый)
+    import img  # noqa: E402
+    frames = [img.read_png(os.path.join(ROOT, "previews", f"_style_test_{b}.png"))[::2, ::2] for b in _all]
+    img.write_png(os.path.join(ROOT, "previews", "_style_test_all.png"), img.atlas(frames, 3), srgb=False)

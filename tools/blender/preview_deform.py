@@ -10,7 +10,7 @@ raw/trail/trail_stamps.png в RGBA-карту с разрешением render_t
   - след зверя (paw) и копыт (hoof) — только по снегу.
 Снег: вершины сетки 0.125 м опускаются по R/G (как vertex shader), детали — bump по пикселю.
 Трава: вершины каждого пучка сдвигаются по атрибуту _BEND и B карты (как vertex shader травы).
-→ previews/deform_{neutral,autumn_frost,enchanted_glade}.png + deform_closeup_autumn_frost.png (стык
+→ previews/deform_{neutral,forest_autumn,enchanted_glade}.png + deform_closeup_forest_autumn.png (стык
   снега и травы на тропе); карта следов — cache/deform_rt.png
 """
 import math
@@ -33,7 +33,7 @@ DEF = style.load()["deformation"]
 RT_RES = DEF["render_target"]["world_m"] / DEF["render_target"]["size_high"]   # м на пиксель
 X0, Y0, SIZE = -4.0, -4.0, 8.0                                                  # область карты
 N = int(round(SIZE / RT_RES))
-BIOMES = ("neutral", "autumn_frost", "enchanted_glade")
+BIOMES = ("neutral", "forest_autumn", "enchanted_glade")
 
 
 # --- карта следов ----------------------------------------------------------------
@@ -270,10 +270,10 @@ def main():
     bpy.ops.mesh.primitive_plane_add(size=2.6, location=(-0.2, -0.4, 0))
     box = bpy.context.object
     box.hide_render = True
-    cam = style.preview_scene("autumn_frost", resolution=(1280, 960))
+    cam = style.preview_scene("forest_autumn", resolution=(1280, 960))
     style.frame_objects([box], cam, margin=1.0)
-    style.apply_biome_tint("autumn_frost")
-    bpy.context.scene.render.filepath = os.path.join(ROOT, "previews", "deform_closeup_autumn_frost.png")
+    style.apply_biome_tint("forest_autumn")
+    bpy.context.scene.render.filepath = os.path.join(ROOT, "previews", "deform_closeup_forest_autumn.png")
     bpy.ops.render.render(write_still=True)
 
 

@@ -5,7 +5,8 @@
   "resolution": "2k",
   "biomes": [
     "village",
-    "deep_forest"
+    "forest",
+    "meadow"
   ],
   "use": "reflections / IBL"
 }

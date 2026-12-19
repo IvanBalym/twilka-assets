@@ -116,14 +116,14 @@ Bloom в игре — порог 1.0, ½-разрешение, 4–5 mip. В п�
 
 | ID | Биом превью | Пик частиц | Суть |
 |---|---|---|---|
-| `fx_fireball` | autumn_frost (+ neutral, enchanted_glade) | 185 | эталон: каст, полёт, взрыв, дым, ожог |
-| `fx_lightning_strike` | storm_forest | 71 | лидер + 4 удара с мерцанием, вспышки, дуги по земле, пыль, ожог frost_blue |
+| `fx_fireball` | forest_autumn (+ neutral, enchanted_glade) | 185 | эталон: каст, полёт, взрыв, дым, ожог |
+| `fx_lightning_strike` | cursed_forest | 71 | лидер + 4 удара с мерцанием, вспышки, дуги по земле, пыль, ожог frost_blue |
 | `fx_arcane_beam` | crypt_approach | 43 | канал-луч: ядро, оболочка, обвивающие разряды, вспышки на концах |
 | `fx_electric_arc_burst` | crypt_approach | 35 | хаотичные дуги вокруг цели |
 | `fx_portal` | enchanted_glade | 54 | золотой рунический круг (role marker), столб света, искры |
 | `fx_void_vortex` | crypt_approach | 66 | две встречные спирали, клочья тени, искры |
-| `fx_snowfall` | autumn_frost | 227 | хлопья с покачиванием, объём за камерой |
-| `fx_leaves_falling` | autumn_frost | 61 | листья с переворотом, tint биома |
+| `fx_snowfall` | forest_autumn | 227 | хлопья с покачиванием, объём за камерой |
+| `fx_leaves_falling` | forest_autumn | 61 | листья с переворотом, tint биома |
 | `fx_godrays` | enchanted_glade | 76 | наклонные лучи сквозь кроны, пылинки |
 | `fx_wraith` | crypt_approach | 41 | шлейф-лента, клочья тени, капли света |
 | `fx_ooze_drip` | crypt_approach | 9 | капли жижи: набухание, падение, шлепок, лужа с прожилками |

@@ -5,10 +5,11 @@
                            и все fx_*.png (VFX должны быть серыми: цвет задаёт шейдер)
   frame <png> --biome X    скриншот игры против frame_target биома
                            (медиана и p95 яркости, доля свечения) — для подбора света и LUT
+  ref <картинка>           снять с рефа frame_target и frame_palette для style.json → biomes
 
 Запуск (numpy есть в Python внутри Blender, отдельно ставить ничего не нужно):
   "$BLENDER" -b --python-exit-code 1 -P tools/style_check.py -- textures raw/ground
-  "$BLENDER" -b --python-exit-code 1 -P tools/style_check.py -- frame shot.png --biome deep_forest
+  "$BLENDER" -b --python-exit-code 1 -P tools/style_check.py -- frame shot.png --biome forest
 Или обычным python, если установлены numpy и Pillow:
   python3 tools/style_check.py textures raw/ground
 
@@ -156,6 +157,32 @@ def cmd_frame(path, biome):
     return bad
 
 
+def ref_stats(px):
+    """frame_target и палитра кадра: те же метрики, что проверяет cmd_frame."""
+    L = lab_L(px)
+    em = float(((px.max(1) > 200 / 255) & (hsv_s(px) > 90 / 255)).mean())
+    p50, p95 = np.percentile(L, [50, 95])
+    # палитра: k-means (8 цветов) по прореженным пикселям, фиксированный старт — результат повторяем
+    rng = np.random.default_rng(0)
+    s = px[rng.choice(len(px), min(len(px), 40000), replace=False)]
+    c = s[np.argsort(lab_L(s))][np.linspace(0, len(s) - 1, 8).astype(int)]
+    for _ in range(20):
+        k = ((s[:, None, :] - c[None]) ** 2).sum(-1).argmin(1)
+        c = np.array([s[k == i].mean(0) if (k == i).any() else c[i] for i in range(len(c))])
+    share = np.bincount(k, minlength=len(c)) / len(k)
+    order = np.argsort(-share)
+    pal = ["#%02x%02x%02x" % tuple(int(round(v * 255)) for v in c[i]) for i in order]
+    return {"lab_L_median": round(float(p50)), "lab_L_p95": round(float(p95)),
+            "emissive_share": round(em, 4)}, pal, [round(float(share[i]), 3) for i in order]
+
+
+def cmd_ref(path):
+    t, pal, share = ref_stats(load_rgba(path)[:, :3])
+    print(json.dumps({"frame_target": t, "frame_palette": pal}, ensure_ascii=False))
+    print("доли палитры:", share)
+    return 0
+
+
 def main(argv):
     if "--" in argv:
         argv = argv[argv.index("--") + 1:]
@@ -166,6 +193,8 @@ def main(argv):
         return 2
     if argv[0] == "textures":
         return 1 if cmd_textures(argv[1] if len(argv) > 1 else os.path.join(ROOT, "raw")) else 0
+    if argv[0] == "ref":
+        return cmd_ref(argv[1])
     if argv[0] == "frame":
         biome = argv[argv.index("--biome") + 1]
         return 1 if cmd_frame(argv[1], biome) else 0

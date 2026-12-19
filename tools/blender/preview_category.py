@@ -5,7 +5,7 @@
 
 Импортирует .glb как есть (проверяет и экспорт: что ушло в файл, то и видно),
 ставит модели слева направо по возрастанию высоты на землю из raw/ground,
-рендерит previews/<категория>_<биом>.png в neutral, enchanted_glade, autumn_frost.
+рендерит previews/<категория>_<биом>.png в neutral, enchanted_glade, forest_autumn.
 """
 import glob
 import json
@@ -19,7 +19,7 @@ sys.path.append(os.path.join(os.path.dirname(__file__), "lib"))
 import style  # noqa: E402
 
 ROOT = style._ROOT
-BIOMES = ("neutral", "enchanted_glade", "autumn_frost")
+BIOMES = ("neutral", "enchanted_glade", "forest_autumn")
 EXTRA_BIOMES = {"bld": ("village",), "prop": ("village",), "crypt": ("crypt_approach",),
                 "grave": ("crypt_approach",)}  # категории со своим биомом-рефом
 

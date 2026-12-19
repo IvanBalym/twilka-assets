@@ -2,7 +2,7 @@
 
   "$BLENDER" -b --python-exit-code 1 -P tools/blender/preview_water.py [-- --anim [биом] | --biomes b1 b2 ...]
 
-Кадры: previews/water_<биом>.png для neutral, village, enchanted_glade, autumn_frost.
+Кадры: previews/water_<биом>.png для neutral, village, enchanted_glade, forest_autumn.
 --anim: previews/water_<биом>.mp4 (96 кадров, 4 с; рябь, пена, струя, каустика и флипбуки движутся).
 
 Сцена (Blender Z-up, м): ряд cliff_module_high по y = 6 (лицом к −Y, к камере),
@@ -35,7 +35,7 @@ POOL = (0.0, 2.6, 3.9)  # центр x, y и радиус омута
 BRIDGE_Y = -6.5
 BRIDGE_ROT = 0.0        # пролёт bld_bridge_wood_01 вдоль X — поперёк реки
 DOCK_Y = -12.0
-BIOMES = ("neutral", "village", "enchanted_glade", "autumn_frost")
+BIOMES = ("neutral", "village", "enchanted_glade", "forest_autumn")
 
 
 def xc(y):

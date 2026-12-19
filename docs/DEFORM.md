@@ -1,6 +1,6 @@
 # Следы и приминание: как собрать в игре
 
-Превью — `previews/deform_*.png` и крупный план `previews/deform_closeup_autumn_frost.png`.
+Превью — `previews/deform_*.png` и крупный план `previews/deform_closeup_forest_autumn.png`.
 Сцену собирает `tools/blender/preview_deform.py`: он делает на CPU то же, что должна делать игра
 на GPU (штампы → карта следов → вершины снега и травы). Все числа лежат в `style.json → deformation`,
 для игры они продублированы одним файлом `raw/trail/trail.json`. Параметры каждой поверхности
@@ -147,7 +147,7 @@ vShade  = 1.0 - darken * B * sqrt(_bend);                     // множите�
 ## Чек-лист в игре
 
 1. Сделать render target, штампы ног и тела, затухание; вывести карту отладочным квадом.
-2. Шейдер снега: вершины + normal + trampled. Сравнить с `previews/deform_closeup_autumn_frost.png`.
+2. Шейдер снега: вершины + normal + trampled. Сравнить с `previews/deform_closeup_forest_autumn.png`.
 3. imprint для инея, грязи и песка — тот же фрагментный код без вершин.
 4. Шейдер травы: `_bend`, примятость, `faceDirection = 1`, без теней. Проверить, что тропа читается
    сверху, как в `previews/deform_neutral.png`.

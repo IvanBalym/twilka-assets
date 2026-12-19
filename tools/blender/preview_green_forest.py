@@ -1,11 +1,11 @@
-"""Сборная сцена лесной поляны из ассетов raw/ — проверка шага 4 по рефам deep_forest и enchanted_glade.
+"""Сборная сцена лесной поляны из ассетов raw/ — проверка шага 4 по рефам forest и enchanted_glade.
 
   "$BLENDER" -b --python-exit-code 1 -P tools/blender/preview_green_forest.py
 
 Поляна (сплат: короткая трава, мох, тропа, подстилка) с уступом на севере: край уступа —
 блоки rock_terrace_block, за ними земля на метр выше. Пруд с кувшинками и камышом, дубы с
 корнями у основания, ели по краю, кусты, папоротники, цветы, клевер, валуны, бревно, грибы.
-Результат: previews/forest_scene_{enchanted_glade,deep_forest,neutral}.png и крупный кадр
+Результат: previews/forest_scene_{enchanted_glade,forest,neutral}.png и крупный кадр
 forest_closeup_enchanted_glade.png (игровая дистанция). Seed фиксирован.
 """
 import math
@@ -28,7 +28,7 @@ X0, X1, Y0, Y1 = -15.0, 15.0, -12.0, 13.0
 LEDGE_H = 1.0
 POND = (5.0, -4.0, 3.2, 2.2)                     # центр x, y, полуоси
 WATER_Z = -0.12
-BIOMES = ("enchanted_glade", "deep_forest", "neutral")
+BIOMES = ("enchanted_glade", "forest", "neutral")
 
 
 def ledge_y(x):

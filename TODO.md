@@ -22,24 +22,9 @@
 Граница репо: здесь делаем ассеты и готовые к копированию описания для мира в `export/world/`.
 Правки в репо `twilka` (сборщик, jsonc мира) идут отдельным шагом 7, перед ним спросить «да».
 
-### Шаг 0. Биомы: одни имена с игрой
-Ключ в `style.json → biomes` = id биома игры. Старые ключи переименовываем, а рефы остаются при своих.
-
-| Локация карты (регион) | Биом игры | Вид (`style.json`) | Откуда |
-|---|---|---|---|
-| Деревня выживших | `village` | `village` | реф village_overview, как есть |
-| (родитель деревни) | `meadow` | `meadow`, новый | от `village`, но днём: светлее, тёплое солнце |
-| Опушка ельника | `forest` | `forest` ← `deep_forest` | реф deep_forest |
-| Проклятый лес | `cursed_forest` | `cursed_forest` ← `enchanted_glade` | реф enchanted_glade: бирюза, светлячки, туман |
-| Берег озера (в проклятом лесу) | `lakeside` | `lakeside`, новый | от `forest`, вода и бирюза от enchanted_glade |
-| Подход к склепу | `crypt_approach` | `crypt_approach` | как есть |
-| `wild` (абстрактный) | — | — | вида нет, только наследование |
-
-- Сезонные и погодные варианты, на будущее (этап 7 мира): `autumn_frost` → `forest_autumn`,
-  `storm_forest` → `forest_storm` (ливень поверх биома). `neutral` остаётся для проверок.
-- [ ] переименовать ключи в `style.json`, LUT (`raw/lut/`) и `lib/style.py`; поправить вызовы `preview_scene(...)`
-- [ ] биомы с рефами для превью: `cursed_forest` и `forest_autumn`. Поправить шаг 5 в CLAUDE.md
-- [ ] предложение пользователю: `cursed_forest` = вид enchanted_glade. Если нужен более мрачный, то от `forest_storm`
+### Шаг 0. Биомы: одни имена с игрой — сделано (2026-12-19), см. `PROGRESS.md`
+- [ ] по скриншотам игры: подогнать свет и LUT (`style_check.py -- frame`) — после шага 7
+- [ ] открытый вопрос: грибной лес (`mushroom_grove_*` в `docs/refs/biomes/`) — региона на карте нет
 
 ### Шаг 1. Земля: 17 материалов игры → наши текстуры
 13 материалов игры и 4 новых (`snow`, `frost`, `ice`, `cobble`). Результат — `export/world/materials.jsonc`:
@@ -157,14 +142,14 @@
 | `city` | столица Blackwick | `village`, туман гуще, жёлто-серый | **`city_smog`**, новый |
 | `undercity` | Underways | `crypt_approach` | `crypt` |
 | `ash_heath` | The Scorch | `forest_autumn` теплее, дымный туман, листва `dead` | **`scorch`**, новый |
-| `seep_marsh` | Sumpmire | `forest_storm` без ливня, туман гуще | **`marsh`**, новый |
-| `salt_coast` | Drowned Coast | `forest_autumn` без инея, морской туман | `forest_storm` светлее |
+| `seep_marsh` | Sumpmire | `cursed_forest` без ливня, туман гуще | **`marsh`**, новый |
+| `salt_coast` | Drowned Coast | `forest_autumn` без инея, морской туман | `storm_night` светлее |
 | `tar_lake` | Pitch Lake, Mothercut | `village` теплее, марево | **`tar_lake`**, новый |
-| `glacier` | Greyteeth Pass | `forest_autumn` ярче и холоднее | `forest_autumn` |
+| `glacier` | Greyteeth Pass | `forest_autumn` ярче и холоднее | `frost` холоднее |
 | `catacomb` | Deep Archive | `crypt_approach` | `crypt` |
-Плюс LUT **`highcroft_noon`** для Highcroft Vale (биом `village` днём или `meadow` из шага 0).
+LUT `highcroft_noon` уже сделан в шаге 0 (биом `meadow` = Highcroft днём).
 - [ ] 9 записей в `style.json → biomes` (свет, туман, rim, tint листвы, вода, акценты — по BIOMES.md, «Свет», «Палитра»)
-- [ ] 5 новых LUT через `lut.py`
+- [ ] 4 новых LUT через `lut.py` (`city_smog`, `scorch`, `marsh`, `tar_lake`)
 - [ ] рефы лежат в `docs/refs/biomes/` (таблица регион → биом — README там) — снять `frame_target`
       (`style_check.py -- frame`) и подогнать LUT
 - [ ] превью: одна тестовая сцена в каждом новом биоме → `previews/biomes_world.png`

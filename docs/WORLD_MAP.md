@@ -181,12 +181,12 @@ Blackwick — это чаша земли и город на её дне, по к
 
 | Ярус | Регион | Биом | Квадраты | Как попасть | Тайный путь |
 | --- | --- | --- | --- | --- | --- |
-| I (1–10) | **Pitchwood** | `storm_forest` | C11–E14 | открыт | — |
+| I (1–10) | **Pitchwood** | `cursed_forest` | C11–E14 | открыт | — |
 | I (1–10) | **Lantern Hill** | `crypt_approach` | F12–G12 | открыт с 5-го | — |
 | I (1–10) | **The Shelves** | новый `quarry` | G12–H13 | пропуск: рабочий жетон от формана (квест на 3-м) | лаз в заборе у Derrick Four |
-| II (10–20) | **Hornwood** | `deep_forest` | A8–D10 | открыт, Drovers’ Way | — |
-| II (10–20) | **Highcroft Vale** | `village` + замок | H4–I6 | поля открыты; замок — по приглашению | служебный вход через псарню |
-| II (10–20) | **Rimewater** | `autumn_frost` | A4–C6 | пропуск: паломнический жетон из Chancery на заставе Nine Turns | козья тропа сатиров после цепочки Hornstead |
+| II (10–20) | **Hornwood** | `forest` | A8–D10 | открыт, Drovers’ Way | — |
+| II (10–20) | **Highcroft Vale** | `meadow` + замок | H4–I6 | поля открыты; замок — по приглашению | служебный вход через псарню |
+| II (10–20) | **Rimewater** | `forest_autumn` | A4–C6 | пропуск: паломнический жетон из Chancery на заставе Nine Turns | козья тропа сатиров после цепочки Hornstead |
 | II (10–20) | **The Scorch** | новый `ash_heath` | I7–I8 | цепочка Дома Ashgrove «Кто поджёг» (пропуск на их земли) | в сезон Жары застава брошена |
 | III (20–30) | **Glimmerfall** | `enchanted_glade` | D3–E5 | обряд чистоты у Врат | тропа изгнанников Withered |
 | III (20–30) | **Sumpmire** | новый `seep_marsh` | G10–J12 | лодка Reedways с Pitch Wharf (платно) | пешком по гатям в мелководье |
@@ -679,13 +679,13 @@ ID — из `twilka-assets/docs/ASSETS.md`. **(P1)** и **(P2)** — ассет 
 | The Underways | `ground_crypt_tiles`, `ground_mud_wet`, сточные решётки | нет; `veg_mushroom_glow` в стоках | своды подземного кита (новый `dun_sewer_*`), кладки труб, рынок Сампов из ящиков и `prop_barrel` | `spirit_cyan` лампы, `ooze_violet` в стоках, `crypt` |
 | Hornwood | `ground_moss`, `ground_clover` (P2) | `veg_oak` + `veg_roots` (P1), 30% елей, `veg_fern`, `veg_flower`, `rock_cliff_mossy` | `bld_satyr_hollow` (новый), кольцо из 7 грабов и чаша `prop_chalice` (новый), лагерь с `bld_tent` и `prop_trophy_rack` (новые) | `fx_godray` (P1), `forest_green` |
 | Highcroft Vale | `ground_grass_short`, `ground_grass_dry` | `veg_oak`, сады, высокий `veg_grass_clump` как рожь | `bld_castle_*` (P1), `bld_castle_gate`, дома Croftmere, псарня | розовые окна замка ночью, яркий полдень |
-| Rimewater | `ground_snow`, `ground_ice_cracked`, `ground_frost` | ели тинт `rust`, `ice_chunk`, `snow_drift` (P1) | `prop_bell_spire` (новый) посреди льда, часовня Hermitage (новый), `prop_husk_shell` (новый), `ruin_runestone` | `fx_snowflake`, `fx_rune_marker`, `autumn_frost` |
+| Rimewater | `ground_snow`, `ground_ice_cracked`, `ground_frost` | ели тинт `rust`, `ice_chunk`, `snow_drift` (P1) | `prop_bell_spire` (новый) посреди льда, часовня Hermitage (новый), `prop_husk_shell` (новый), `ruin_runestone` | `fx_snowflake`, `fx_rune_marker`, `frost` |
 | The Scorch | новый `ground_ash`, `ground_grass_dry` по краям | `veg_spruce_dead`, обугленные `veg_stump`, первые ростки `veg_grass_clump` | сгоревший `bld_still`, руины ферм Ashgrove из `ruin_wall`, `prop_derrick` без ворота | тлеющие угли `fire_orange`, `fx_smoke_soft`, зной в сезон Жары |
 | Glimmerfall | `ground_moss`, `ground_glow_moss` (P2) | `veg_enchanted_tree`, `veg_mushroom_glow`, `veg_vines_hanging` (P2), `rock_terrace_block` | водопады `water_waterfall_S/M/L_01` каскадом, `ruin_column` | `spirit_cyan`, `fx_firefly`, `enchanted` |
 | Sumpmire | `ground_mud_wet`, `decal_blood_ooze`, `ground_glow_moss` | `veg_reeds`, `veg_lilypad`, `veg_spruce_dead`, `veg_mushroom_glow` | `bld_stilt_house` (новый), утонувший `prop_derrick`, прорванная `prop_pipe`, `prop_boat` вверх дном | `ooze_violet`, густой `fx_fog_noise` |
 | Drowned Coast | новый `ground_sand_black`, `ground_pebbles`, `decal_puddle` | `veg_reeds`, `rock_shore` (P1) | `bld_dock` Saltjetty, `prop_boat`, танкер The Hulk (новый, крупный), разбитые `prop_pipe` на отмели | туман, прибой (новый VFX), `ooze_violet` на воде |
 | Pitch Lake, Mothercut | новый `ground_tar_crust` с мягкими пятнами, `rock_cliff_01` в карьере | нет; `prop_tar_bones` (новый), гигантские `prop_husk_shell` | `prop_excavator` (новый), 4 лагеря из `bld_tent` и `bld_palisade`, эстакады `prop_pipe` | пузыри и марево (новый VFX), `ooze_violet` |
-| Greyteeth Pass | `ground_snow`, `ground_ice_cracked`, новый `ground_glacier` | `ice_chunk`, `snow_drift`, вмёрзшие `prop_husk_shell` | хижина на седловине (`bld_shed_S_01`), снежные мосты | `frost_blue`, `fx_snowflake`, метель (новый VFX), `autumn_frost` |
+| Greyteeth Pass | `ground_snow`, `ground_ice_cracked`, новый `ground_glacier` | `ice_chunk`, `snow_drift`, вмёрзшие `prop_husk_shell` | хижина на седловине (`bld_shed_S_01`), снежные мосты | `frost_blue`, `fx_snowflake`, метель (новый VFX), `frost` |
 | The Deep Archive | `ground_crypt_tiles`, новый `ground_tar_stone` (чёрный тёплый камень) | нет | стеллажи и клетки (новый `dun_archive_*`), лестницы-стремянки, `ruin_shrine_01` | `rune_gold` свечи, `void_green` в клетках штаммов, `crypt` |
 
 **Новые ассеты по приоритету:** P0 — `prop_derrick` (целая, сломанная, утонувшая), `prop_pipe`, `prop_seep_pocket`, `prop_grave_lantern`. P1 — `bld_satyr_hollow`, `prop_chalice`, `bld_tent`, `prop_trophy_rack`, `prop_husk_shell`, `prop_bell_spire`, `prop_tram`, `ground_quarry_terrace`, `prop_crane`, `ground_ash`. P2 — `bld_stilt_house`, `bld_still`, `prop_chimney`, `ground_tar_crust`, `prop_tar_bones`, `prop_excavator`, `ground_sand_black`. Город (следующие итерации) — `bld_chancery_*`, `bld_mansion_*`, `bld_assembly_rooms`, `ground_marble`, интерьеры особняков и базилики. Подземелья и край мира — `dun_sewer_*`, `dun_archive_*`, The Hulk, `ground_glacier`, `ground_tar_stone`.

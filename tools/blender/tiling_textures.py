@@ -17,7 +17,7 @@
   raw/<кат>/<id>/<id>.json         источник, пресет, размер тайла в метрах
   raw/<кат>/<id>/LICENSE.txt       CC0 + ссылка на источник
 Исходники кэшируются в cache/ground/ (в git не идут).
-Превью: previews/<кат>_<биом>.png (neutral, enchanted_glade, autumn_frost).
+Превью: previews/<кат>_<биом>.png (neutral, enchanted_glade, forest_autumn).
 
 Детерминированно: одни и те же исходники дают те же PNG.
 """
@@ -73,7 +73,7 @@ DENSITY = {"ground": "terrain", "tex": "buildings"}  # style.json → texel_dens
 
 def out_dir(set_id):
     return os.path.join(ROOT, "raw", SETS[set_id][0], set_id)
-PREVIEW_BIOMES = ("neutral", "enchanted_glade", "autumn_frost")
+PREVIEW_BIOMES = ("neutral", "enchanted_glade", "forest_autumn")
 
 
 # --- скачивание ---------------------------------------------------------

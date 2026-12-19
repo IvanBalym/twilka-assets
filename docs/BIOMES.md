@@ -3,9 +3,11 @@
 Dec 19, 2026 · @Ivan
 
 > Задачи по этому документу — `TODO.md`, раздел «Итерация 3б — мир Blackwick». Карта мира и регионы — `docs/WORLD_MAP.md`.
-> Имена базовых биомов ниже — старые ключи `style.json`. После шага 0 итерации 3 они переименованы:
-> `deep_forest` → `forest`, `enchanted_glade` → `cursed_forest`, `autumn_frost` → `forest_autumn`,
-> `storm_forest` → `forest_storm`; `village` и `crypt_approach` без изменений.
+> Ключи `style.json → biomes` после шага 0 итерации 3 — id биомов игры (`twilka/world/biomes.jsonc`):
+> `deep_forest` → `forest` (Hornwood, ельник у деревни), `storm_forest` → `cursed_forest` (Pitchwood),
+> `autumn_frost` → `forest_autumn` (Rimewater; LUT `autumn_frost` → `frost`). Без изменений: `village` (Tarwell),
+> `crypt_approach` (Lantern Hill), `enchanted_glade` (Glimmerfall). Новые: `meadow` (Highcroft днём, луг),
+> `lakeside` (Stillpond в Pitchwood). Ниже уже новые имена.
 
 ## Как пользоваться
 
@@ -70,7 +72,7 @@ A small timber oil-mining village on a low hill at dusk. A palisade with two wat
 - **Знаковые места:** смоляные карманы — блестящие чёрные лужи с пузырями прямо в лесу; сломанная вышка с котлом; Stillpond — маленькое чёрное озерцо; стоянка лесорубов с навесом и штабелями брёвен; копотильня Hollis в глуши.
 - **Жизнь:** волки, лесные твари, первые Seepspawn из карманов.
 - **Избегать:** зелёного летнего леса; здесь всегда сыро и синё.
-- **База в style.json:** `storm_forest`, LUT `storm_night`.
+- **База в style.json:** `cursed_forest`, LUT `storm_night`.
 
 ```
 A dense stormy spruce forest at night in heavy rain. Blue-teal tinted spruces of all sizes, some dead grey trunks, ferns, mossy boulders, fallen logs. Between the trees glossy black tar pockets bubbling on the forest floor with a faint violet sheen. A broken timber derrick with a rusty boiler, a loggers' camp with a canvas shelter and one warm lantern. Puddles, small streams over pebbles, a steep cliff edge in the distance, lightning far away. Cold blue light, rain streaks, ground fog.
@@ -183,7 +185,7 @@ An underground sewer and old mine tunnels beneath an industrial city. Wet black 
 - **Постройки и знаковые места:** Hornstead — деревня сатиров в корнях и дуплах, землянки с круглыми дверями, козьи загоны; Дуб Старого Барана; кольцо из семи грабов с чашей; лагерь Tallymen с палатками и стойкой трофеев (рога); лунный камень на краю обрыва.
 - **Жизнь:** сатиры с козами, лоси и кабаны, охотники Tallymen, браконьеры.
 - **Избегать:** волшебного леса со свечением — это обычный старый лес, магия в нём едва заметна.
-- **База в style.json:** `deep_forest`, LUT `forest_green`.
+- **База в style.json:** `forest`, LUT `forest_green`.
 
 ```
 An old oak forest of satyrs on a soft misty day. Huge mossy oaks with thick roots over the ground, some spruces, ferns, wildflowers, clover, mushrooms, fallen logs, clear streams in small ravines. God rays through the mist. A satyr village built into roots and hollow trunks with round doors, goat pens and smoke from earth houses. At a clearing a bounty hunters' camp with canvas tents and a rack of horn trophies. Deep green foliage, grey-green trunks, brown forest floor, a few teal fireflies.
@@ -201,7 +203,7 @@ An old oak forest of satyrs on a soft misty day. Huge mossy oaks with thick root
 - **Постройки:** замок Highcroft (стены, башни, донжон, ворота с решёткой), деревня Croftmere с мельницей и псарней, межевые камни, семейная часовня и склеп.
 - **Жизнь:** жнецы, стража дома, гончие, вороны над полями.
 - **Избегать:** открыточной деревенской идиллии без тени; в кадре должна быть одна тревожная деталь (закрытые ставни, пустая дорога, вороны).
-- **База в style.json:** `village` (днём), новый LUT `highcroft_noon`.
+- **База в style.json:** `meadow` (Highcroft днём), LUT `highcroft_noon`.
 
 ```
 Sunny rolling farmland with golden wheat fields on terraced hills, orchards, hedgerows and oak trees. A pale stone castle with round and square towers, a keep and a gate with a portcullis stands on the highest hill, muted red banners. A small village with a windmill and kennels below. A winding dirt road. Bright noon, high sky, dry wind over the fields. Beautiful but too quiet: closed shutters, an empty road, crows above the wheat.
@@ -219,7 +221,7 @@ Sunny rolling farmland with golden wheat fields on terraced hills, orchards, hed
 - **Знаковые места:** колокольня, вмёрзшая посреди озера; часовня Penitents’ Hermitage; Shellyard — кладбище огромных пустых панцирей Husks; рунные камни; застава Censers на верху серпантина.
 - **Жизнь:** паломники, монахи, Husks на зимовке, ледяные духи.
 - **Избегать:** новогодней зимы; здесь поздняя осень и лёд, а не снегопад и ёлки.
-- **База в style.json:** `autumn_frost`, LUT `autumn_frost`.
+- **База в style.json:** `forest_autumn`, LUT `frost`.
 
 ```
 A cold high plateau above a cliff, late autumn turning to winter. A large frozen lake with pale blue cracked ice and a stone bell tower frozen in the middle of it. Rust-coloured spruces, dry grass with hoarfrost, grey rocks, patches of snow. A small stone chapel-hermitage with a single smoke trail, pilgrims walking up a serpentine road from the valley. A field of giant empty insect-like shells half buried in snow. Rune stones with faint ice-blue glow. Cold overcast light, ringing silence.
@@ -237,7 +239,7 @@ A cold high plateau above a cliff, late autumn turning to winter. A large frozen
 - **Постройки:** сгоревшая перегонка (остов котла, трубы), руины ферм Ashgrove, вышка без ворота, межевые столбы дома.
 - **Жизнь:** пепельные твари, мародёры, люди Ashgrove, ищущие, кто поджёг.
 - **Избегать:** вулкана и лавы; это горящая смола под землёй, а не магма.
-- **База в style.json:** новый `ash_heath` (свет `autumn_frost` теплее, туман дымный, листва `dead`), новый LUT `scorch`.
+- **База в style.json:** новый `ash_heath` (свет `forest_autumn` теплее, туман дымный, листва `dead`), новый LUT `scorch`.
 
 ```
 A burnt heathland ten years after a fire at a tar distillery. Grey and black ash ground, charred tree trunks and dead spruces, cracks in the ground with thin smoke and glowing orange embers underneath where a tar seam still smoulders. The ruined skeleton of a burnt distillery with a collapsed boiler and twisted pipes, ruins of farmhouses, a derrick without its winch. A few bright green sprouts in the ash. Dim sun through smoke, reddish-grey sky. Not volcanic, no lava.
@@ -277,7 +279,7 @@ Terraced cliffs of an ancient elven sanctuary beside a huge waterfall. Clean tur
 - **Постройки и знаковые места:** Lowwater — деревня на сваях с мостками; The Gush — прорванная труба, из которой хлещет смола; утонувшая вышка; Smugglers’ Sluice — шлюз контрабандистов; перевёрнутые лодки.
 - **Жизнь:** Mirefolk с шестами и лодками, болотные твари, Seepspawn, пиявки размером с собаку.
 - **Избегать:** зелёного тропического болота; здесь холодно, ядовито и промышленно.
-- **База в style.json:** новый `seep_marsh` (основа `storm_forest` без ливня, туман гуще), LUT новый `marsh`.
+- **База в style.json:** новый `seep_marsh` (основа `cursed_forest` без ливня, туман гуще), LUT новый `marsh`.
 
 ```
 A polluted marsh downstream of an industrial city. Shallow channels of olive-brown water with oily rainbow film and violet-glowing tar puddles, black reeds, lilypads, dead spruces, mushrooms on hummocks. A village of stilt houses connected by plank walkways, lanterns on poles. A broken riveted pipeline on an embankment gushing black tar into the water, a half-sunken derrick, upturned boats. Low grey sky, thick layered mist, cold and toxic, not tropical.
@@ -295,7 +297,7 @@ A polluted marsh downstream of an industrial city. Shallow channels of olive-bro
 - **Постройки:** Saltjetty — причал контрабандистов с сараями, лебёдками и лодками; разбитые трубы на отмели; танкер The Hulk, лежащий на боку.
 - **Жизнь:** контрабандисты, утопленники, крабы-падальщики, твари из трюма.
 - **Избегать:** курортного пляжа и пиратской романтики.
-- **База в style.json:** новый `salt_coast` (свет `autumn_frost` без инея, туман морской), LUT `storm_night` светлее.
+- **База в style.json:** новый `salt_coast` (свет `forest_autumn` без инея, туман морской), LUT `storm_night` светлее.
 
 ```
 A black sand coast under a grey stormy sky. Sea mist, white surf, grey-green water with violet oily patches. Cliffs on one side with a rope ladder going down. A smugglers' wooden jetty with sheds, winches and small boats, one warm lantern. Broken riveted pipes sticking out of the shallows. A huge rusty tanker ship run aground and lying on its side near the shore. Reeds and dry grass on the dunes, seaweed on rocks. Bleak, cold, the edge of the world.
@@ -335,7 +337,7 @@ A huge lake of black tar with a walkable wrinkled crust like elephant skin, rain
 - **Знаковые места:** хижина на седловине (E1); вмёрзшие в лёд древние панцири и звери; караван Husks, пробивающий путь.
 - **Жизнь:** Rime Husks, ледяные огоньки, Frostbound Mired.
 - **Избегать:** рождественской открытки; это суровая горная пустыня.
-- **База в style.json:** новый `glacier` (основа `autumn_frost`, свет ярче и холоднее), LUT `autumn_frost` холоднее.
+- **База в style.json:** новый `glacier` (основа `forest_autumn`, свет ярче и холоднее), LUT `frost` холоднее.
 
 ```
 A high glacier pass between jagged grey mountains. Blue and turquoise glacier ice with deep crevasses, ice terraces, snow bridges, icefalls, clear blue meltwater streams running over the ice. Ancient giant shells and beasts frozen inside the ice. A small stone hut on the saddle with a thin smoke trail. A caravan of huge armoured creatures breaking a path through the snow. Bright cold sun, blue shadows, a little wind-blown snow. Harsh, silent, clean.
@@ -379,7 +381,7 @@ Catacombs and a secret archive deep under a cathedral. Black warm stone walls wi
 
 ### Новые биомы — без новых ассетов
 
-Новый биом — это запись в `style.json` и LUT, а не модели. Добавить: `quarry`, `city`, `undercity`, `ash_heath`, `seep_marsh`, `salt_coast`, `tar_lake`, `glacier`, `catacomb`. Новые LUT: `city_smog`, `highcroft_noon`, `scorch`, `marsh`, `tar_lake`. Остальные биомы берут готовые LUT (см. «База в style.json» у каждого биома).
+Новый биом — это запись в `style.json` и LUT, а не модели. Добавить: `quarry`, `city`, `undercity`, `ash_heath`, `seep_marsh`, `salt_coast`, `tar_lake`, `glacier`, `catacomb`. Новые LUT: `city_smog`, `scorch`, `marsh`, `tar_lake` (`highcroft_noon` и `pitch_dusk` сделаны в шаге 0). Остальные биомы берут готовые LUT (см. «База в style.json» у каждого биома).
 
 ### Минимум 1 — мотив смолы и ярус I
 
@@ -423,7 +425,7 @@ Catacombs and a secret archive deep under a cathedral. Black warm stone walls wi
 
 ### Порядок
 
-1. Записи биомов в `style.json` и 5 новых LUT — дёшево и сразу видно.
+1. Записи биомов в `style.json` и 4 новых LUT — дёшево и сразу видно.
 2. Минимум 1: трубы, вышки, смоляные карманы, потёки. После этого снять превью Pitchwood и Tarwell рядом с рефами из Nano Banana.
 3. Минимум 2 — вместе с первым регионом яруса II.
 4. Остальное — по мере того, как регионы входят в игру.

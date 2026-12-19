@@ -6,7 +6,7 @@
 ground_ice_cracked чуть ниже берега. Святилище с рунными камнями на поляне, ели (рыжий tint биома)
 и сухие ели, по кромке — прибрежные камни и льдины (pivot на уровне льда), камыш, сугробы,
 брёвна, пни, ветки, грибы, сухая трава, папоротники.
-Результат: previews/shore_scene_{autumn_frost,neutral,enchanted_glade}.png. Seed фиксирован.
+Результат: previews/shore_scene_{forest_autumn,neutral,enchanted_glade}.png. Seed фиксирован.
 """
 import math
 import os
@@ -25,7 +25,7 @@ ROOT = style._ROOT
 TILE = 1024 / style.load()["texel_density_px_per_m"]["terrain"]
 ICE_Z = -0.35                                   # уровень льда озера
 X0, X1, Y0, Y1 = -18.0, 14.0, -12.0, 12.0
-BIOMES = ("autumn_frost", "neutral", "enchanted_glade")
+BIOMES = ("forest_autumn", "neutral", "enchanted_glade")
 
 
 def shore_x(y):
