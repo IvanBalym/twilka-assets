@@ -165,7 +165,7 @@
 Плюс LUT **`highcroft_noon`** для Highcroft Vale (биом `village` днём или `meadow` из шага 0).
 - [ ] 9 записей в `style.json → biomes` (свет, туман, rim, tint листвы, вода, акценты — по BIOMES.md, «Свет», «Палитра»)
 - [ ] 5 новых LUT через `lut.py`
-- [ ] когда пользователь положит рефы в `docs/refs/biomes/<biome>_game.jpg` / `_mood.jpg` — снять `frame_target`
+- [ ] рефы лежат в `docs/refs/biomes/` (таблица регион → биом — README там) — снять `frame_target`
       (`style_check.py -- frame`) и подогнать LUT
 - [ ] превью: одна тестовая сцена в каждом новом биоме → `previews/biomes_world.png`
 
