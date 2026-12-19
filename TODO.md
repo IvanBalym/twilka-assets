@@ -53,7 +53,7 @@
       эмиттер по `particles[].type` из biomes.jsonc → `raw/fx/effects/biome_<type>.json`, `density` — множитель
 - [ ] превью дыма из трубы — с домом в кадре, когда превью эффектов научится ставить постройки
 
-### Шаг 7. Подключение в игре — сделано в ветке twilka `assets-v3-environment` (2026-12-19), ждёт PR и слияния
+### Шаг 7. Подключение в игре — сделано, влито в twilka main (PR #6, 2026-12-20)
 - [x] `build_assets.py --env`: env/<группа>.glb (LOD0 + `__lod1`), ground/<id>.png, fx/biome_*.json с текстурами
 - [x] world: catalog / sets / materials из export/world, `vegetationTint` биомов, частицы — `BiomeParticles.tsx`
 - [x] `world build / validate / stats`: худшее окно 2×2 288k → 652k (после ели в LOD1 у задних рядов и в глубине)
