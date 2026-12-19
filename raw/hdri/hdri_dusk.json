@@ -6,7 +6,9 @@
   "biomes": [
     "forest_autumn",
     "forest",
-    "lakeside"
+    "lakeside",
+    "ash_heath",
+    "tar_lake"
   ],
   "use": "reflections / IBL"
 }

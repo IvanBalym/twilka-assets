@@ -6,7 +6,10 @@
   "biomes": [
     "village",
     "forest",
-    "meadow"
+    "meadow",
+    "quarry",
+    "city",
+    "glacier"
   ],
   "use": "reflections / IBL"
 }

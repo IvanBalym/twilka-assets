@@ -138,6 +138,125 @@
         42
       ],
       "note": "медиана ок; p95 зависит от содержимого кадра"
+    },
+    "quarry_dust": {
+      "biome": "quarry",
+      "method": "по рефу docs/refs/biomes/shelves_day.jpg",
+      "frame_L_before": [
+        35.9,
+        42.8
+      ],
+      "frame_L_after": [
+        31.1,
+        40.8
+      ],
+      "target_L": [
+        32,
+        60
+      ],
+      "note": "медиана ок; p95 зависит от содержимого кадра"
+    },
+    "city_smog": {
+      "biome": "city",
+      "method": "по рефу docs/refs/biomes/city_westgate_day.jpg",
+      "frame_L_before": [
+        32.9,
+        38.4
+      ],
+      "frame_L_after": [
+        27.8,
+        35.4
+      ],
+      "target_L": [
+        30,
+        53
+      ],
+      "note": "медиана ок; p95 зависит от содержимого кадра"
+    },
+    "scorch": {
+      "biome": "ash_heath",
+      "method": "по рефу docs/refs/biomes/scorch_day.jpg",
+      "frame_L_before": [
+        28.1,
+        33.6
+      ],
+      "frame_L_after": [
+        24.2,
+        31.7
+      ],
+      "target_L": [
+        27,
+        45
+      ],
+      "note": "медиана ок; p95 зависит от содержимого кадра"
+    },
+    "marsh": {
+      "biome": "seep_marsh",
+      "method": "по рефу docs/refs/biomes/sumpmire_day.jpg",
+      "frame_L_before": [
+        41.5,
+        45.4
+      ],
+      "frame_L_after": [
+        32.3,
+        37.6
+      ],
+      "target_L": [
+        31,
+        56
+      ],
+      "note": "медиана ок; p95 зависит от содержимого кадра"
+    },
+    "salt_fog": {
+      "biome": "salt_coast",
+      "method": "по рефу docs/refs/biomes/drowned_coast_day.jpg",
+      "frame_L_before": [
+        35.3,
+        40.0
+      ],
+      "frame_L_after": [
+        28.9,
+        35.3
+      ],
+      "target_L": [
+        31,
+        62
+      ],
+      "note": "медиана ок; p95 зависит от содержимого кадра"
+    },
+    "tar_lake": {
+      "biome": "tar_lake",
+      "method": "по рефу docs/refs/biomes/pitch_lake_day.jpg",
+      "frame_L_before": [
+        29.0,
+        34.9
+      ],
+      "frame_L_after": [
+        24.6,
+        32.8
+      ],
+      "target_L": [
+        24,
+        49
+      ],
+      "note": "медиана ок; p95 зависит от содержимого кадра"
+    },
+    "glacier": {
+      "biome": "glacier",
+      "method": "по рефу docs/refs/biomes/greyteeth_day.jpg, только цвет (яркость задаёт свет биома)",
+      "frame_L_before": [
+        55.0,
+        68.9
+      ],
+      "frame_L_after": [
+        55.0,
+        68.9
+      ],
+      "target_L": [
+        63,
+        88
+      ],
+      "note": "медиана ок; p95 зависит от содержимого кадра"
     }
   }
 }

@@ -6,7 +6,11 @@
   "biomes": [
     "cursed_forest",
     "crypt_approach",
-    "enchanted_glade"
+    "enchanted_glade",
+    "undercity",
+    "catacomb",
+    "seep_marsh",
+    "salt_coast"
   ],
   "use": "reflections / IBL"
 }

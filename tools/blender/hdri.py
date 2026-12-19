@@ -24,9 +24,10 @@ UA = {"User-Agent": "asset-tools/1.0"}
 
 # id: (ассет Poly Haven, для каких биомов)
 HDRIS = {
-    "hdri_night_overcast": ("kloppenheim_07", ["cursed_forest", "crypt_approach", "enchanted_glade"]),
-    "hdri_dusk":           ("kloppenheim_01", ["forest_autumn", "forest", "lakeside"]),
-    "hdri_forest_day":     ("forest_slope", ["village", "forest", "meadow"]),
+    "hdri_night_overcast": ("kloppenheim_07", ["cursed_forest", "crypt_approach", "enchanted_glade",
+                                              "undercity", "catacomb", "seep_marsh", "salt_coast"]),
+    "hdri_dusk":           ("kloppenheim_01", ["forest_autumn", "forest", "lakeside", "ash_heath", "tar_lake"]),
+    "hdri_forest_day":     ("forest_slope", ["village", "forest", "meadow", "quarry", "city", "glacier"]),
 }
 
 

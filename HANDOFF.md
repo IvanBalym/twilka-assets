@@ -28,6 +28,10 @@ veg_bush_flower_01/02, prop_banner_01/02, prop_candles_01/02, ruin_rubble_01/02,
 Шаг 4 сделан: утёсы v2 `cliffs_v2.py` (27 модулей, M 3.5 / L 7 м), раскладка `layout()` в preview_cliffs.py,
 правила — docs/CLIFFS.md. Старые cliff_module_* устарели.
 Шаг 7 влит в twilka main (PR #6, 2026-12-20), хвосты — в TODO.md → шаг 7.
+**Итерация 3б, шаг Б1 сделан (2026-12-20):** 9 биомов карты в style.json (quarry, city, undercity, ash_heath, seep_marsh,
+salt_coast, tar_lake, glacier, catacomb), 7 новых LUT (общий LUT строит первый биом с этим id; `COLOR_ONLY` в lut.py —
+без тоновой кривой), лист `previews/biomes_world.png`. Цвета воды биомов — `water.py -- --meta`.
+Следующий — Б2 (мотив смолы: вышки, трубы, смоляные карманы).
 Шаг 6 сделан: частицы биомов `raw/fx/effects/biome_*` (рой, мигание, взмах), docs/VFX.md → «Частицы биомов».
 Шаг 5 сделан: входы в данжи `caves.py` (9, по стилю каждого данжа), docs/CAVES.md, raw/cave/cave_entrances.json.
 Шаг 7 — добыча жижи (`props_oil.py`: вышка, качалка, хранилище). **Итерация 2 (P1 окружения) закрыта.**

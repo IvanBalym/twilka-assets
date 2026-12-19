@@ -108,7 +108,7 @@ A hillside cemetery of mine workers at cold dusk. Rows of identical simple grey 
 - **Постройки:** ряды вышек на уступах, кран-журавль, вагонетки, сараи, забор из досок с дырой у Derrick Four; трубы спускаются к трубопроводу.
 - **Жизнь:** бригады, надсмотрщики, обвалы, твари из затопленных выработок.
 - **Избегать:** фэнтезийной шахты в горе; это открытый карьер со ступенями.
-- **База в style.json:** новый `quarry` (свет от `village`, туман пыльный, листва `dead`).
+- **База в style.json:** новый `quarry` (свет от `village`, туман пыльный, листва `dead`), LUT `quarry_dust` (свой: `village_dusk` темнит до сумерек, а реф — день).
 
 ```
 An old open-pit tar quarry cut into terraced shelves near the sea on a grey windy day. Four or five ochre stone steps going down, ramps and wooden stairs between them, rows of timber derricks on the ledges, some abandoned and leaning. A wooden crane, mine carts on rails, sheds, a plank fence with a hole. Black tar streaks run down the walls, black puddles on the bottom. Dust blown by the wind, torches of work crews, the sea visible beyond the edge.
@@ -297,7 +297,7 @@ A polluted marsh downstream of an industrial city. Shallow channels of olive-bro
 - **Постройки:** Saltjetty — причал контрабандистов с сараями, лебёдками и лодками; разбитые трубы на отмели; танкер The Hulk, лежащий на боку.
 - **Жизнь:** контрабандисты, утопленники, крабы-падальщики, твари из трюма.
 - **Избегать:** курортного пляжа и пиратской романтики.
-- **База в style.json:** новый `salt_coast` (свет `forest_autumn` без инея, туман морской), LUT `storm_night` светлее.
+- **База в style.json:** новый `salt_coast` (свет `forest_autumn` без инея, туман морской), LUT `salt_fog` (свой: `storm_night` — ночь, реф — день).
 
 ```
 A black sand coast under a grey stormy sky. Sea mist, white surf, grey-green water with violet oily patches. Cliffs on one side with a rope ladder going down. A smugglers' wooden jetty with sheds, winches and small boats, one warm lantern. Broken riveted pipes sticking out of the shallows. A huge rusty tanker ship run aground and lying on its side near the shore. Reeds and dry grass on the dunes, seaweed on rocks. Bleak, cold, the edge of the world.
@@ -337,7 +337,7 @@ A huge lake of black tar with a walkable wrinkled crust like elephant skin, rain
 - **Знаковые места:** хижина на седловине (E1); вмёрзшие в лёд древние панцири и звери; караван Husks, пробивающий путь.
 - **Жизнь:** Rime Husks, ледяные огоньки, Frostbound Mired.
 - **Избегать:** рождественской открытки; это суровая горная пустыня.
-- **База в style.json:** новый `glacier` (основа `forest_autumn`, свет ярче и холоднее), LUT `frost` холоднее.
+- **База в style.json:** новый `glacier` (основа `forest_autumn`, свет ярче и холоднее), LUT `glacier` (свой, только цвет рефа: яркость снега задаёт свет).
 
 ```
 A high glacier pass between jagged grey mountains. Blue and turquoise glacier ice with deep crevasses, ice terraces, snow bridges, icefalls, clear blue meltwater streams running over the ice. Ancient giant shells and beasts frozen inside the ice. A small stone hut on the saddle with a thin smoke trail. A caravan of huge armoured creatures breaking a path through the snow. Bright cold sun, blue shadows, a little wind-blown snow. Harsh, silent, clean.
@@ -381,7 +381,7 @@ Catacombs and a secret archive deep under a cathedral. Black warm stone walls wi
 
 ### Новые биомы — без новых ассетов
 
-Новый биом — это запись в `style.json` и LUT, а не модели. Добавить: `quarry`, `city`, `undercity`, `ash_heath`, `seep_marsh`, `salt_coast`, `tar_lake`, `glacier`, `catacomb`. Новые LUT: `city_smog`, `scorch`, `marsh`, `tar_lake` (`highcroft_noon` и `pitch_dusk` сделаны в шаге 0). Остальные биомы берут готовые LUT (см. «База в style.json» у каждого биома).
+Новый биом — это запись в `style.json` и LUT, а не модели. Добавить: `quarry`, `city`, `undercity`, `ash_heath`, `seep_marsh`, `salt_coast`, `tar_lake`, `glacier`, `catacomb`. Новые LUT: `city_smog`, `scorch`, `marsh`, `tar_lake`, а также `quarry_dust`, `salt_fog`, `glacier` — их рефы дневные и заметно светлее LUT-основы (`highcroft_noon` и `pitch_dusk` сделаны в шаге 0). `undercity` и `catacomb` берут `crypt` (см. «База в style.json» у каждого биома).
 
 ### Минимум 1 — мотив смолы и ярус I
 

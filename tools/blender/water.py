@@ -1,6 +1,7 @@
 """Вода: текстуры для шейдера игры и меши водопадов (docs/WATER.md — как это собрать в игре).
 
   "$BLENDER" -b --python-exit-code 1 -P tools/blender/water.py
+  "$BLENDER" -b --python-exit-code 1 -P tools/blender/water.py -- --meta   # только цвета воды биомов в water.json
 
 Всё считается кодом (numpy), без внешних исходников — повторный запуск даёт те же файлы.
 
@@ -280,7 +281,23 @@ def _make_obj(name, verts, uvs, cols_rgba, faces):
     return obj
 
 
+def biome_colors():
+    return {k: v["water"] for k, v in style.load()["biomes"].items() if isinstance(v, dict) and "water" in v}
+
+
+def update_meta():
+    """-- --meta: только цвета воды биомов в water.json (после правок style.json), без пересборки текстур."""
+    path = os.path.join(OUT, "water.json")
+    meta = json.load(open(path, encoding="utf-8"))
+    meta["biomes"] = biome_colors()
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
 def main():
+    if "--meta" in sys.argv:
+        return update_meta()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     os.makedirs(OUT, exist_ok=True)
     meta = {"normals": water_normals()}
@@ -309,7 +326,7 @@ def main():
         "rain": {"ripple_flipbook": {"grid": [4, 4], "fps": 24, "cell_m": 0.5}},
         "waterfall": {"strip_scroll_v": -1.6, "strip_tile_m": 2.0, "foam_flipbook": {"grid": [4, 4], "fps": 12},
                       "splash_flipbook": {"grid": [4, 4], "fps": 20}},
-        "biomes": {k: v["water"] for k, v in st["biomes"].items() if isinstance(v, dict) and "water" in v},
+        "biomes": biome_colors(),
         "source": "сгенерировано кодом tools/blender/water.py (numpy), сторонних исходников нет",
     })
     with open(os.path.join(OUT, "water.json"), "w", encoding="utf-8") as f:

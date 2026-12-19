@@ -326,7 +326,7 @@
   },
 
   "biomes": {
-    "_doc": "fog_density — только лёгкая общая дымка (~20% цвета на игровой дистанции 22 м, FogExp). Основной туман — локальные слои/облака в игре (fx_fog_noise), а не пелена на весь экран. Ключи = id биомов игры (twilka/world/biomes.jsonc), регионы карты — docs/WORLD_MAP.md: village — Tarwell, meadow — Highcroft, forest — Hornwood и ельник у деревни, cursed_forest — Pitchwood, lakeside — Stillpond, crypt_approach — Lantern Hill. enchanted_glade (Glimmerfall) и forest_autumn (Rimewater) в игре пока нет.",
+    "_doc": "fog_density — только лёгкая общая дымка (~20% цвета на игровой дистанции 22 м, FogExp). Основной туман — локальные слои/облака в игре (fx_fog_noise), а не пелена на весь экран. Ключи = id биомов игры (twilka/world/biomes.jsonc), регионы карты — docs/WORLD_MAP.md: village — Tarwell, meadow — Highcroft, forest — Hornwood и ельник у деревни, cursed_forest — Pitchwood, lakeside — Stillpond, crypt_approach — Lantern Hill. enchanted_glade (Glimmerfall) и forest_autumn (Rimewater) в игре пока нет. Биомы карты (итерация 3б, BIOMES.md): quarry — The Shelves, city — столица, undercity — Underways, ash_heath — The Scorch, seep_marsh — Sumpmire, salt_coast — Drowned Coast, tar_lake — Pitch Lake и Mothercut, glacier — Greyteeth Pass, catacomb — Deep Archive.",
     "enchanted_glade": {
       "ref": "docs/refs/enchanted_glade.jpg",
       "frame_target": { "lab_L_median": 29, "lab_L_p95": 50, "emissive_share": 0.006 },
@@ -449,6 +449,150 @@
       "water": { "shallow": "#2e3a40", "deep": "#11171c" },
       "vegetation_tint": "dead",
       "accents": ["ooze_violet", "spirit_cyan"],
+      "lut": "crypt"
+    },
+    "quarry": {
+      "ref": "docs/refs/biomes/shelves_day.jpg",
+      "_doc": "The Shelves: выработанный карьер-ступени, серый день, ветер и пыль. Основа village; LUT свой: village_dusk темнит кадр до 24, а реф — день (32).",
+      "frame_target": { "lab_L_median": 32, "lab_L_p95": 60, "emissive_share": 0.001 },
+      "frame_palette": ["#3f382e", "#51483c", "#2e2921", "#816e58", "#675b4b", "#958269", "#1b1914", "#a99881"],
+      "lighting": {
+        "sun": "#dccbaa", "sun_intensity": 0.8,
+        "sky": "#7d7262", "ground": "#2e2921",
+        "fog": "#958269", "fog_density": 0.01,
+        "rim": "#e8c48c"
+      },
+      "water": { "shallow": "#4f4636", "deep": "#221d16" },
+      "vegetation_tint": "dead",
+      "accents": ["fire_orange", "ooze_violet"],
+      "lut": "quarry_dust"
+    },
+    "city": {
+      "ref": "docs/refs/biomes/city_westgate_day.jpg",
+      "_doc": "Столица Blackwick: низкое жёлто-серое небо от дыма, мутное солнце. Основа village, туман гуще и желтее. Ночь (Stillyards, 19/40) — время суток в игре, не отдельный биом.",
+      "frame_target": { "lab_L_median": 30, "lab_L_p95": 53, "emissive_share": 0.002 },
+      "frame_palette": ["#383b34", "#292b25", "#605f53", "#524d39", "#454d4c", "#747368", "#171a15", "#919087"],
+      "lighting": {
+        "sun": "#d6c89c", "sun_intensity": 0.6,
+        "sky": "#6b6853", "ground": "#292b25",
+        "fog": "#7a7458", "fog_density": 0.013,
+        "rim": "#e8c48c"
+      },
+      "water": { "shallow": "#3e5a58", "deep": "#1c2a2a" },
+      "vegetation_tint": "deep_green",
+      "accents": ["fire_orange", "rune_gold", "spirit_cyan"],
+      "lut": "city_smog"
+    },
+    "undercity": {
+      "ref": "docs/refs/biomes/underways_night.jpg",
+      "_doc": "The Underways: кирпичные своды под столицей; свет — лампы Sumps и фонари. Основа crypt_approach, LUT crypt.",
+      "frame_target": { "lab_L_median": 17, "lab_L_p95": 40, "emissive_share": 0.003 },
+      "frame_palette": ["#1b1e20", "#0d1012", "#252f35", "#3a4649", "#382f27", "#584435", "#6a6356", "#b29b75"],
+      "lighting": {
+        "sun": "#7f8c96", "sun_intensity": 0.35,
+        "sky": "#252f35", "ground": "#0d1012",
+        "fog": "#3a4649", "fog_density": 0.016,
+        "rim": "#7fd8e0"
+      },
+      "water": { "shallow": "#3a3328", "deep": "#141210" },
+      "vegetation_tint": "dead",
+      "accents": ["spirit_cyan", "fire_orange", "ooze_violet"],
+      "lut": "crypt"
+    },
+    "ash_heath": {
+      "ref": "docs/refs/biomes/scorch_day.jpg",
+      "_doc": "The Scorch: пепелище, тусклое солнце сквозь дым, угли под пеплом. Основа forest_autumn теплее, туман дымный. Доля свечения с рефа 0 — взято 0.002 под угли.",
+      "frame_target": { "lab_L_median": 27, "lab_L_p95": 45, "emissive_share": 0.002 },
+      "frame_palette": ["#50463f", "#413a33", "#5f534b", "#322d28", "#22201d", "#706259", "#121110", "#847970"],
+      "lighting": {
+        "sun": "#d8b496", "sun_intensity": 0.6,
+        "sky": "#5e5854", "ground": "#22201d",
+        "fog": "#686260", "fog_density": 0.013,
+        "rim": "#ff9c5a"
+      },
+      "water": { "shallow": "#4a3e34", "deep": "#1e1814" },
+      "vegetation_tint": "dead",
+      "accents": ["fire_orange"],
+      "lut": "scorch"
+    },
+    "seep_marsh": {
+      "ref": "docs/refs/biomes/sumpmire_day.jpg",
+      "_doc": "Sumpmire: смоляные болота, низкое серое небо, туман слоями, оливковая вода. Основа cursed_forest без ливня, туман гуще.",
+      "frame_target": { "lab_L_median": 31, "lab_L_p95": 56, "emissive_share": 0.002 },
+      "frame_palette": ["#474639", "#37372e", "#555546", "#666558", "#272821", "#787b74", "#161712", "#8c9492"],
+      "lighting": {
+        "sun": "#c8c8ae", "sun_intensity": 0.55,
+        "sky": "#787b74", "ground": "#272821",
+        "fog": "#8c9492", "fog_density": 0.017,
+        "rim": "#c4b8e0"
+      },
+      "water": { "shallow": "#4e4a34", "deep": "#1c1c14" },
+      "vegetation_tint": "deep_green",
+      "accents": ["ooze_violet", "fire_orange"],
+      "lut": "marsh"
+    },
+    "salt_coast": {
+      "ref": "docs/refs/biomes/drowned_coast_day.jpg",
+      "_doc": "Drowned Coast: чёрный песок, штормовое небо, морская дымка. Основа forest_autumn без инея. LUT свой: storm_night темнит до 16, а реф — день (31).",
+      "frame_target": { "lab_L_median": 31, "lab_L_p95": 62, "emissive_share": 0.001 },
+      "frame_palette": ["#464946", "#373a38", "#585a56", "#282a28", "#6a6f6c", "#181a18", "#7e898d", "#a1acb1"],
+      "lighting": {
+        "sun": "#c4ccd0", "sun_intensity": 0.5,
+        "sky": "#5c666a", "ground": "#181a18",
+        "fog": "#7e898d", "fog_density": 0.012,
+        "rim": "#d8e8f0"
+      },
+      "water": { "shallow": "#4a5e5a", "deep": "#1a2626" },
+      "vegetation_tint": "dead",
+      "accents": ["fire_orange", "ooze_violet"],
+      "lut": "salt_fog"
+    },
+    "tar_lake": {
+      "ref": "docs/refs/biomes/pitch_lake_day.jpg",
+      "_doc": "Pitch Lake и Mothercut: глянцево-чёрная корка смолы, тёплое марево. Основа village теплее. «Вода» биома — смола.",
+      "frame_target": { "lab_L_median": 24, "lab_L_p95": 49, "emissive_share": 0.002 },
+      "frame_palette": ["#2c2b29", "#3a3836", "#1f1e1b", "#4a4744", "#5c5853", "#6f6a64", "#101110", "#888178"],
+      "lighting": {
+        "sun": "#e6c294", "sun_intensity": 0.6,
+        "sky": "#55504a", "ground": "#101110",
+        "fog": "#6f6a64", "fog_density": 0.012,
+        "rim": "#ffb45a"
+      },
+      "water": { "shallow": "#1a1816", "deep": "#060606" },
+      "vegetation_tint": "dead",
+      "accents": ["ooze_violet", "fire_orange"],
+      "lut": "tar_lake"
+    },
+    "glacier": {
+      "ref": "docs/refs/biomes/greyteeth_day.jpg",
+      "_doc": "Greyteeth Pass: ледник, яркое холодное солнце, синие тени. Основа forest_autumn ярче и холоднее. LUT свой: frost темнит до 22, а реф — снег (63). frame_target снят с рефа, где снег на весь кадр: в тестовой сцене (трава) медиана ниже цели — это ожидаемо, проверять по кадру со снегом.",
+      "frame_target": { "lab_L_median": 63, "lab_L_p95": 88, "emissive_share": 0.001 },
+      "frame_palette": ["#a4b6c4", "#8ba1b2", "#758a9c", "#d2dde5", "#5e707f", "#bbcad4", "#465461", "#2d3842"],
+      "lighting": {
+        "sun": "#e8f0ff", "sun_intensity": 1.1,
+        "sky": "#a4b6c4", "ground": "#5e707f",
+        "fog": "#bbcad4", "fog_density": 0.01,
+        "rim": "#98edf5"
+      },
+      "water": { "shallow": "#6db4cd", "deep": "#1e3a4a" },
+      "vegetation_tint": "frost",
+      "accents": ["frost_blue"],
+      "lut": "glacier"
+    },
+    "catacomb": {
+      "ref": "docs/refs/biomes/deep_archive_night.jpg",
+      "_doc": "The Deep Archive: катакомбы под Chancery, свечи и рунные замки. Основа crypt_approach, LUT crypt. Стены на рефе серые — по BIOMES.md камень чёрный и тёплый, поэтому sky/ground теплее рефа.",
+      "frame_target": { "lab_L_median": 17, "lab_L_p95": 43, "emissive_share": 0.002 },
+      "frame_palette": ["#161a1d", "#232628", "#313436", "#090e13", "#3d464d", "#5d6265", "#5d4839", "#90877b"],
+      "lighting": {
+        "sun": "#b09878", "sun_intensity": 0.35,
+        "sky": "#2a2622", "ground": "#0e0c0a",
+        "fog": "#34302c", "fog_density": 0.016,
+        "rim": "#ffb45a"
+      },
+      "water": { "shallow": "#2a2620", "deep": "#0c0b0a" },
+      "vegetation_tint": "dead",
+      "accents": ["fire_orange", "frost_blue", "void_green"],
       "lut": "crypt"
     },
     "neutral": {

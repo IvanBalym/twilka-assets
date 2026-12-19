@@ -350,3 +350,15 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] в twilka: сборка env/ground/fx, клиент рисует наши модели (цвет вершин, tint листвы по биому, LOD1),
       настоящие текстуры земли, частицы биомов; мир собран, проверки — в TODO шага 7
 
+
+## Итерация 3б — мир Blackwick
+
+### Шаг Б1. Биомы карты (2026-12-20)
+- [x] style.json → biomes: `quarry` (The Shelves), `city` (столица), `undercity` (Underways), `ash_heath` (The Scorch),
+      `seep_marsh` (Sumpmire), `salt_coast` (Drowned Coast), `tar_lake` (Pitch Lake, Mothercut), `glacier` (Greyteeth),
+      `catacomb` (Deep Archive); `frame_target` и палитра сняты с рефов `docs/refs/biomes/` (`style_check.py -- ref`)
+- [x] LUT: `city_smog`, `scorch`, `marsh`, `tar_lake`, `quarry_dust`, `salt_fog`, `glacier`; `undercity` и `catacomb` → `crypt`;
+      старые LUT побайтно не изменились
+- [x] lut.py: общий LUT строит первый биом; `COLOR_ONLY` (glacier) — только цвет рефа, без тоновой кривой
+- [x] HDRI отражений и цвета воды (`water.json`, `water.py -- --meta`) для новых биомов
+- [x] превью `previews/biomes_world.png` (`preview_biomes_world.py`: сцена с LUT | реф), `previews/lut_*.png`

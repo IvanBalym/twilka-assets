@@ -88,11 +88,14 @@
 | `glacier` | Greyteeth Pass | `forest_autumn` ярче и холоднее | `frost` холоднее |
 | `catacomb` | Deep Archive | `crypt_approach` | `crypt` |
 LUT `highcroft_noon` уже сделан в шаге 0 (биом `meadow` = Highcroft днём).
-- [ ] 9 записей в `style.json → biomes` (свет, туман, rim, tint листвы, вода, акценты — по BIOMES.md, «Свет», «Палитра»)
-- [ ] 4 новых LUT через `lut.py` (`city_smog`, `scorch`, `marsh`, `tar_lake`)
-- [ ] рефы лежат в `docs/refs/biomes/` (таблица регион → биом — README там) — снять `frame_target`
+- [x] 9 записей в `style.json → biomes` (свет, туман, rim, tint листвы, вода, акценты — по BIOMES.md, «Свет», «Палитра»)
+- [x] 7 новых LUT через `lut.py`: `city_smog`, `scorch`, `marsh`, `tar_lake` + `quarry_dust`, `salt_fog`, `glacier`
+      (дневные рефы светлее общих LUT; `glacier` — только цвет)
+- [x] рефы лежат в `docs/refs/biomes/` (таблица регион → биом — README там) — снять `frame_target`
       (`style_check.py -- frame`) и подогнать LUT
-- [ ] превью: одна тестовая сцена в каждом новом биоме → `previews/biomes_world.png`
+- [x] превью: одна тестовая сцена в каждом новом биоме → `previews/biomes_world.png` (`preview_biomes_world.py`)
+- [ ] в игре: эти биомы в `twilka/world/biomes.jsonc` и LUT в сборщике — когда появятся их регионы
+- [ ] glacier: проверить `frame_target` по кадру со снегом (тестовая сцена — трава, медиана ниже цели)
 
 ### Шаг Б2. Минимум 1 — мотив смолы и ярус I (ID и основа — BIOMES.md, таблица «Минимум 1»)
 - [ ] `prop_pipe` ×6 — модули трубы: прямая, колено, тройник, вентиль, опора, прорыв (iron + сажа, клёпка)

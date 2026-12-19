@@ -11,6 +11,7 @@
   3. насыщенность: медиана хромы кадра → рефа (в пределах 0.85–1.25).
   Всё с силой STRENGTH: свет биома уже задаёт настроение, LUT доводит.
   Биомы без рефа (crypt_approach) — параметрический грейд из PARAMETRIC.
+  Общий LUT (одинаковый id у нескольких биомов) строится по первому биому в style.json.
 Выход: raw/lut/<id>.cube, raw/lut/lut.json, previews/lut_<id>.png (кадр | с LUT | реф).
 """
 import json
@@ -33,6 +34,9 @@ SLOPE = (0.6, 1.6)
 PARAMETRIC = {
     "crypt_approach": {"shadow_ab": (4.0, -8.0), "high_ab": (-2.0, 2.0), "chroma": 0.75, "lift": 1.5},
 }
+# только цвет с рефа, тоновая кривая — тождество: реф сплошь в снегу, тестовая сцена — трава,
+# кривая по такой паре темнила бы снег в игре
+COLOR_ONLY = {"glacier"}
 
 # --- sRGB ↔ Lab -------------------------------------------------------------------
 M = np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]], np.float64)
@@ -171,9 +175,13 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     meta = {"_doc": "LUT по биомам: применять к sRGB-кадру после тонмаппинга, до UI. 33³, .cube.",
             "size": N, "strength": STRENGTH, "luts": {}}
+    done = set()
     for biome, B in st["biomes"].items():
         if not isinstance(B, dict) or not B.get("lut"):
             continue
+        if B["lut"] in done:          # общий LUT (undercity, catacomb → crypt) строит первый биом с этим id
+            continue
+        done.add(B["lut"])
         src_path = os.path.join(ROOT, "previews", f"water_{biome}.png")
         if not os.path.exists(src_path):
             print("нет кадра", src_path, "— запусти preview_water.py -- --biomes", biome)
@@ -186,8 +194,11 @@ def main():
             ref_rgb = load_rgb(os.path.join(ROOT, B["ref"]), crop=0.05)
             ref = stats(srgb_to_lab(ref_rgb))
             tgt_L = {"p5": ref["p5"], "p50": t["lab_L_median"], "p95": t["lab_L_p95"]}
-            grade = make_grade(src, tgt_L, ref=ref)
             how = f"по рефу {B['ref']}"
+            if biome in COLOR_ONLY:
+                tgt_L = {k: src[k] for k in ("p5", "p50", "p95")}
+                how += ", только цвет (яркость задаёт свет биома)"
+            grade = make_grade(src, tgt_L, ref=ref)
         else:
             p = PARAMETRIC.get(biome, {"shadow_ab": (0, 0), "high_ab": (0, 0), "chroma": 1.0, "lift": 0.0})
             tgt_L = {"p5": max(src["p5"] * 0.7, 2.0), "p50": t["lab_L_median"], "p95": t["lab_L_p95"]}
@@ -204,7 +215,7 @@ def main():
                              "frame_L_after": [round(float(gL[0]), 1), round(float(gL[1]), 1)],
                              "target_L": [t["lab_L_median"], t["lab_L_p95"]]}
         # p95 зависит от содержимого кадра (лёд, свечение, снег на рефах) — проверяем только медиану
-        miss = abs(gL[0] - t["lab_L_median"]) > 4
+        miss = abs(gL[0] - t["lab_L_median"]) > 4 and biome not in COLOR_ONLY
         meta["luts"][lid]["note"] = ("медиана далеко от frame_target: поправить lighting биома"
                                      if miss else "медиана ок; p95 зависит от содержимого кадра")
         print(lid, how, "L до", meta["luts"][lid]["frame_L_before"], "после", meta["luts"][lid]["frame_L_after"],
