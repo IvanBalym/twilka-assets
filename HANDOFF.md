@@ -19,6 +19,8 @@
 Итерация 3, шаг 0 сделан: ключи биомов = id игры (`deep_forest`→`forest`, `storm_forest`→`cursed_forest`
 (Pitchwood), `autumn_frost`→`forest_autumn`, LUT `autumn_frost`→`frost`), новые `meadow` и `lakeside`.
 Рефы мира — `docs/refs/biomes/`, замер рефа — `style_check.py -- ref <jpg>`.
+Шаг 1 сделан: `export/world/materials.jsonc` (`tools/world_export.py -- materials`, перезапуск после правок raw/ground),
+превью `preview_world_ground.py` (рецепт height-blend для шейдера игры).
 Шаг 7 — добыча жижи (`props_oil.py`: вышка, качалка, хранилище). **Итерация 2 (P1 окружения) закрыта.**
 Дальше по docs/ASSETS.md — только P2 (светящиеся грибы и мох, волшебное дерево, лианы, ручейная
 каустика, `fx_dust_mote`) и персонажи/мобы (нужен отдельный запрос). Главный открытый пункт — сборка

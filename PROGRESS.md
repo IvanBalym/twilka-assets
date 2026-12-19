@@ -245,3 +245,17 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] `style_smoke.py` — все биомы, общий лист `previews/_style_test_all.png`
 - [x] validate — 0 ошибок
 
+### Шаг 1. Земля: материалы мира на наших текстурах (2026-12-19)
+- [x] новые наборы (`tiling_textures.py`): `ground_dirt_road` (Poly Haven dry_mud_field_001 — утоптанный грунт,
+      без колеи: текстура кладётся по миру), `ground_gravel` (rocky_trail — щебень карьера и склепа)
+- [x] `TUNE` в `tiling_textures.py` — доводка albedo набора: дорога светлее травы (L 50), тропа `ground_dirt_path`
+      не рыжая (L 45, насыщенность × 0.6); иначе дорога в тёмных биомах сливалась с травой
+- [x] `tools/world_export.py -- materials` → `export/world/materials.jsonc`: 13 материалов игры + `snow`, `frost`,
+      `ice`, `cobble`; формат игры (`texture`, `procedural` как запасной вид с цветами с нашего albedo, scale = 1/tile_m)
+      + `tint`, `blend: height`, `walk.footstep`. `grass_dark` = трава × tint, `rock_dark` = скала × tint
+      (отдельный набор не нужен), `leaves` (хвоя) = `ground_forest_floor`
+- [x] `preview_world_ground.py` — земля 6 биомов игры по правилам `biomes.jsonc` (доли, тропа, площадь, берег),
+      смешивание по height (рецепт для шейдера игры — в docstring) → `previews/world_ground*.png`
+- [x] тёплый цвет обрыва — не делаем: по STYLE.md камни серые и холодные, тон даёт свет биома
+- [x] validate / style_check без ошибок
+

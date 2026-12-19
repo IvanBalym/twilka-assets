@@ -26,29 +26,9 @@
 - [ ] по скриншотам игры: подогнать свет и LUT (`style_check.py -- frame`) — после шага 7
 - [ ] открытый вопрос: грибной лес (`mushroom_grove_*` в `docs/refs/biomes/`) — региона на карте нет
 
-### Шаг 1. Земля: 17 материалов игры → наши текстуры
-13 материалов игры и 4 новых (`snow`, `frost`, `ice`, `cobble`). Результат — `export/world/materials.jsonc`:
-поле `texture` (albedo/normal/orm), `tint`, размер тайла в метрах, `priority`, `footstep`.
-
-| Материал игры | Набор | Примечание |
-|---|---|---|
-| grass_lush / grass_dark | `ground_grass_short` | два tint |
-| grass_dead | `ground_grass_dry` | |
-| moss | `ground_moss` | |
-| leaves (опавшая хвоя) | `ground_forest_floor` | осенью `ground_leaves_autumn` |
-| dirt | `ground_dirt_path` | |
-| dirt_road | **`ground_dirt_road`**, новый | колея и утоптанная середина, чтобы дорога не повторяла тропу |
-| mud | `ground_mud_wet` | |
-| sand | `ground_sand_shore` | |
-| gravel | `ground_pebbles` | |
-| rock | `rock_cliff_01` | сначала сменить на тёплый (отложенная доводка) |
-| rock_dark | `rock_cliff_01` + tint | если с tint грязно, отдельный **`rock_cliff_dark`** (базальт склепа) |
-| crypt_tiles | `ground_crypt_tiles` | |
-| *snow, frost, ice, cobble* | `ground_snow`, `ground_frost`, `ground_ice_cracked`, `ground_cobble` | новые материалы игры; `cobble` — площадь деревни |
-
-- [ ] `ground_dirt_road`; тёплый `rock_cliff_01`; при нужде `rock_cliff_dark`
-- [ ] сплат-превью: 8 материалов в одном чанке рядом, переходы по height из ORM (`preview_sheet.py`)
-- [ ] `export/world/materials.jsonc`, генерирует скрипт, а не рука
+### Шаг 1. Земля: 17 материалов игры — сделано (2026-12-19), см. `PROGRESS.md`
+- [ ] в игре: смешивание по рецепту из `tools/blender/preview_world_ground.py` (height-blend, tint) — шаг 7
+- [ ] в игре: у `crypt_approach` 9 материалов земли (лимит чанка 8) — убрать `leaves` или `rock_dark` из биома
 
 ### Шаг 2. Декор: замена каждой модели KayKit
 | KayKit (catalog) | Наше | Новое? |
@@ -160,7 +140,8 @@ LUT `highcroft_noon` уже сделан в шаге 0 (биом `meadow` = High
 - [ ] `prop_seep_pocket` ×2 — смоляной карман: чёрная лужа с пузырями и кромкой (пресет `ooze`, `glow_ooze`)
 - [ ] `decal_tar_stain` ×3 — потёки и пятна смолы на земле и стенах
 - [ ] `prop_grave_lantern` (от `prop_lantern_01`), `prop_barrel_stack` (от `prop_barrel_01/02`)
-- [ ] `ground_gravel` (CC0, ambientCG), `prop_crane`, `prop_minecart` + `prop_rail` ×2
+- [x] `ground_gravel` — сделан в шаге 1 (Poly Haven rocky_trail)
+- [ ] `prop_crane`, `prop_minecart` + `prop_rail` ×2
 - [ ] набор `oil_field` из шага 3 собрать уже из этих моделей
 - [ ] сцены-превью Tarwell и Pitchwood в своих биомах → `previews/world_tarwell_*.png`, `world_pitchwood_*.png`
       (сравнить с рефами пользователя)

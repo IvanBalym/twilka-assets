@@ -281,6 +281,7 @@
       "ground_mud_wet":       { "mode": "imprint",  "depth_m": 0.03, "rim_m": 0.01,  "recover_s": 60,  "trampled": null, "darken": 0.25, "rough_mul": 0.6 },
       "ground_sand_shore":    { "mode": "imprint",  "depth_m": 0.03, "rim_m": 0.01,  "recover_s": 40,  "trampled": null, "darken": 0.2,  "rough_mul": 0.8 },
       "ground_dirt_path":     { "mode": "imprint",  "depth_m": 0.01, "rim_m": 0.0,   "recover_s": 15,  "trampled": null, "darken": 0.08, "rough_mul": 1.0 },
+      "ground_dirt_road":     { "mode": "imprint",  "depth_m": 0.01, "rim_m": 0.0,   "recover_s": 15,  "trampled": null, "darken": 0.08, "rough_mul": 1.0 },
       "ground_grass_short":   { "mode": "press", "recover_s": 6, "darken": 0.15 },
       "ground_grass_dry":     { "mode": "press", "recover_s": 8, "darken": 0.06 },
       "ground_moss":          { "mode": "press", "recover_s": 10, "darken": 0.1 },

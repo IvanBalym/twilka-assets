@@ -1,0 +1,9 @@
+{
+  "id": "ground_gravel",
+  "preset": "stone",
+  "tile_m": 4.0,
+  "orm_b": "height",
+  "normal": "opengl",
+  "source": "https://polyhaven.com/a/rocky_trail",
+  "license": "CC0"
+}

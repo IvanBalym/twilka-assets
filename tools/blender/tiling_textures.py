@@ -60,6 +60,9 @@ SETS = {
     "ground_ice_cracked":   ("ground", "ambientcg", "Ice004", "ice"),
     "ground_frost":         ("ground", "ambientcg", "Snow013", "snow"),
     "ground_sand_shore":    ("ground", "polyhaven", "damp_beach_sand", "sand_wet"),
+    # итерация 3: материалы мира (twilka/world/materials.jsonc) — дорога и щебень карьера
+    "ground_dirt_road":     ("ground", "polyhaven", "dry_mud_field_001", "dirt"),
+    "ground_gravel":        ("ground", "polyhaven", "rocky_trail", "stone"),
     # постройки деревни (docs/refs/village_overview.jpg)
     "tex_wood_planks":      ("tex", "polyhaven", "old_planks_02", "wood_old"),
     "tex_plaster":          ("tex", "polyhaven", "painted_plaster_wall", "plaster"),
@@ -67,6 +70,13 @@ SETS = {
     "tex_thatch":           ("tex", "polyhaven", "riet_01", "thatch_roof"),
     "tex_stone_wall":       ("tex", "polyhaven", "castle_wall_slates", "stone"),
     "tex_log_bark":         ("tex", "polyhaven", "bark_brown_02", "bark"),
+}
+# Доводка albedo отдельных наборов после приведения к style.json: L — целевая медиана Lab L
+# (в пределах коридора), sat — множитель насыщенности. Нужна, когда скан читается не так, как
+# материал в мире: дорога должна быть светлее травы вокруг, тропа — не рыжей.
+TUNE = {
+    "ground_dirt_road": {"L": 50},
+    "ground_dirt_path": {"L": 45, "sat": 0.6},
 }
 DENSITY = {"ground": "terrain", "tex": "buildings"}  # style.json → texel_density_px_per_m
 
@@ -173,7 +183,7 @@ def _L_to_Y(L):
 _LUM = np.array([0.2126, 0.7152, 0.0722], np.float32)
 
 
-def normalize_albedo(rgb, rules):
+def normalize_albedo(rgb, rules, target_L=None):
     """Приводит albedo (sRGB) к правилам style.json → albedo с запасом от границ.
 
     1. Яркость (Lab L): медиана в коридор, хвосты p2/p98 — в [L_min, L_max]
@@ -187,7 +197,7 @@ def normalize_albedo(rgb, rules):
     Y = np.maximum(lin @ _LUM, 1e-5)
     L = _Y_to_L(Y)
     p2, med, p98 = np.percentile(L, [2, 50, 98])
-    tgt = float(np.clip(med, lo_m + 4, hi_m - 4))
+    tgt = float(np.clip(med if target_L is None else target_L, lo_m + 4, hi_m - 4))
     k = 1.0
     if med - p2 > 1e-3:
         k = min(k, (tgt - L_min) / (med - p2))
@@ -225,7 +235,11 @@ def build(set_id):
 
     alb = read(maps["albedo"])[..., :3]
     rules = albedo_rules(f"{set_id}_albedo.png")
-    alb = normalize_albedo(alb, rules)
+    tune = TUNE.get(set_id, {})
+    alb = normalize_albedo(alb, rules, tune.get("L"))
+    if "sat" in tune:
+        gray = _srgb(_lin(alb) @ _LUM)[..., None]
+        alb = np.clip(gray + (alb - gray) * tune["sat"], 0, 1)
     write(os.path.join(d, f"{set_id}_albedo.png"), alb)
     masks = {}
     if set_id in MASKS:
@@ -250,6 +264,8 @@ def build(set_id):
     tile_m = SIZE / st["texel_density_px_per_m"][DENSITY[cat]]
     meta = {"id": set_id, "preset": preset, "tile_m": tile_m, "orm_b": "height",
             "normal": "opengl", "source": url, "license": "CC0"}
+    if tune:
+        meta["tune"] = tune
     if masks:
         meta["masks"] = masks
     deform = st["deformation"]["surfaces"].get(set_id)

@@ -1,0 +1,21 @@
+{
+  "id": "ground_dirt_road",
+  "preset": "dirt",
+  "tile_m": 4.0,
+  "orm_b": "height",
+  "normal": "opengl",
+  "source": "https://polyhaven.com/a/dry_mud_field_001",
+  "license": "CC0",
+  "tune": {
+    "L": 50
+  },
+  "deform": {
+    "mode": "imprint",
+    "depth_m": 0.01,
+    "rim_m": 0.0,
+    "recover_s": 15,
+    "trampled": null,
+    "darken": 0.08,
+    "rough_mul": 1.0
+  }
+}
