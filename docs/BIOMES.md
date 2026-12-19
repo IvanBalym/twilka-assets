@@ -428,4 +428,4 @@ Catacombs and a secret archive deep under a cathedral. Black warm stone walls wi
 3. Минимум 2 — вместе с первым регионом яруса II.
 4. Остальное — по мере того, как регионы входят в игру.
 
-Рефы из Nano Banana кладите в `twilka-assets/docs/refs/biomes/<biome>_game.jpg` и `<biome>_mood.jpg`. Тогда `style_check.py frame` сможет снять с них целевую яркость кадра для новых биомов.
+Рефы из Nano Banana лежат в `twilka-assets/docs/refs/biomes/` как `<регион>_<время суток>.jpg`, таблица регион → биом — в README там. Тогда `style_check.py frame` сможет снять с них целевую яркость кадра для новых биомов.
