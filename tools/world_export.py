@@ -62,6 +62,7 @@ MATERIALS = [
     ("frost",       "Иней",          14, "ground_frost",        "#ffffff", "moss",   "snow"),
     ("snow",        "Снег",          38, "ground_snow",         "#ffffff", "sand",   "snow"),
     ("cobble",      "Брусчатка",     32, "ground_cobble",       "#ffffff", "tiles",  "stone"),
+    ("ash",         "Пепел",         18, "ground_ash",          "#ffffff", "dirt",   "dirt"),
 ]
 
 HEADER = """// Материалы земли на текстурах twilka-assets. СГЕНЕРИРОВАНО: tools/world_export.py -- materials
@@ -174,6 +175,7 @@ FAMILIES = {
     "veg_spruce_dead":  (["tree", "conifer", "dead"], True, [0.9, 1.2], "trunk", "#5a4a3a", "up"),
     "veg_oak":          (["tree", "leafy"], True, [0.9, 1.15], "trunk", "#3f7d2a", "up"),
     "veg_tree_dead":    (["tree", "dead"], True, [0.9, 1.2], "trunk", "#6a5848", "up"),
+    "veg_tree_charred": (["tree", "dead", "charred"], True, [0.9, 1.2], "trunk", "#2a2622", "up"),
     "veg_bush":         (["bush"], False, [0.85, 1.2], "foot", "#4d7a33", "up"),
     "veg_bush_flower":  (["bush", "flower"], False, [0.85, 1.15], "foot", "#8a7ab0", "up"),
     "veg_fern":         (["fern", "undergrowth"], False, [0.85, 1.2], "foot", "#3f6a30", "up"),
@@ -218,12 +220,21 @@ FAMILIES = {
     "prop_crane":       (["quarry", "landmark"], True, [1, 1], "area", "#7a5a40", "up"),
     "prop_minecart":    (["quarry", "prop"], True, [1, 1], "foot", "#6a5040", "up"),
     "prop_boat":        (["shore", "water"], True, [1, 1], "area", "#7a5a40", "up"),
+    # ярус II (tier2.py, итерация 3б, шаг Б3)
+    "prop_trophy_rack": (["camp", "prop"], True, [1, 1], "foot", "#d8ccb2", "up"),
+    "prop_chalice":     (["ruin", "landmark", "interactive"], True, [1, 1], "foot", "#6a7a5a", "up"),
+    "prop_husk_shell":  (["husk", "landmark"], True, [0.9, 1.15], "area", "#857a66", "up"),
+    "prop_bell_spire":  (["ice", "landmark"], True, [1, 1], "area", "#8a8690", "up"),
     "bld":              (["building"], True, [1, 1], "area", "#b09070", "up"),
     "bld_fence":        (["building", "fence", "modular"], True, [1, 1], "area", "#8a6a4a", "up"),
     "bld_palisade":     (["building", "palisade", "modular"], True, [1, 1], "area", "#6a5040", "up"),
     "bld_castle_wall":  (["building", "castle", "modular"], True, [1, 1], "area", "#8a8690", "up"),
     "bld_dock":         (["building", "dock", "modular", "shore"], True, [1, 1], "area", "#7a5a40", "up"),
     "bld_bridge":       (["building", "bridge"], True, [1, 1], "area", "#8a8680", "up"),
+    "bld_satyr_hollow": (["building", "satyr"], True, [1, 1], "area", "#5a7a3a", "up"),
+    "bld_tent":         (["building", "camp"], True, [1, 1], "area", "#cbbf9f", "up"),
+    "bld_chapel":       (["building", "chapel"], True, [1, 1], "area", "#8a8690", "up"),
+    "bld_still_ruin":   (["ruin", "scorch", "landmark"], True, [1, 1], "area", "#5a3a2a", "up"),
     "water_waterfall":  (["water", "waterfall"], False, [1, 1], "area", "#5a8ab0", "up"),
     "cliff":            (["cliff", "modular"], True, [1, 1], "area", "#6a6670", "up"),
     "cave_entrance":    (["dungeon", "landmark", "interactive"], True, [1, 1], "area", "#2a2830", "up"),
@@ -413,6 +424,15 @@ SETS = {
                       "работы в карьере: вагонетки, бочки, ящики, кран (The Shelves, Mothercut)"),
     "lantern_graves": (2.2, [("grave_stone_01", 2), ("grave_stone_02", 2), ("grave_stone_03", 1),
                              ("prop_grave_lantern_01", 2)], "ряды надгробий с фонарями (Lantern Hill)"),
+    # ярус II (итерация 3б, шаг Б3)
+    "charred_forest": (4.5, [("veg_tree_charred_M_01", 3), ("veg_tree_charred_L_01", 2), ("veg_spruce_dead_M_01", 1),
+                             ("veg_log_M_01", 1), ("veg_stump_M_01", 1)],
+                       "гарь: обугленные стволы, сухостой, валежник (The Scorch)"),
+    "shellyard":     (9.0, [("prop_husk_shell_01", 1), ("prop_husk_shell_02", 2), ("rock_boulder_M_01", 1),
+                            ("snow_drift_M_01", 1)], "кладбище пустых панцирей Husks (Rimewater, Pitch Lake)"),
+    "hunter_camp":   (5.0, [("bld_tent_01", 1), ("bld_tent_02", 1), ("prop_trophy_rack_01", 1), ("prop_crate_01", 1),
+                            ("prop_sack_01", 1), ("prop_campfire_01", 1)],
+                      "лагерь охотников Tallymen: палатки, стойка трофеев, костёр (Hornwood, Mothercut)"),
     "frost_scatter": (4.0, [("ice_chunk_S_01", 2), ("ice_chunk_M_01", 1), ("snow_drift_M_01", 2),
                             ("snow_drift_L_01", 1), ("veg_grass_clump_04", 3)], "иней, сугробы, лёд (forest_autumn)"),
 }

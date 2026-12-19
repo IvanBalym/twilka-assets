@@ -36,7 +36,12 @@ salt_coast, tar_lake, glacier, catacomb), 7 новых LUT (общий LUT ст�
 наборы oil_field / tar_seeps / derrick_ruins / quarry_works / lantern_graves, сцены `preview_tar_scenes.py`.
 Плоские лужи — `flat_up` (по площади), не `poly_dir`: у вогнутой лужи poly_dir переворачивает грань.
 В превью-сценах при повороте импортированных glb ставить `rotation_mode = "XYZ"`.
-Следующий — Б3 (ярус II).
+**Шаг Б3 сделан (2026-12-20):** `tier2.py` — 13 моделей яруса II (землянки сатиров, палатки, стойка трофеев, чаша,
+панцири Husks, колокольня во льду, часовня, обугленные ели, сгоревшая перегонка), `ground_ash` с маской углей,
+наборы charred_forest / shellyard / hunter_camp, сцены Hornwood / Rimewater / Scorch в `preview_tar_scenes.py`.
+`props_tar.py` теперь импортируется (main под `__name__`): tier2 берёт оттуда трубы, бочки, каркас вышки.
+Полузарытые и вмёрзшие модели — `waterline` в бюджете и pivot "origin" (+ `recenter`): низ под землёй/льдом.
+Итерация 3б закрыта; дальше — общий прогон проверок и сборка в игре (нужно «да» на twilka).
 Шаг 6 сделан: частицы биомов `raw/fx/effects/biome_*` (рой, мигание, взмах), docs/VFX.md → «Частицы биомов».
 Шаг 5 сделан: входы в данжи `caves.py` (9, по стилю каждого данжа), docs/CAVES.md, raw/cave/cave_entrances.json.
 Шаг 7 — добыча жижи (`props_oil.py`: вышка, качалка, хранилище). **Итерация 2 (P1 окружения) закрыта.**

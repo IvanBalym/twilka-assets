@@ -49,11 +49,17 @@ MATS = {
     "bone":      ("bone", "bone_tint", None),
     "void":      ("stone", "cave_void", None),        # дно тоннеля: темнота
     "seal":      ("wax", "seal_wax", None),           # сургуч печатей
+    # ярус II (tier2.py)
+    "turf":      ("moss", "turf_tint", "ground/ground_moss"),    # дёрн на холме землянки
+    "char":      ("bark", "bark_charred", "tex/tex_log_bark"),   # обугленная кора и брус
+    "chitin":    ("bone", "chitin_tint", None),                  # панцири Husks
+    "bronze":    ("iron", "bell_bronze", None),                  # колокол
+    "rust":      ("iron_rusty", "rust_tint", None),              # ржавая медь котла (bld_still_ruin)
 }
 TINTABLE = {"cloth", "banner"}
 GLOW = {"glow_cyan": "spirit_cyan", "glow_void": "void_green", "glow_ooze": "ooze_violet",
-        "glow_ooze_dim": "ooze_violet"}
-GLOW_STRENGTH = {"glow_ooze_dim": 0.5}   # отлив на глади смоляных луж и карманов (props_tar.py): блик, не лампа
+        "glow_ooze_dim": "ooze_violet", "glow_ember": "fire_orange"}
+GLOW_STRENGTH = {"glow_ooze_dim": 0.5, "glow_ember": 1.2}   # отлив на глади смоляных луж и карманов (props_tar.py): блик, не лампа
 # масштаб UV: сколько тайлов на TILE_M (сланец в рефе мельче, чем в скане)
 UV_SCALE = {"slate": 2.0, "thatch": 1.5}
 _cache = {}

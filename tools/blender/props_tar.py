@@ -754,4 +754,5 @@ def main():
         export.export_asset(obj if isinstance(obj, list) else [obj], name, "prop", **kw)
 
 
-main()
+if __name__ == "__main__":   # tier2.py берёт отсюда трубы, бочки и каркас вышки
+    main()

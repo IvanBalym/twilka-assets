@@ -116,10 +116,17 @@ LUT `highcroft_noon` уже сделан в шаге 0 (биом `meadow` = High
 - [ ] превью-сцены `preview_green_forest.py` и др.: `rotation_euler` у импортированных glb не действует (импортёр
       ставит кватернион) — повороты моделей в старых сценах игнорировались; ассеты не затронуты
 
-### Шаг Б3. Минимум 2 — ярус II (BIOMES.md, таблица «Минимум 2»)
-- [ ] `bld_satyr_hollow` ×2, `bld_tent` ×2, `prop_trophy_rack`, `prop_chalice`
-- [ ] `prop_husk_shell` ×2 (крупный), `prop_bell_spire` (от `bld_tower_01`), `bld_chapel_S`
-- [ ] `ground_ash` (+ маска углей emissive), `veg_tree_charred` ×2 (от `veg_spruce_dead`), `bld_still_ruin` (от `prop_oil_rig_03`)
+### Шаг Б3. Минимум 2 — ярус II (BIOMES.md, таблица «Минимум 2») — сделан 2026-12-20, `tools/blender/tier2.py`
+- [x] `bld_satyr_hollow_01/02`, `bld_tent_01/02`, `prop_trophy_rack_01`, `prop_chalice_01`
+- [x] `prop_husk_shell_01/02` (целый и полузарытый), `prop_bell_spire_01` (от `bld_tower_01`), `bld_chapel_S_01`
+- [x] `ground_ash` (+ маска углей `ground_ash_embers.png`), `veg_tree_charred_M/L_01`, `bld_still_ruin_01`
+- [x] наборы `charred_forest`, `shellyard`, `hunter_camp`; материал земли `ash` в export/world/materials.jsonc
+- [x] сцены-превью Hornwood, Rimewater, Scorch рядом с рефами → `previews/world_{hornwood,rimewater,scorch}_vs_ref.png`
+- [ ] в игре: emissive земли `ash` по маске `embers` (fire_orange, пульсация); `glow_ember` у моделей — тот же цвет
+- [ ] `bld_satyr_hollow_01` лучше ставить с `veg_oak_L_02` в точке ствола (−0.7, 2.6) — крона продолжает обломанный
+      ствол (так в сцене Hornwood); если в игре дуб не нужен — ствол читается как старый обломанный дуб
+- [ ] по сверке с рефами: Scorch в превью темнее и бурее рефа (свет `ash_heath` + LUT `scorch` на тёмном пепле) —
+      проверить в игре на кадре; трещин с дымом нет — их дают декали/частицы, не модели
 
 ### Позже (ярусы III–IV, город) — список в BIOMES.md, «Позже»
 Город, подземелья, The Hulk, `ground_tar_crust` и прочее — только по запросу пользователя.

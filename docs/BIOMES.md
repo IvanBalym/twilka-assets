@@ -403,6 +403,8 @@ Catacombs and a secret archive deep under a cathedral. Black warm stone walls wi
 
 ### Минимум 2 — ярус II
 
+> Сделано 2026-12-20 (шаг Б3): `tools/blender/tier2.py`, земля — `tiling_textures.py`. Имена: `bld_satyr_hollow_0{1,2}`, `bld_tent_0{1,2}`, `prop_trophy_rack_01`, `prop_chalice_01`, `prop_husk_shell_0{1,2}`, `prop_bell_spire_01`, `bld_chapel_S_01`, `ground_ash` (+ `ground_ash_embers.png`), `veg_tree_charred_{M,L}_01`, `bld_still_ruin_01`. Наборы: `charred_forest`, `shellyard`, `hunter_camp`.
+
 | ID | Что | Где | Основа |
 | --- | --- | --- | --- |
 | `bld_satyr_hollow` ×2 | жилище сатиров в корнях и дупле, землянка с круглой дверью | Hornwood, Satyr Row | новый, корни из `veg_roots` |

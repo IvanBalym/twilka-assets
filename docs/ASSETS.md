@@ -156,6 +156,10 @@
   `prop_pipe` ×6 (straight, elbow, tee, valve, burst, support — модули 3.5 м), `prop_derrick` ×3 (01, broken_01,
   sunk_01), `prop_seep_pocket` S/L, `prop_grave_lantern_01`, `prop_barrel_stack_01`, `prop_crane_01`,
   `prop_minecart_01`, `prop_rail` ×2 (straight, curve); декали `decal_tar_stain` ×3 — `decals.py`
+- Ярус II (итерация 3б, шаг Б3, docs/BIOMES.md «Минимум 2») ✔ `tier2.py`: `bld_satyr_hollow` ×2, `bld_tent` ×2,
+  `prop_trophy_rack_01`, `prop_chalice_01`, `prop_husk_shell` ×2 (целый, полузарытый — waterline 1.2 м),
+  `prop_bell_spire_01` (во льду, waterline 2.5 м), `bld_chapel_S_01`, `veg_tree_charred` M/L, `bld_still_ruin_01`;
+  земля `ground_ash` + маска углей `embers` — `tiling_textures.py`
 
 ### Замок на возвышении (P1)
 - `bld_castle_wall` — каменная стена с зубцами: прямая, угол, торец, разрушенная (4); модули сетки 8 м, снаружи −Y

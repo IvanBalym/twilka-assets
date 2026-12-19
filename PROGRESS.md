@@ -376,3 +376,18 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] каталог мира +17 моделей, наборы oil_field, tar_seeps, derrick_ruins, quarry_works, lantern_graves
 - [x] превью `previews/prop_tar_*.png`, сцены `previews/world_{tarwell,pitchwood}_*.png` и `_vs_ref.png`
 - [x] `lib/lut_io.py` — LUT на кадре и листы «кадр | реф» (preview_biomes_world.py переведён, лист не изменился)
+
+### Шаг Б3. Ярус II (2026-12-20)
+- [x] `tools/blender/tier2.py` (13 моделей, LOD1 своей сборкой у построек, колокольни и деревьев):
+      Hornwood — `bld_satyr_hollow_01` (землянка-холм в дёрне под обломанным дубом, круглая дверь и окна, корни),
+      `_02` (дом в дупле, соломенная шапка), `bld_tent_01` (навес с фестоном), `_02` (двускатная), `prop_trophy_rack_01`,
+      `prop_chalice_01`; Rimewater — `prop_husk_shell_01/02` (пустой панцирь 2.9 м; полузарытый с проломом),
+      `prop_bell_spire_01` (колокольня во льду, pivot на льду, низ −2.4 м), `bld_chapel_S_01`; Scorch —
+      `veg_tree_charred_M/L_01`, `bld_still_ruin_01` (котёл с рваной дырой, трубы, обгорелый каркас, стены, вышка)
+- [x] `ground_ash` (Poly Haven burned_ground_01, CC0) + маска углей `embers` в tiling_textures.py
+- [x] style.json: бюджеты bld_satyr_hollow, bld_tent, bld_chapel, bld_still_ruin, prop_bell_spire и prop_husk_shell
+      (waterline), veg_tree_charred; цвета turf_tint, bark_charred, chitin_tint, bell_bronze, rust_tint; исключение
+      albedo `ground_ash`; bld.py: материалы turf, char, chitin, bronze, rust, свечение glow_ember
+- [x] каталог +13 моделей, наборы charred_forest, shellyard, hunter_camp, материал земли `ash`
+- [x] превью `previews/{bld_tier2,prop_tier2,veg_charred}_*.png`, сцены `world_{hornwood,rimewater,scorch}_*.png`
+- [x] validate.py raw — 0 ошибок; style_check ground_ash — ok; повторный запуск tier2.py даёт те же glb

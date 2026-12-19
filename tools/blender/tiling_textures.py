@@ -63,6 +63,8 @@ SETS = {
     # итерация 3: материалы мира (twilka/world/materials.jsonc) — дорога и щебень карьера
     "ground_dirt_road":     ("ground", "polyhaven", "dry_mud_field_001", "dirt"),
     "ground_gravel":        ("ground", "polyhaven", "rocky_trail", "stone"),
+    # ярус II: пепелище The Scorch (docs/BIOMES.md) — пепел с углями, маска углей для emissive в игре
+    "ground_ash":           ("ground", "polyhaven", "burned_ground_01", "dirt"),
     # постройки деревни (docs/refs/village_overview.jpg)
     "tex_wood_planks":      ("tex", "polyhaven", "old_planks_02", "wood_old"),
     "tex_plaster":          ("tex", "polyhaven", "painted_plaster_wall", "plaster"),
@@ -77,6 +79,7 @@ SETS = {
 TUNE = {
     "ground_dirt_road": {"L": 50},
     "ground_dirt_path": {"L": 45, "sat": 0.6},
+    "ground_ash": {"L": 36, "sat": 0.55},      # серо-чёрный пепел, ржавчина земли проступает слабо
 }
 DENSITY = {"ground": "terrain", "tex": "buildings"}  # style.json → texel_density_px_per_m
 
@@ -304,9 +307,24 @@ def cracks_mask(albedo):
     return t * t * (3 - 2 * t)
 
 
+def embers_mask(albedo):
+    """Угли под пеплом: самые тёмные места относительно окрестности (провалы, трещины, обугленное),
+    только верхние ~4 % — редкие пятна, а не сплошное свечение. Края мягкие.
+    В игре: emissive fire_orange × маска × пульсация (docs/BIOMES.md, The Scorch)."""
+    L = albedo @ _LUM
+    local = _gblur_wrap(L, 40.0) - _gblur_wrap(L, 7.0)        # > 0 — темнее окрестности (пятна 5–15 см)
+    thr = float(np.percentile(local, 95.5))
+    top = float(np.percentile(local, 99.5))
+    t = np.clip((local - thr) / max(top - thr, 1e-4), 0, 1)
+    t = _gblur_wrap(t, 2.5)
+    t = np.clip(t / max(float(t.max()), 1e-4), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
 # id набора: (суффикс файла, функция от нормализованного albedo, описание для json)
 MASKS = {
     "ground_ice_cracked": ("cracks", cracks_mask, "маска трещин (R=G=B), 1 = трещина"),
+    "ground_ash": ("embers", embers_mask, "маска углей (R=G=B), 1 = тлеющий уголь: emissive fire_orange в игре"),
 }
 
 

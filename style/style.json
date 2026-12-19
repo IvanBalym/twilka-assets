@@ -48,6 +48,13 @@
     "bld_castle_tower": { "tris": [600, 4000],  "lod": true },
     "bld_castle":   { "tris": [1000, 6000], "lod": true },
     "bld_house_S":  { "tris": [1000, 4000], "lod": true },
+    "bld_satyr_hollow": { "tris": [1200, 5000], "lod": true, "_doc": "жилища сатиров (tier2.py): землянка под дубом, дом в дупле" },
+    "bld_tent":     { "tris": [200, 1500], "lod": false, "_doc": "палатки охотников: навес и двускатная" },
+    "bld_chapel":   { "tris": [1000, 5000], "lod": true, "_doc": "малые часовни (как bld_house_S)" },
+    "bld_still_ruin": { "tris": [1500, 6000], "lod": true, "_doc": "сгоревшая перегонка Scorch: котёл, трубы, обгорелый каркас, стены" },
+    "prop_bell_spire": { "tris": [800, 4000], "lod": true, "waterline": 2.5, "_doc": "колокольня, вмёрзшая в лёд Rimewater: pivot на уровне льда, низ до 2.5 м подо льдом" },
+    "prop_husk_shell": { "tris": [300, 2000], "lod": false, "waterline": 1.2, "_doc": "пустые панцири Husks 2.5–3 м: целый стоит на земле, полузарытый уходит в землю до 1.2 м (pivot — уровень земли)" },
+    "veg_tree_charred": { "tris": [200, 2000], "lod": true, "_doc": "обугленные стволы Scorch: без листвы, дешевле сухой ели" },
     "bld":          { "tris": [2000, 6000], "lod": true },
     "crypt":        { "tris": [2000, 6000], "lod": true },
     "cave_entrance": { "tris": [600, 6000], "lod": true, "modular": 6.5, "_doc": "входы в данжи (docs/CAVES.md): pivot — порог входа на линии контура утёса, лицо в −Y; ширина до 13 м" },
@@ -89,7 +96,9 @@
       "blood_tintable": { "match": ["blood_ooze_02"], "lab_L_median_range": [60, 80],
                           "_doc": "светлая под tint шейдера (цвет крови — из палитры)" },
       "flora_petals": { "match": ["veg_flora"], "lab_L_max": 90,
-                        "_doc": "белые лепестки в атласе флоры (цвет цветка — множитель материала); остальное как у листвы" }
+                        "_doc": "белые лепестки в атласе флоры (цвет цветка — множитель материала); остальное как у листвы" },
+      "ground_ash": { "match": ["ground_ash"], "lab_L_min": 8, "lab_L_median_range": [20, 42],
+                      "_doc": "пепел гари (Scorch): темнее обычной земли по смыслу, светлее scorch — это поверхность, а не пятно копоти" }
     }
   },
 
@@ -164,7 +173,13 @@
     "_caves_doc": "входы в данжи (caves.py): bone_tint — кость рогов и черепов, cave_void — глубина тоннеля (почти чёрный), seal_wax — сургуч печатей Sunken Registry",
     "bone_tint": "#d8ccb2",
     "cave_void": "#0b0a0d",
-    "seal_wax": "#7a2e2a"
+    "seal_wax": "#7a2e2a",
+    "_tier2_doc": "ярус II (шаг Б3): turf_tint — множитель поверх ground_moss на холмах землянок сатиров; bark_charred — обугленная кора поверх tex_log_bark (Scorch); chitin_tint — пустые панцири Husks; bell_bronze — колокол; rust_tint — ржавая медь котла сгоревшей перегонки",
+    "turf_tint": "#c9ccb4",
+    "bark_charred": "#5a524c",
+    "chitin_tint": "#857a66",
+    "bell_bronze": "#8a7550",
+    "rust_tint": "#8c5f45"
   },
 
   "materials": {
