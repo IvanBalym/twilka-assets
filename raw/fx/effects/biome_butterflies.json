@@ -1,0 +1,17 @@
+{
+  "id": "biome_butterflies",
+  "_doc": "Бабочки стайками (тип butterflies): 2 стайки по 3–6 над травой и цветами днём. Порхают с подскоками, машут крыльями (flipbook flap: строка атласа — вид, столбцы — взмах), головой по ходу. Окраска — случайно из colors (tint серого атласа).",
+  "ambient": { "type": "butterflies", "time": "day", "follow": "camera", "biomes": ["meadow", "village", "forest"] },
+  "duration": 12.0,
+  "emitters": [
+    { "name": "butterflies", "attach": "world", "texture": "fx_butterfly", "grid": [4, 4], "frames": 16, "shader": "lit",
+      "flipbook": "flap", "flap_hz": 2.2, "face": "velocity", "shape": { "box": [14, 0, 14] },
+      "swarm": { "density": 10, "count": [3, 6], "radius": 1.6, "roam": 4.0, "wander": 0.35, "height": [0.5, 1.4],
+                 "motion": "flutter", "time": "day" },
+      "speed": [0.7, 1.2], "size": [0.36, 0.42],
+      "colors": ["albedo:butterfly_cream", "albedo:butterfly_yellow", "albedo:butterfly_blue", "albedo:butterfly_rust"] }
+  ],
+  "preview": { "target": [0.0, 0.8, 0.0], "biome": "meadow", "cams": ["game", "cine"],
+               "times": [1.0, 2.5, 4.0, 5.5, 7.0, 8.5, 10.0, 11.5] },
+  "budget": { "peak_particles": 9, "_doc": "заполняет preview_fx.py" }
+}

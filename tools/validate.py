@@ -310,6 +310,11 @@ def check_effect(path):
     def color_ok(where, c):
         if c.startswith("#"):
             return
+        if c.startswith("biome:"):
+            lights = [b.get("lighting", {}) for k, b in STYLE["biomes"].items() if not k.startswith("_")]
+            if not all(c[6:] in L for L in lights):
+                errs.append(f"{where}: {c!r} — не у всех биомов есть lighting.{c[6:]}")
+            return
         for pre, table in (("tint:", "vegetation_tints"), ("albedo:", "albedo_colors")):
             if c.startswith(pre):
                 if c[len(pre):] not in STYLE[table]:
@@ -333,6 +338,21 @@ def check_effect(path):
             errs.append(f"{n}: attach {em_.get('attach')!r} — нет такого события")
         if "color" in em_:
             color_ok(n, em_["color"])
+        for c in em_.get("colors", []):
+            color_ok(n, c)
+        sw = em_.get("swarm")
+        if sw is not None:
+            if "box" not in em_.get("shape", {}):
+                errs.append(f"{n}: рою нужна площадь shape.box")
+            for k in ("density", "count", "radius", "height", "motion", "time"):
+                if k not in sw:
+                    errs.append(f"{n}: swarm.{k} не задан")
+            if sw.get("motion") not in (None, "drift", "flutter", "dart"):
+                errs.append(f"{n}: swarm.motion {sw['motion']!r} — нужен drift | flutter | dart")
+            if sw.get("time") not in (None, "day", "night", "dusk", "any"):
+                errs.append(f"{n}: swarm.time {sw['time']!r} — нужен day | night | dusk | any")
+        if em_.get("flipbook") == "flap" and not em_.get("grid"):
+            errs.append(f"{n}: flipbook flap требует grid [взмахи, виды]")
         if em_.get("ramp") and em_["ramp"] not in em.get("ramps", {}):
             errs.append(f"{n}: нет градиента emissive.ramps.{em_['ramp']}")
         if em_.get("smoke") and em_["smoke"] not in em.get("smoke", {}):
@@ -344,6 +364,14 @@ def check_effect(path):
             if not os.path.exists(os.path.join(ROOT, "raw", "decal", d["texture"] + suf + ".png")):
                 errs.append(f"decal: нет raw/decal/{d['texture']}{suf}.png")
         color_ok("decal", d.get("emissive_color", "fire_orange"))
+    amb = e.get("ambient")
+    if amb is not None:
+        for k in ("type", "time", "follow", "biomes"):
+            if k not in amb:
+                errs.append(f"ambient.{k} не задан")
+        unknown = [b for b in amb.get("biomes", []) if b not in STYLE["biomes"]]
+        if unknown:
+            errs.append(f"ambient.biomes: нет в style.json → biomes: {unknown}")
     lim = em.get("fx_peak_particles", 256)
     peak = e.get("budget", {}).get("peak_particles", 0)
     if not peak:

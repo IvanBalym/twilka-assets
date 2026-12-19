@@ -257,6 +257,7 @@
 | `fx_leaf_falling` | атлас 4×4 листьев (рыжие, зелёные) | P1 |
 | `fx_snowflake` | атлас 2×2 | P1 |
 | `fx_firefly` / `fx_glow_dot` | 64², мягкая точка | P0 |
+| `fx_butterfly` / `fx_dragonfly` | атласы насекомых для роя (vfx_biome.py), эффекты `biome_*` — docs/VFX.md | итерация 3 |
 | `fx_godray` | градиент луча 256×1024 | P1 |
 | `fx_dust_mote` | 64² | P2 |
 

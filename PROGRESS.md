@@ -332,3 +332,14 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] превью `previews/cave_*.png` (лист 3×3: вход между cliff_wall с плато); validate 0, style_check 0, повтор побайтно;
       каталог мира — 182 модели
 
+### Шаг 6. Частицы биомов (2026-12-19)
+- [x] `tools/blender/vfx_biome.py`: `fx_butterfly` (4 вида × 4 кадра взмаха, серый под tint), `fx_dragonfly`
+      (2×2, полупрозрачные крылья)
+- [x] `lib/fx.py`: рой (`swarm`: тучи с блуждающим центром, drift / flutter / dart), мигание `blink`, окраски
+      `colors`, взмах `flap`, `face: velocity`, `soft_edge`, цвет `biome:<ключ>`; старые эффекты не изменились
+      (пики совпадают)
+- [x] 6 эффектов `raw/fx/effects/biome_*` под типы biomes.jsonc: fireflies, butterflies, dragonflies, ground_fog,
+      embers, chimney_smoke; блок `ambient` (время суток, где держать объём, биомы)
+- [x] style.json: цвета butterfly_cream/yellow/blue/rust, dragonfly_teal, дым `chimney`
+- [x] превью `previews/fx/biome_*_{game,cine}_<биом>.png`; validate проверяет swarm и ambient; style_check 0
+

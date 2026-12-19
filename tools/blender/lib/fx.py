@@ -29,6 +29,19 @@
   ramp — имя градиента из style.json → emissive.ramps (g = G-канал × temp_curve);
   smoke — имя из emissive.smoke (тень, свет) для дыма pack-флипбуков; intensity (HDR), intensity_curve, alpha_curve,
   erosion_curve (порог по B-каналу), temp_curve (множитель G перед градиентом)
+  color "biome:<ключ>" — цвет из style.json → biomes.<биом>.lighting (биом — preview.biome эффекта или игры)
+
+Рой (частицы биомов, шаг 6): слой с полем swarm живёт всё время эффекта, особи не рождаются и не умирают.
+  swarm {density — центров роя на 1000 м² площади shape.box (x × z), count [мин, макс] — особей в туче,
+         radius — радиус тучи, м; roam — радиус блуждания центра, м; wander — скорость центра, м/с;
+         height [мин, макс] — высота центров над землёй; motion drift (плавно, светлячки) | flutter
+         (покачивание и подскоки, бабочки) | dart (зависание и рывок к новой точке, стрекозы);
+         time day | night | dusk | any — когда игра включает слой}
+  speed — скорость особи вокруг центра, м/с; blink [период, доля «горит»] — мигание (альфа);
+  colors [...] — окраска особи (случайно из списка, иначе color); face "velocity" — спрайт головой по
+  ходу (v = 1 вперёд); flipbook "flap" — строка атласа = вид (случайно), столбцы — взмах туда-обратно
+  с частотой flap_hz; alpha_mode "blend" — lit-спрайт с мягкой альфой (крылья стрекозы), иначе вырез;
+  soft_edge — альфа гаснет к краю кадра по кругу (туман из fx_smoke_soft без квадратного края).
 """
 import json
 import math
@@ -112,6 +125,7 @@ class Effect:
         self.acc = {e["name"]: 0.0 for e in self.data["emitters"]}
         self.bursts_done = {e["name"]: set() for e in self.data["emitters"]}
         self.peak = 0
+        self.biome = self.data.get("preview", {}).get("biome", "neutral")
 
     def color(self, spec):
         """'#hex' | 'палитра' | 'палитра.edge' | 'tint:<vegetation_tints>' | 'albedo:<albedo_colors>' → линейный rgb."""
@@ -121,6 +135,8 @@ class Effect:
             return hex_rgb(self.style["vegetation_tints"][spec[5:]])
         if spec.startswith("albedo:"):
             return hex_rgb(self.style["albedo_colors"][spec[7:]])
+        if spec.startswith("biome:"):
+            return hex_rgb(self.style["biomes"][self.biome]["lighting"][spec[6:]])
         key, _, part = spec.partition(".")
         return hex_rgb(self.style["emissive"]["palette"][key][part or "core"])
 
@@ -229,11 +245,80 @@ class Effect:
                             frame0=rng.random(), d=d,
                             length=rng.uniform(*e["length"]) if "length" in e else 0.0))
 
+    # --- рой ---
+    def _spawn_swarm(self, e):
+        """Центры туч и особи. Позиции дальше считаются аналитически от времени (swarm_pos) —
+        игра повторяет ту же формулу и не копит ошибку."""
+        rng = self.rngs[e["name"]]
+        sw = e["swarm"]
+        box = e.get("shape", {}).get("box", [20, 0, 20])
+        nc = max(1, int(round(sw.get("density", 2) * box[0] * box[2] / 1000.0)))
+        lst = self.parts.setdefault(e["name"], [])
+        colors = e.get("colors")
+        for ci in range(nc):
+            c = dict(x=rng.uniform(-0.5, 0.5) * box[0], z=rng.uniform(-0.5, 0.5) * box[2],
+                     y=rng.uniform(*sw.get("height", [1, 2])), ph=[rng.uniform(0, 6.283) for _ in range(4)])
+            for _ in range(rng.randint(*sw.get("count", [6, 12]))):
+                sp = rng.uniform(*e.get("speed", [0.5, 1.0]))
+                p = dict(c=c, age=0.0, life=1e9, size=rng.uniform(*e.get("size", [0.1, 0.1])), rot=0.0, spin=0.0,
+                         seed=rng.random(), frame0=rng.random(), d=[0, 1, 0], length=0.0,
+                         w=[sp / sw.get("radius", 1.0) * rng.uniform(0.6, 1.25) for _ in range(3)],
+                         ph=[rng.uniform(0, 6.283) for _ in range(3)], seg=rng.uniform(0.7, 1.8),
+                         rgb_key=colors[rng.randrange(len(colors))] if colors else None,
+                         period=rng.uniform(0.75, 1.3))
+                p["p"] = self.swarm_pos(e, p, 0.0)
+                p["v"] = [0.0, 0.0, 0.0]
+                lst.append(p)
+
+    def swarm_pos(self, e, p, t):
+        sw = e["swarm"]
+        c = p["c"]
+        roam = sw.get("roam", 3.0)
+        wc = sw.get("wander", 0.3) / max(roam, 1e-3)
+        lo, hi = sw.get("height", [1, 2])
+        cx = c["x"] + roam * math.sin(wc * t + c["ph"][0])
+        cz = c["z"] + roam * math.sin(wc * 0.77 * t + c["ph"][1])
+        cy = c["y"] + 0.25 * (hi - lo) * math.sin(wc * 0.5 * t + c["ph"][2])
+        r = sw.get("radius", 1.0)
+        w, ph = p["w"], p["ph"]
+        motion = sw.get("motion", "drift")
+        if motion == "dart":
+            # зависание и рывок: точка тучи сменяется раз в seg с, переход за 0.18 доли отрезка
+            k_t = t / p["seg"] + p["seed"] * 7
+            k = math.floor(k_t)
+            u = k_t - k
+
+            def target(i):
+                h = random.Random(zlib.crc32(f"{p['seed']:.6f}:{i}".encode()))
+                d = [h.uniform(-1, 1), h.uniform(-0.3, 0.3), h.uniform(-1, 1)]
+                return v_mul(d, r)
+            a, b = target(k - 1), target(k)
+            s = min(1.0, u / 0.18)
+            s = s * s * (3 - 2 * s)
+            off = [a[i] + (b[i] - a[i]) * s for i in range(3)]
+            off[1] += 0.03 * math.sin(25 * t + ph[0])
+        else:
+            off = [r * math.sin(w[0] * t + ph[0]), 0.4 * r * math.sin(w[1] * t + ph[1]),
+                   r * math.cos(w[2] * t + ph[2])]
+            if motion == "flutter":
+                off[1] += 0.12 * abs(math.sin(4.5 * t + ph[1])) - 0.06
+                off[0] += 0.06 * math.sin(11 * t + ph[2])
+        return [cx + off[0], max(0.15, cy + off[1]), cz + off[2]]
+
     # --- шаг ---
     def step(self, dt):
         t = self.t
         for e in self.data["emitters"]:
             if e.get("type") == "ribbon":
+                continue
+            if "swarm" in e:
+                if e["name"] not in self.parts:
+                    self._spawn_swarm(e)
+                for p in self.parts[e["name"]]:
+                    p["age"] += dt
+                    q = self.swarm_pos(e, p, t + dt)
+                    p["v"] = [(q[i] - p["p"][i]) / dt for i in range(3)]
+                    p["p"] = q
                 continue
             _, _, t_att = self.anchor(e.get("attach", "world"), t)
             local = t - t_att
@@ -314,7 +399,12 @@ class Effect:
                 elif e.get("flipbook") == "random":
                     f = int(p["frame0"] * nframes)
                 elif e.get("flipbook") == "fps":
-                    f = (p["frame0"] * nframes + p["age"] * book.get("fps", 30)) % nframes
+                    f = (p["frame0"] * nframes + p["age"] * book.get("fps", e.get("fps", 30))) % nframes
+                elif e.get("flipbook") == "flap":            # строка — вид, столбцы — взмах туда-обратно
+                    cols, rows = book.get("grid", e.get("grid", [1, 1]))
+                    seq = list(range(cols)) + list(range(cols - 2, 0, -1))
+                    i = int((p["age"] * e.get("flap_hz", 6) + p["frame0"] * 3) * len(seq)) % len(seq)
+                    f = int(p["frame0"] * rows) * cols + seq[i]
                 else:
                     f = 0
                 temp = curve(e.get("temp_curve"), lt)
@@ -322,15 +412,22 @@ class Effect:
                 fl = e.get("flicker", 0.0)
                 if fl:
                     inten *= 1 + fl * math.sin(self.t * 31.0 + p["seed"] * 40) * math.sin(self.t * 17.0 + p["seed"] * 9)
+                alpha = curve(e.get("alpha_curve"), lt)
+                bl = e.get("blink")
+                if bl:                                       # мигание: вспышка с мягким нарастанием и спадом
+                    ph = (self.t / (bl[0] * p.get("period", 1.0)) + p["seed"]) % 1.0
+                    on = bl[1]
+                    k = min(1.0, ph / (on * 0.3)) * min(1.0, max(0.0, (on - ph) / (on * 0.4))) if ph < on else 0.0
+                    alpha *= 0.06 + 0.94 * k
                 if e.get("ramp"):
                     rgb = v_mul(ramp(self.ramp_stops(e["ramp"]), temp), inten)
                 else:
-                    rgb = v_mul(self.color(e.get("color", "#ffffff")), inten)
+                    rgb = v_mul(self.color(p.get("rgb_key") or e.get("color", "#ffffff")), inten)
                 out.append(dict(layer=e["name"], texture=e["texture"], shader=e.get("shader", "add"),
                                 blend=e.get("blend", "alpha"), type=e.get("type", "billboard"),
                                 pos=list(p["p"]), size=size, rot=p["rot"], frame=f, frames=nframes,
                                 grid=book.get("grid", e.get("grid", [1, 1])), rgb=rgb,
-                                alpha=curve(e.get("alpha_curve"), lt), erosion=curve(e.get("erosion_curve"), lt, 0.0),
+                                alpha=alpha, face=e.get("face"), erosion=curve(e.get("erosion_curve"), lt, 0.0),
                                 temp=temp, ramp=e.get("ramp"), vel=list(p["v"]), stretch=e.get("stretch", 0.0),
                                 pivot=book.get("pivot", [0.5, 0.5]), smoke=e.get("smoke"), intensity=inten,
                                 lit=e.get("lit", 1.0), strength=e.get("strength", 0.0), seed=p["seed"],

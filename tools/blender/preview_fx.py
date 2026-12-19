@@ -252,8 +252,9 @@ def add_material(name, tex, ribbon=False, grid=None, frames=1, tiled=False):
     return mat
 
 
-def lit_material(name, tex, grid, frames):
-    """Освещённый спрайт (листья, снег): серая текстура × цвет fx_c, альфа — вырез × fx_f.z."""
+def lit_material(name, tex, grid, frames, soft=False):
+    """Освещённый спрайт (листья, снег, бабочки): серая текстура × цвет fx_c, альфа — вырез × fx_f.z;
+    soft — мягкая альфа A × fx_f.z (полупрозрачные крылья стрекозы)."""
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nt = mat.node_tree
@@ -263,7 +264,7 @@ def lit_material(name, tex, grid, frames):
     nt.links.new(style._mix_rgb(nt, 1.0, rgb, _prop(nt, "fx_c").outputs["Color"], "MULTIPLY"), bsdf.inputs["Base Color"])
     bsdf.inputs["Roughness"].default_value = sum(style.load()["materials"]["foliage"]["roughness"]) / 2 \
         if isinstance(style.load()["materials"]["foliage"]["roughness"], list) else 0.7
-    a = _m(nt, "MULTIPLY", _m(nt, "GREATER_THAN", A, 0.5), pf.outputs["Z"])
+    a = _m(nt, "MULTIPLY", A if soft else _m(nt, "GREATER_THAN", A, 0.5), pf.outputs["Z"])
     tr = nt.nodes.new("ShaderNodeBsdfTransparent")
     mix = nt.nodes.new("ShaderNodeMixShader")
     nt.links.new(a, mix.inputs[0])
@@ -275,14 +276,22 @@ def lit_material(name, tex, grid, frames):
     return mat
 
 
-def alpha_material(name, tex, grid, frames):
-    """Непрозрачная жидкость (жижа): unlit, цвет fx_c × R (тон с бликом), альфа A × fx_f.z."""
+def alpha_material(name, tex, grid, frames, soft_edge=False):
+    """Непрозрачная жидкость (жижа), туман: unlit, цвет fx_c × R (тон с бликом), альфа A × fx_f.z;
+    soft_edge — альфа × (1 − smoothstep(0.3, 0.5, расстояние от центра кадра)), без квадратного края."""
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nt = mat.node_tree
     nt.nodes.clear()
     rgb, A, pf = _sample_flipbook(nt, tex, grid, frames)
     alpha = _m(nt, "MULTIPLY", A, pf.outputs["Z"])
+    if soft_edge:
+        uv = _sep(nt, nt.nodes.new("ShaderNodeUVMap").outputs["UV"])
+        dx = _m(nt, "SUBTRACT", uv.outputs["X"], 0.5)
+        dy = _m(nt, "SUBTRACT", uv.outputs["Y"], 0.5)
+        r = _m(nt, "SQRT", _m(nt, "ADD", _m(nt, "MULTIPLY", dx, dx), _m(nt, "MULTIPLY", dy, dy)))
+        k = _m(nt, "SUBTRACT", 1.0, _m(nt, "MULTIPLY", _m(nt, "SUBTRACT", r, 0.3), 5.0, clamp=True))
+        alpha = _m(nt, "MULTIPLY", alpha, _m(nt, "MULTIPLY", k, k))
     col = style._mix_rgb(nt, 1.0, rgb, _prop(nt, "fx_c").outputs["Color"], "MULTIPLY")
     _out(nt, alpha, _premul(nt, col, alpha))
     _blended(mat)
@@ -472,9 +481,11 @@ class Renderer:
                 mat = pack_material(f"{e['texture']}_{key[0]}", e["texture"], book, st,
                                     e.get("ramp", "fire"), e.get("smoke", "fire_smoke"), fire=key[0] == "fire")
             elif key[0] == "lit":
-                mat = lit_material(f"{e['texture']}_lit", e["texture"], grid, frames)
+                mat = lit_material(f"{e['texture']}_lit", e["texture"], grid, frames,
+                                   soft=e.get("alpha_mode") == "blend")
             elif key[0] == "alpha":
-                mat = alpha_material(f"{e['texture']}_alpha", e["texture"], grid, frames)
+                mat = alpha_material(f"{e['texture']}_alpha", e["texture"], grid, frames,
+                                     soft_edge=e.get("soft_edge", False))
             else:
                 mat = add_material(f"{e['texture']}_add", e["texture"], grid=grid, frames=frames,
                                    tiled=e.get("type") == "beam" and e.get("uv_along", "u") == "u" and not grid)
@@ -536,6 +547,12 @@ class Renderer:
                 r = right * math.cos(a) + up * math.sin(a)
                 u = -right * math.sin(a) + up * math.cos(a)
                 sx = sy = size
+                if s.get("face") == "velocity":      # головой по ходу (насекомые)
+                    v = B(s["vel"])
+                    vp = v - fwd * v.dot(fwd)
+                    if vp.length > 1e-4:
+                        u = vp.normalized()
+                        r = u.cross(fwd).normalized()
                 if s["stretch"]:
                     v = B(s["vel"])
                     vp = v - fwd * v.dot(fwd)
@@ -670,6 +687,7 @@ def main():
         base = place_camera(cam, kind, st, targets[kind], pv.get("cine_dist", 9.5))
         times = keys if sheet_only else [i / fps for i in range(int(dur * fps))]
         eff = fx.Effect(path, FXDIR, st)
+        eff.biome = biome
         rend.eff = eff
         files = []
         for fi, t in enumerate(times):

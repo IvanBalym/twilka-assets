@@ -90,6 +90,11 @@
   "albedo_colors": {
     "_doc": "Базовые albedo для генераторов без текстур и для рисованных атласов (sRGB). foliage_* — светлые и почти нейтральные: цвет даёт tint биома.",
     "foliage_needle": "#a7ad9c",
+    "butterfly_cream": "#e6dfc6",
+    "butterfly_yellow": "#dcbc58",
+    "butterfly_blue": "#7c9fd0",
+    "butterfly_rust": "#c77a3e",
+    "dragonfly_teal": "#4f9e98",
     "foliage_needle_dark": "#8d9483",
     "foliage_needle_core": "#959c8a",
     "foliage_leaf": "#adb2a2",
@@ -235,7 +240,8 @@
       "_doc": "Цвет дыма для pack-флипбуков (канал R — освещённость): тень → свет; свет эффекта (огонь) добавляется сверху.",
       "fire_smoke": ["#151313", "#5a524c"],
       "dust": ["#2e2924", "#9a8e7e"],
-      "shadow": ["#07060a", "#2c2533"]
+      "shadow": ["#07060a", "#2c2533"],
+      "chimney": ["#3b3836", "#a9a39b"]
     },
     "reserved": {
       "rune_gold": "только игровые маркеры, никогда не собственное свечение моба или героя",
