@@ -53,13 +53,15 @@
       эмиттер по `particles[].type` из biomes.jsonc → `raw/fx/effects/biome_<type>.json`, `density` — множитель
 - [ ] превью дыма из трубы — с домом в кадре, когда превью эффектов научится ставить постройки
 
-### Шаг 7. Подключение в игре (репо twilka, только после «да»)
-- [ ] `tools/assets/build_assets.py`: читать `twilka-assets/raw/`, собирать окружение в glb по группам (veg, rock, props,
-      cliff, bld), LOD0/LOD1, атласы листвы (два материала), текстуры земли; KayKit-декор убрать из `PROPS`
-- [ ] заменить `world/catalog.jsonc`, `sets.jsonc`, `materials.jsonc` файлами из `export/world/`; `biomes.jsonc` — частицы
-      и `cliffMaterial` по новым именам
-- [ ] `npm run world -- build`, `validate`, `stats`; сравнить треугольники и draw calls с отчётом до замены
-- [ ] скриншоты игры по биомам → `style_check.py -- frame shot.png --biome X`, при нужде `lut.py`
+### Шаг 7. Подключение в игре — сделано в ветке twilka `assets-v3-environment` (2026-12-19), ждёт PR и слияния
+- [x] `build_assets.py --env`: env/<группа>.glb (LOD0 + `__lod1`), ground/<id>.png, fx/biome_*.json с текстурами
+- [x] world: catalog / sets / materials из export/world, `vegetationTint` биомов, частицы — `BiomeParticles.tsx`
+- [x] `world build / validate / stats`: худшее окно 2×2 288k → 652k (после ели в LOD1 у задних рядов и в глубине)
+- [x] скриншоты игры (headless Chrome): деревня, ельник, частицы; `style_check frame` village — медиана L 40 при цели 24
+- [ ] сжатие геометрии для мобильных (env ≈ 11.5 МБ): meshopt или квантование
+- [ ] расставить `bld_*` и `cave_entrance_*` в рецептах регионов (сейчас дома — процедурный House игры)
+- [ ] ткань и флаги tintable — свой цвет (фракция), время суток для частиц, LUT по скриншотам биомов
+- [ ] убрать KayKit-окружение из props.glb, когда старые зоны перейдут на наши модели
 
 ---
 

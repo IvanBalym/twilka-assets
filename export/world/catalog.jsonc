@@ -4,6 +4,8 @@
 // с комлем без кроны); tris — LOD0 при масштабе 1;
 // height — высота, м; lod1 — треугольники LOD1 (у деревьев и построек). Модели в натуральную величину,
 // поэтому scale около 1 (у KayKit было 0.5–3).
+// <id>_far — та же модель сразу в LOD1 (model "<id>__lod1", узел prop_<id>__lod1 в env/*.glb): для глубины
+// леса и задних рядов стены (наборы spruce_deep, spruce_wall_far); tris = LOD1.
 [
   {"id": "veg_branches_01", "model": "veg_branches_01", "radius": 0.46, "solid": false, "scale": [0.85, 1.2], "tris": 90, "tags": ["branches", "deadwood"], "color": "#5a4a3a", "align": "slope", "file": "veg/veg_branches_01.glb", "height": 0.07},
   {"id": "veg_branches_02", "model": "veg_branches_02", "radius": 0.68, "solid": false, "scale": [0.85, 1.2], "tris": 78, "tags": ["branches", "deadwood"], "color": "#5a4a3a", "align": "slope", "file": "veg/veg_branches_02.glb", "height": 0.12},
@@ -186,5 +188,9 @@
   {"id": "cave_entrance_rootvault_01", "model": "cave_entrance_rootvault_01", "radius": 4.06, "solid": true, "scale": [1, 1], "tris": 2485, "tags": ["dungeon", "landmark", "interactive"], "color": "#2a2830", "file": "cave/cave_entrance_rootvault_01.glb", "height": 7.31, "lod1": 971},
   {"id": "cave_entrance_sluice_01", "model": "cave_entrance_sluice_01", "radius": 4.36, "solid": true, "scale": [1, 1], "tris": 1147, "tags": ["dungeon", "landmark", "interactive"], "color": "#2a2830", "file": "cave/cave_entrance_sluice_01.glb", "height": 4.26, "lod1": 441},
   {"id": "cave_entrance_still_01", "model": "cave_entrance_still_01", "radius": 4.19, "solid": true, "scale": [1, 1], "tris": 738, "tags": ["dungeon", "landmark", "interactive"], "color": "#2a2830", "file": "cave/cave_entrance_still_01.glb", "height": 7.3, "lod1": 288},
-  {"id": "cave_entrance_undercroft_01", "model": "cave_entrance_undercroft_01", "radius": 2.97, "solid": true, "scale": [1, 1], "tris": 1139, "tags": ["dungeon", "landmark", "interactive"], "color": "#2a2830", "file": "cave/cave_entrance_undercroft_01.glb", "height": 4.4, "lod1": 460}
+  {"id": "cave_entrance_undercroft_01", "model": "cave_entrance_undercroft_01", "radius": 2.97, "solid": true, "scale": [1, 1], "tris": 1139, "tags": ["dungeon", "landmark", "interactive"], "color": "#2a2830", "file": "cave/cave_entrance_undercroft_01.glb", "height": 4.4, "lod1": 460},
+  {"id": "veg_spruce_L_01_far", "model": "veg_spruce_L_01__lod1", "radius": 0.96, "solid": true, "scale": [0.9, 1.2], "tris": 1196, "tags": ["tree", "conifer"], "color": "#1f4a22", "file": "veg/veg_spruce_L_01.glb", "height": 8.1},
+  {"id": "veg_spruce_M_01_far", "model": "veg_spruce_M_01__lod1", "radius": 0.65, "solid": true, "scale": [0.9, 1.2], "tris": 798, "tags": ["tree", "conifer"], "color": "#1f4a22", "file": "veg/veg_spruce_M_01.glb", "height": 5.1},
+  {"id": "veg_spruce_S_01_far", "model": "veg_spruce_S_01__lod1", "radius": 0.43, "solid": true, "scale": [0.9, 1.2], "tris": 588, "tags": ["tree", "conifer"], "color": "#1f4a22", "file": "veg/veg_spruce_S_01.glb", "height": 3.11},
+  {"id": "veg_spruce_XL_01_far", "model": "veg_spruce_XL_01__lod1", "radius": 1.28, "solid": true, "scale": [0.9, 1.2], "tris": 1694, "tags": ["tree", "conifer"], "color": "#1f4a22", "file": "veg/veg_spruce_XL_01.glb", "height": 12.1}
 ]

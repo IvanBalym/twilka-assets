@@ -20,6 +20,9 @@ catalog    export/world/catalog.jsonc — наши модели декора и 
              tris — LOD0, всё остальное снято с glb. Сверх формата игры: file, height, lod1 (треугольники
              LOD1, если есть). Утёсы — только v2 (cliff_wall/corner/…, docs/CLIFFS.md), старые
              cliff_module и rock_terrace_block не попадают.
+ground     export/world/ground/<id>.png — albedo материалов земли для игры: 256², × tint, sRGB, тайлится
+           (уменьшение 4×4 в linear). Игра кладёт их слоями в DataArrayTexture (groundMaterials.ts) вместо
+           процедурных; 256² на тайл ≈ 64 px/м при tile_m 4 — плотность пикселей игровой камеры.
 sets       export/world/sets.jsonc — наборы декора на наших моделях: те же id, что в игре
              (spruce_wall … village_clutter, биомы игры на них ссылаются), и новые (таблица SETS).
              Проверяет, что все модели наборов есть в каталоге; печатает средние треугольники на посадку.
@@ -128,6 +131,37 @@ def cmd_materials():
         f.write(",\n".join("  " + json.dumps(m, ensure_ascii=False) for m in out))
         f.write("\n]\n")
     print("→", os.path.relpath(path, ROOT), len(out), "материалов")
+    return 0
+
+
+GROUND_PX = 256
+
+
+def cmd_ground():
+    import bpy
+    out_dir = os.path.join(OUT, "ground")
+    os.makedirs(out_dir, exist_ok=True)
+    for mid, _, _, sid, tint, _, _ in MATERIALS:
+        src = os.path.join(ROOT, "raw", "ground", sid, f"{sid}_albedo.png")
+        img = bpy.data.images.load(src, check_existing=False)
+        img.colorspace_settings.name = "Non-Color"
+        w, h = img.size
+        px = np.empty(w * h * 4, np.float32)
+        img.pixels.foreach_get(px)
+        bpy.data.images.remove(img)
+        lin = _lin(px.reshape(h, w, 4)[..., :3].astype(np.float64)) * _lin(_unhex(tint))
+        k = w // GROUND_PX
+        small = lin.reshape(GROUND_PX, k, GROUND_PX, k, 3).mean((1, 3))
+        rgba = np.concatenate([_srgb(small), np.ones((GROUND_PX, GROUND_PX, 1))], -1).astype(np.float32)
+        o = bpy.data.images.new("g_" + mid, GROUND_PX, GROUND_PX, alpha=False, float_buffer=False)
+        o.colorspace_settings.name = "Non-Color"         # значения уже sRGB-коды
+        o.pixels.foreach_set(rgba.ravel())
+        o.filepath_raw = os.path.join(out_dir, mid + ".png")
+        o.file_format = "PNG"
+        o.save()
+        bpy.data.images.remove(o)
+        print(f"{mid:12s} ← {sid} {w}² → {GROUND_PX}²")
+    print("→", os.path.relpath(out_dir, ROOT), len(MATERIALS), "текстур")
     return 0
 
 
@@ -269,11 +303,16 @@ CATALOG_HEADER = """// Каталог наших моделей (twilka-assets).
 // с комлем без кроны); tris — LOD0 при масштабе 1;
 // height — высота, м; lod1 — треугольники LOD1 (у деревьев и построек). Модели в натуральную величину,
 // поэтому scale около 1 (у KayKit было 0.5–3).
+// <id>_far — та же модель сразу в LOD1 (model "<id>__lod1", узел prop_<id>__lod1 в env/*.glb): для глубины
+// леса и задних рядов стены (наборы spruce_deep, spruce_wall_far); tris = LOD1.
 """
 
 
 def jsonc_list(header, rows):
     return header + "[\n" + ",\n".join("  " + json.dumps(r, ensure_ascii=False) for r in rows) + "\n]\n"
+
+
+FAR = ("veg_spruce_S_01", "veg_spruce_M_01", "veg_spruce_L_01", "veg_spruce_XL_01")     # модели с вариантом <id>_far (сразу LOD1)
 
 
 def load_catalog():
@@ -282,6 +321,11 @@ def load_catalog():
         for p in sorted(glob.glob(os.path.join(ROOT, "raw", c, "*.glb"))):
             if not os.path.basename(p).startswith(CATALOG_SKIP):
                 cat.append(catalog_entry(p))
+    for e in list(cat):
+        if e["id"] in FAR:
+            f = dict(e, id=e["id"] + "_far", model=e["id"] + "__lod1", tris=e["lod1"])
+            f.pop("lod1")
+            cat.append(f)
     return cat
 
 
@@ -303,7 +347,10 @@ def cmd_catalog():
 SETS = {
     "spruce_wall":   (2.2, [("veg_spruce_M_01", 3), ("veg_spruce_L_01", 2), ("veg_spruce_S_01", 1)],
                       "плотная стена ельника вдоль троп"),
-    "spruce_deep":   (2.9, [("veg_spruce_L_01", 2), ("veg_spruce_XL_01", 1)], "глубина леса: крупные ели"),
+    "spruce_wall_far": (2.2, [("veg_spruce_M_01_far", 3), ("veg_spruce_L_01_far", 2), ("veg_spruce_S_01_far", 1)],
+                        "задние ряды стены ельника (дальше 5 м от тропы) сразу в LOD1"),
+    "spruce_deep":   (2.9, [("veg_spruce_L_01_far", 2), ("veg_spruce_XL_01_far", 1)],
+                      "глубина леса: крупные ели сразу в LOD1 (дальше 12 м от тропы игрок не ходит)"),
     "leafy_trees":   (4.2, [("veg_oak_M_01", 2), ("veg_oak_L_01", 1), ("veg_oak_L_02", 1), ("veg_oak_S_01", 2)],
                       "дубы луга и опушки"),
     "dead_trees":    (4.0, [("veg_tree_dead_M_01", 2), ("veg_tree_dead_L_01", 1), ("veg_spruce_dead_M_01", 1),
@@ -386,7 +433,7 @@ def cmd_sets():
 
 def main(argv):
     argv = argv[argv.index("--") + 1:] if "--" in argv else argv[1:]
-    cmds = {"materials": cmd_materials, "catalog": cmd_catalog, "sets": cmd_sets}
+    cmds = {"materials": cmd_materials, "catalog": cmd_catalog, "sets": cmd_sets, "ground": cmd_ground}
     if not argv or argv[0] not in cmds:
         print(__doc__)
         return 2

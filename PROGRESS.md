@@ -343,3 +343,10 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] style.json: цвета butterfly_cream/yellow/blue/rust, dragonfly_teal, дым `chimney`
 - [x] превью `previews/fx/biome_*_{game,cine}_<биом>.png`; validate проверяет swarm и ambient; style_check 0
 
+### Шаг 7. Подключение в игре (2026-12-19, twilka ветка `assets-v3-environment`)
+- [x] `tools/world_export.py -- ground`: albedo земли 256² × tint для игры → export/world/ground/
+- [x] каталог: варианты `<id>_far` (ели сразу в LOD1), набор `spruce_wall_far`; spruce_deep на них
+- [x] туман `biome_ground_fog` крупнее и прозрачнее (в игре клубы 5–7 м читались пятнами)
+- [x] в twilka: сборка env/ground/fx, клиент рисует наши модели (цвет вершин, tint листвы по биому, LOD1),
+      настоящие текстуры земли, частицы биомов; мир собран, проверки — в TODO шага 7
+

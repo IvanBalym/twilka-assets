@@ -4,7 +4,8 @@
 // note и tris (средние треугольники LOD0 на одну посадку) — справочно, игра их не читает.
 [
   {"id": "spruce_wall", "spacing": 2.2, "items": [{"model": "veg_spruce_M_01", "weight": 3}, {"model": "veg_spruce_L_01", "weight": 2}, {"model": "veg_spruce_S_01", "weight": 1}], "note": "плотная стена ельника вдоль троп", "tris": 2363},
-  {"id": "spruce_deep", "spacing": 2.9, "items": [{"model": "veg_spruce_L_01", "weight": 2}, {"model": "veg_spruce_XL_01", "weight": 1}], "note": "глубина леса: крупные ели", "tris": 3263},
+  {"id": "spruce_wall_far", "spacing": 2.2, "items": [{"model": "veg_spruce_M_01_far", "weight": 3}, {"model": "veg_spruce_L_01_far", "weight": 2}, {"model": "veg_spruce_S_01_far", "weight": 1}], "note": "задние ряды стены ельника (дальше 5 м от тропы) сразу в LOD1", "tris": 896},
+  {"id": "spruce_deep", "spacing": 2.9, "items": [{"model": "veg_spruce_L_01_far", "weight": 2}, {"model": "veg_spruce_XL_01_far", "weight": 1}], "note": "глубина леса: крупные ели сразу в LOD1 (дальше 12 м от тропы игрок не ходит)", "tris": 1362},
   {"id": "leafy_trees", "spacing": 4.2, "items": [{"model": "veg_oak_M_01", "weight": 2}, {"model": "veg_oak_L_01", "weight": 1}, {"model": "veg_oak_L_02", "weight": 1}, {"model": "veg_oak_S_01", "weight": 2}], "note": "дубы луга и опушки", "tris": 2412},
   {"id": "dead_trees", "spacing": 4.0, "items": [{"model": "veg_tree_dead_M_01", "weight": 2}, {"model": "veg_tree_dead_L_01", "weight": 1}, {"model": "veg_spruce_dead_M_01", "weight": 1}, {"model": "veg_spruce_dead_L_01", "weight": 1}], "note": "сухостой проклятого леса", "tris": 1535},
   {"id": "path_bushes", "spacing": 3.0, "items": [{"model": "veg_bush_S_01", "weight": 2}, {"model": "veg_bush_M_01", "weight": 2}, {"model": "veg_bush_M_02", "weight": 1}, {"model": "veg_bush_L_01", "weight": 1}], "note": "кусты у троп", "tris": 180},
