@@ -14,6 +14,7 @@
     "_doc": "Треугольники LOD0 по семействам (docs/ASSETS.md). lod: нужен ли _LOD1 (~40% от LOD0). Ключ — префикс имени ассета, берётся самый длинный совпавший.",
     "veg_spruce":   { "tris": [1500, 4000], "lod": true },
     "veg_oak":      { "tris": [1500, 4000], "lod": true },
+    "veg_tree_dead":      { "tris": [800, 3000], "lod": true, "_doc": "голое лиственное дерево без карточек листвы: дешевле живого" },
     "veg_enchanted_tree": { "tris": [1500, 4000], "lod": true },
     "veg":          { "tris": [20, 1500],   "lod": false },
     "rock":         { "tris": [200, 1500],  "lod": false },
@@ -140,7 +141,11 @@
     "root_dark": "#5e4e40",
     "ooze_black": "#221f26",
     "ooze_sheen": "#3a3542",
-    "blood_base": "#c8c0b8"
+    "blood_base": "#c8c0b8",
+    "_props_doc": "итерация 3: banner_cloth — светлая ткань знамени (цвет фракции — tint в игре), candle_wax — воск свечей",
+    "banner_cloth": "#b8ae98",
+    "candle_wax": "#d9cfb6",
+    "mirror_dark": "#3a4248"
   },
 
   "materials": {
@@ -172,6 +177,7 @@
     "bone":       { "roughness": [0.60, 0.80], "metallic": 0.0 },
     "armor_dark": { "roughness": [0.30, 0.50], "metallic": 1.0 },
     "mushroom":   { "roughness": [0.45, 0.65], "metallic": 0.0 },
+    "wax":        { "roughness": [0.35, 0.55], "metallic": 0.0 },
     "ooze":       { "roughness": [0.06, 0.14], "metallic": 0.0, "_doc": "чёрная жижа по лору: почти чёрная, мокрый блеск" }
   },
 

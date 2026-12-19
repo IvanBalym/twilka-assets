@@ -368,6 +368,110 @@ def prop_boat_01():
     return finish(b, "bt"), {}
 
 
+# --- итерация 3: знамёна и свечи (замена banner_red и candle_lit KayKit) -------------
+
+def cloth(b, tl, right, down, n, nx=5, ny=7, wave=0.05, tail=0.25, shape="swallow"):
+    """Полотнище: сетка nx × ny от верхнего левого угла tl, волна по нормали n растёт к низу.
+    shape: swallow — «ласточкин хвост» (вырез посередине), point — острый низ. Обе стороны."""
+    tl, right, down, n = Vector(tl), Vector(right), Vector(down), Vector(n).normalized()
+
+    def p(i, j):
+        u, v = i / nx, j / ny
+        k = abs(2 * u - 1)
+        vmax = 1 - tail * (1 - k) if shape == "swallow" else 1 - tail * k
+        vv = v * vmax
+        return tl + right * u + down * vv + n * wave * math.sin(math.pi * (2 * u + vv * 1.3)) * vv
+
+    for i in range(nx):
+        for j in range(ny):
+            q = [p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)]
+            b.poly_dir(q, "banner", n, grain=down)
+            b.poly_dir([v - n * 0.006 for v in q], "banner", -n, grain=down)
+
+
+@asset
+def prop_banner_01():
+    """Знамя на шесте 3.4 м: перекладина, полотнище 0.9 × 1.7 м с «ласточкиным хвостом», упоры у земли."""
+    b = bld.Builder(311)
+    b.log(Vector((0, 0, -0.2)), Vector((0, 0, 3.3)), 0.055, sides=7, key="timber")
+    b.lathe(Vector((0, 0, 3.3)), [(0.06, 0), (0.07, 0.05), (0.0, 0.28)], "iron", sides=6, cap=False)   # навершие
+    b.log(Vector((-0.52, -0.15, 3.02)), Vector((0.52, -0.15, 3.02)), 0.03, sides=5, key="timber")
+    b.log(Vector((0, 0, 3.02)), Vector((0, -0.17, 3.02)), 0.025, sides=4, key="iron")       # крепление к шесту
+    for sx in (-1, 1):
+        b.lathe(Vector((sx * 0.52, -0.15, 3.02)), [(0.04, 0), (0.0, 0.08)], "iron", sides=5, axis=Vector((sx, 0, 0)),
+                cap=False)
+    for k in range(3):
+        t = 2 * math.pi * k / 3 + 0.5
+        b.log(Vector((math.cos(t) * 0.42, math.sin(t) * 0.42, -0.05)), Vector((0, 0, 0.5)), 0.03, sides=5,
+              key="timber")
+    cloth(b, (-0.46, -0.15, 3.0), (0.92, 0, 0), (0, 0, -1.7), -Y, wave=0.06, tail=0.22, shape="swallow")
+    return finish(b, "bn1"), {}
+
+
+@asset
+def prop_banner_02():
+    """Настенное знамя: железная штанга на двух крюках, полотнище 0.76 × 1.4 м с острым низом.
+    Стена — плоскость y = 0, знамя в −Y (как настенный факел)."""
+    b = bld.Builder(312)
+    for sx in (-1, 1):
+        b.aabox((sx * 0.36 - 0.04, 0.0, 2.62), (sx * 0.36 + 0.04, 0.02, 2.78), "iron", grain=Z)
+        b.log(Vector((sx * 0.36, 0.01, 2.7)), Vector((sx * 0.36, -0.13, 2.7)), 0.012, key="iron", sides=4)
+    b.log(Vector((-0.45, -0.13, 2.7)), Vector((0.45, -0.13, 2.7)), 0.016, key="iron", sides=5)
+    cloth(b, (-0.38, -0.14, 2.68), (0.76, 0, 0), (0, 0, -1.4), -Y, ny=9, wave=0.03, tail=0.22, shape="point")
+    return finish(b, "bn2"), {}
+
+
+def candle(b, c, r, h, rng, flame=True):
+    """Свеча: ствол с наплывами у основания, лужица воска, фитиль и ядро пламени."""
+    c = Vector(c)
+    b.lathe(c, [(r * 1.9, 0), (r * 1.6, 0.006), (r * 1.15, 0.015)], "wax", sides=7, cap=False)     # лужица
+    b.lathe(c, [(r * 1.15, 0.0), (r * 1.08, h * 0.25), (r, h * 0.6), (r * 1.03, h * 0.92), (r * 0.8, h)],
+            "wax", sides=7, cap=True, phase=rng.random())
+    if flame:
+        b.log(c + Z * h, c + Z * (h + 0.025), 0.004, key="iron", sides=3, cap=False)
+        flame_core(b, c + Z * (h + 0.02), r * 0.55, 0.075)
+
+
+@asset
+def prop_candles_01():
+    """Свечи на плоском камне: 6 разной высоты, наплывы воска стекают на камень (кладбище, склеп)."""
+    b = bld.Builder(313)
+    rng = random.Random(313)
+    b.aabox((-0.36, -0.26, -0.04), (0.36, 0.26, 0.1), "masonry", skip=("-z",))
+    b.aabox((-0.3, -0.2, 0.1), (0.3, 0.2, 0.14), "masonry", skip=("-z",))
+    spots = [(-0.18, -0.06), (-0.04, 0.08), (0.12, -0.08), (0.2, 0.09), (-0.2, 0.11), (0.03, -0.12)]
+    for k, (x, y) in enumerate(spots):
+        candle(b, (x, y, 0.14), rng.uniform(0.026, 0.04), rng.uniform(0.08, 0.3), rng, flame=k != 4)
+    for k in range(4):   # потёки воска по краю камня
+        x = rng.uniform(-0.28, 0.28)
+        b.aabox((x - 0.02, -0.27, 0.0), (x + 0.02, -0.255, 0.14), "wax", skip=("-z", "+y"))
+    return finish(b, "cd1"), {}
+
+
+@asset
+def prop_candles_02():
+    """Железный канделябр 1.5 м на трёх ножках, три рожка со свечами и чашками для воска (часовня, архив)."""
+    b = bld.Builder(314)
+    rng = random.Random(314)
+    for k in range(3):
+        t = 2 * math.pi * k / 3
+        b.log(Vector((math.cos(t) * 0.32, math.sin(t) * 0.32, 0.0)), Vector((0, 0, 0.32)), 0.02, sides=4, key="iron")
+    b.lathe(Vector((0, 0, 0.28)), [(0.045, 0), (0.03, 0.3), (0.05, 0.36), (0.028, 0.42), (0.025, 1.12),
+                                   (0.05, 1.18), (0.03, 1.22)], "iron", sides=7, cap=False)
+    tops = [Vector((0, 0, 1.5))]
+    for k in range(2):
+        sx = -1 if k else 1
+        a, m, e = Vector((0, 0, 1.2)), Vector((sx * 0.24, 0, 1.18)), Vector((sx * 0.3, 0, 1.36))
+        b.log(a, m, 0.014, key="iron", sides=4)
+        b.log(m, e, 0.014, key="iron", sides=4)
+        tops.append(e)
+    b.log(Vector((0, 0, 1.22)), tops[0], 0.016, key="iron", sides=4)
+    for t in tops:
+        b.lathe(t, [(0.02, -0.02), (0.08, 0.0), (0.085, 0.025)], "iron", sides=8, cap=False)   # чашка
+        candle(b, t + Z * 0.005, 0.03, rng.uniform(0.16, 0.24), rng)
+    return finish(b, "cd2"), {}
+
+
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     only = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []

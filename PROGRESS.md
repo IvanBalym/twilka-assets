@@ -259,3 +259,32 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] тёплый цвет обрыва — не делаем: по STYLE.md камни серые и холодные, тон даёт свет биома
 - [x] validate / style_check без ошибок
 
+### Шаг 2. Декор: замена моделей KayKit (2026-12-19)
+| KayKit (`world/catalog.jsonc`) | Наше |
+|---|---|
+| `spruce` (OBJ) | `veg_spruce_S/M/L/XL_01` |
+| Tree_1/2/4_A | **`veg_oak_S_01`** (новый, молодой), `veg_oak_M_01`, `veg_oak_L_01/02` |
+| Tree_Bare_1/2_A | **`veg_tree_dead_M/L_01`** (новые), `veg_spruce_dead_M/L_01` |
+| Bush_1_A, Bush_2_C (цветущие) | **`veg_bush_flower_01/02`** (новые) |
+| Bush_2_A, Bush_4_A | `veg_bush_S/M/L` |
+| Grass_1/2_A | `veg_grass_clump_01..04` |
+| Rock_1_A / 2_B / 3_C | `rock_boulder_S/M/L`, `rock_pebbles_*` |
+| rubble_large | **`ruin_rubble_01/02`** (новые) |
+| pillar | `ruin_column_01..04` |
+| barrel_large / small, crates_stacked | `prop_barrel_01/02`, `prop_crate_01/02` |
+| banner_red | **`prop_banner_01/02`** (новые) |
+| candle_lit | **`prop_candles_01/02`** (новые) |
+| интерактивы: костёр, торговец, сундук, склеп, алтарь | `prop_campfire_01`, `bld_market_stall_01`, `prop_chest_01`, `crypt_entrance_01`, **`ruin_altar_01`** (новый) |
+
+- [x] `veg_oak.py`: `veg_oak_S_01` (1744 / LOD1 770); фильтр `-- имя`
+- [x] `veg_tree_dead.py` (новый): дерево сучьев из seed, LOD0 и LOD1 из одной формы; M 1226 / 488, L 1580 / 596;
+      бюджет `veg_tree_dead` 800–3000 (без листвы дешевле живого)
+- [x] `veg_bush.py`: `veg_bush_flower_01/02` — клубы + головки лепестков (белые, фиолетовые), с `_BEND`
+- [x] `props_village.py`: `prop_banner_01/02` (ткань — материал `banner`, tint фракции), `prop_candles_01/02`
+      (воск — новый пресет `wax`, пламя — `fire_orange`)
+- [x] `ruins.py`: `ruin_rubble_01/02` (куча блоков по куполу + осколки), `ruin_altar_01` (гладь — материал `mirror`,
+      руны `spirit_cyan`)
+- [x] style.json: пресет `wax`, цвета `banner_cloth`, `candle_wax`, `mirror_dark`, бюджет `veg_tree_dead`
+- [x] превью `previews/{veg,prop,ruin}_*.png`; validate (0 ошибок, warn только старые), style_check 0;
+      повторная сборка побайтно совпадает
+

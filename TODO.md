@@ -30,28 +30,8 @@
 - [ ] в игре: смешивание по рецепту из `tools/blender/preview_world_ground.py` (height-blend, tint) — шаг 7
 - [ ] в игре: у `crypt_approach` 9 материалов земли (лимит чанка 8) — убрать `leaves` или `rock_dark` из биома
 
-### Шаг 2. Декор: замена каждой модели KayKit
-| KayKit (catalog) | Наше | Новое? |
-|---|---|---|
-| `spruce` (OBJ) | `veg_spruce_S/M/L/XL_01` | — |
-| Tree_1/2/4_A (лиственные) | `veg_oak_M_01`, `veg_oak_L_01/02` | **`veg_oak_S_01`** — молодой дуб для луга |
-| Tree_Bare_1/2_A | `veg_spruce_dead_M/L_01` | **`veg_tree_dead_M/L_01`** — сухое лиственное, корявое (проклятый лес) |
-| Bush_1_A, Bush_2_C (цветущие) | `veg_bush_*` + `veg_flower_*` | **`veg_bush_flower_01/02`** — куст с цветами |
-| Bush_2_A, Bush_4_A | `veg_bush_S/M/L` | — |
-| Grass_1/2_A | `veg_grass_clump_01..04` | — |
-| Rock_1_A / 2_B / 3_C | `rock_boulder_S/M/L`, `rock_pebbles_*` | — |
-| rubble_large | `ruin_wall_*` | **`ruin_rubble_01/02`** — груда обломков, если `ruin_wall` не подходит |
-| pillar | `ruin_column_01..04` | — |
-| barrel_large / small | `prop_barrel_01/02` | — |
-| crates_stacked | `prop_crate_01/02` | — |
-| banner_red | — | **`prop_banner_01/02`** — знамя на шесте и настенное, ткань с tint |
-| candle_lit | — | **`prop_candles_01/02`** — свечи на камне и одна свеча, emissive |
-
-Ещё заменяем то, что игра рисует не из каталога:
-- коробки `building` в деревне → `bld_house_*`, `bld_tavern_L_01`, `bld_shed_*` (нужно поле `model` у шага `building`);
-- интерактивы: костёр → `prop_campfire_01`, торговец → `bld_market_stall_01`, сундук → `prop_chest_01`,
-  дверь склепа → `crypt_entrance_01`; **`ruin_altar_01`** — Алтарь Отражений, новый (или `ruin_shrine_01`, если подходит).
-- [ ] новые модели из таблицы (бюджеты по `docs/ASSETS.md`, LOD у деревьев), превью, validate, style_check
+### Шаг 2. Декор: замена моделей KayKit — сделано (2026-12-19), см. `PROGRESS.md`
+- [ ] в игре (шаг 7): у шага `building` поле `model` (коробки деревни → `bld_*`), интерактивы на наших моделях
 
 ### Шаг 3. Каталог и наборы
 - [ ] `tools/world_catalog.py` (обычный python): читает glb из `raw/` и пишет `export/world/catalog.jsonc`.

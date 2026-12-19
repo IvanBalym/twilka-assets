@@ -1,6 +1,8 @@
-"""Дубы P1: veg_oak_M_01, veg_oak_L_01, veg_oak_L_02 (реф docs/refs/deep_forest.jpg).
+"""Дубы P1: veg_oak_S_01, veg_oak_M_01, veg_oak_L_01, veg_oak_L_02 (реф docs/refs/deep_forest.jpg).
 
-  "$BLENDER" -b --python-exit-code 1 -P tools/blender/veg_oak.py
+  "$BLENDER" -b --python-exit-code 1 -P tools/blender/veg_oak.py [-- имя ...]
+
+veg_oak_S_01 — молодой дуб для луга и опушки (замена лиственных деревьев KayKit, итерация 3).
 
 Толстый короткий ствол с корнями-контрфорсами, 3–5 главных сучьев расходятся из развилки,
 от них ветви к клубам кроны. Крона — клубы как у кустов (docs/STYLE.md §3): ядро-сфера
@@ -26,6 +28,7 @@ Z = Vector((0, 0, 1))
 # h — высота, R — радиус кроны, r0 — радиус ствола, fork — высота развилки (доля h),
 # limbs — главных сучьев, clumps — клубов кроны, target — треугольников LOD0
 OAKS = {
+    "veg_oak_S_01": dict(h=4.4, R=2.0, r0=0.17, fork=0.46, limbs=3, clumps=8, target=1800, seed=300),
     "veg_oak_M_01": dict(h=6.0, R=2.6, r0=0.3, fork=0.42, limbs=4, clumps=8, target=2400, seed=301),
     "veg_oak_L_01": dict(h=8.5, R=3.6, r0=0.42, fork=0.4, limbs=5, clumps=10, target=3300, seed=302),
     "veg_oak_L_02": dict(h=8.0, R=4.0, r0=0.45, fork=0.36, limbs=5, clumps=11, target=3500, seed=303),
@@ -177,8 +180,10 @@ def build(name, p):
 
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    only = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     for name, p in OAKS.items():
-        build(name, p)
+        if not only or name in only:
+            build(name, p)
 
 
 main()

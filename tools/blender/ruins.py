@@ -9,6 +9,10 @@
   crypt_entrance_01    вход в склеп: подиум, портик с колоннами, арка, решётка, жаровни (spirit_cyan)
   ruin_shrine_01       ступенчатое святилище-трон (docs/refs/autumn_frost.jpg), руна spirit_cyan
   ruin_runestone_01..03 рунные камни (руны spirit_cyan / void_green)
+  ruin_rubble_01, _02  груды обломков: куча тёсаных блоков и осколков; вытянутая с барабаном колонны
+                       (итерация 3, замена rubble_large KayKit)
+  ruin_altar_01        Алтарь Отражений: восьмигранный подиум, пьедестал, чаша с тёмной зеркальной гладью,
+                       кольцо рун spirit_cyan по краю чаши (смена форм у игрока)
 
 Камень — скала rock_cliff_01 по triplanar (как валуны), форма — поблочно, мох и затенение —
 COLOR_0 (bld.ruin_shade: мох на верхних гранях и у земли). Свечение — палитра style.json.
@@ -603,6 +607,85 @@ def ruin_runestone_03():
     runestone(b, random.Random(463), 2.7, 0.5, "glow_void", RUNES[2])
     objs = [finish(b, "rs3", moss=0.6)]
     rubble(objs, random.Random(3), 3, ((-0.9, 0.9), (-1.0, -0.55)), size=(0.12, 0.22), name="rs3r")
+    return objs
+
+
+# --- итерация 3: груды обломков и алтарь ---------------------------------------
+
+def heap(b, rng, n, rx, ry, h, size=(0.45, 0.8)):
+    """Куча тёсаных блоков: высота блока по куполу (выше к центру), блоки наклонены и врезаны
+    друг в друга — сверху читается сплошной холм, а не россыпь."""
+    for k in range(n):
+        a = rng.uniform(0, 2 * math.pi)
+        d = math.sqrt(rng.random())
+        x, y = math.cos(a) * d * rx, math.sin(a) * d * ry
+        dome = max(0.0, 1 - d * d)
+        s = rng.uniform(*size) * (0.75 + 0.35 * (1 - d))
+        z = h * dome * rng.uniform(0.75, 1.0) - s * 0.35
+        block(b, (x, y, z), (s, s * rng.uniform(0.55, 0.85), s * rng.uniform(0.4, 0.6)), rot=rng.uniform(0, math.pi),
+              tilt=(rng.uniform(-0.5, 0.5), rng.uniform(-0.5, 0.5)), skip=())
+
+
+@asset("ruin")
+def ruin_rubble_01():
+    """Груда обломков ~2.8 × 2.2 м, 1 м высотой: тёсаные блоки вперемешку с осколками."""
+    b = bld.Builder(471)
+    rng = random.Random(471)
+    heap(b, rng, 26, 1.3, 1.0, 1.0)
+    objs = [finish(b, "rb1", moss=0.7)]
+    rubble(objs, rng, 9, ((-1.5, 1.5), (-1.2, 1.2)), size=(0.12, 0.3), name="rb1r")
+    return objs
+
+
+@asset("ruin")
+def ruin_rubble_02():
+    """Вытянутая низкая груда 3.5 м: блоки, барабан колонны, клинчатый камень арки, осколки."""
+    b = bld.Builder(472)
+    rng = random.Random(472)
+    heap(b, rng, 18, 1.7, 0.7, 0.65, size=(0.4, 0.7))
+    r = 0.36
+    b.lathe(Vector((1.1, 0.5, r * 0.9)), [(r, -0.35), (r * 0.97, 0.4)], "ruin", sides=12,
+            axis=Vector((0.3, 0.95, 0.1)), cap=True)
+    d = Vector((0.5, 0, 0.85)).normalized()
+    b.box(Vector((-1.4, 0.35, 0.0)), Vector((0.5, 0.15, 0.0)), Vector((-0.1, 0.4, 0.0)), d * 0.45, "ruin",
+          grain=X)
+    objs = [finish(b, "rb2", moss=0.7)]
+    rubble(objs, rng, 7, ((-2.0, 2.0), (-0.9, 0.9)), size=(0.12, 0.28), name="rb2r")
+    return objs
+
+
+@asset("ruin")
+def ruin_altar_01():
+    """Алтарь Отражений: подиум в две ступени, пьедестал, чаша с тёмной гладью, руны по краю."""
+    b = bld.Builder(481)
+    rng = random.Random(481)
+    ph = math.pi / 8
+    b.lathe(Vector((0, 0, -0.12)), [(1.55, 0), (1.55, 0.34), (1.2, 0.34)], "ruin", sides=8, cap=False, phase=ph)
+    b.lathe(Vector((0, 0, 0.22)), [(1.2, 0), (1.12, 0.0), (1.12, 0.26), (0.8, 0.26)], "ruin", sides=8, cap=False,
+            phase=ph)
+    b.lathe(Vector((0, 0, 0.48)), [(0.8, 0), (0.42, 0.0), (0.36, 0.12), (0.3, 0.62), (0.36, 0.7)], "ruin",
+            sides=8, cap=False, phase=ph)
+    # чаша: внешняя стенка, широкий край, внутренняя стенка вниз к глади
+    top = 1.18
+    b.lathe(Vector((0, 0, 0.48)), [(0.36, 0.7), (0.72, top - 0.48 - 0.12), (0.8, top - 0.48), (0.66, top - 0.48),
+                                   (0.62, top - 0.48 - 0.06)], "ruin", sides=8, cap=False, phase=ph)
+    b.lathe(Vector((0, 0, top - 0.06)), [(0.62, 0.0)], "mirror", sides=8, cap=True, phase=ph)
+    # руны на краю чаши: короткие черты по восьми граням
+    for i in range(8):
+        a = ph + 2 * math.pi * (i + 0.5) / 8
+        c = Vector((math.cos(a) * 0.73, math.sin(a) * 0.73, top + 0.003))
+        tdir = Vector((-math.sin(a), math.cos(a), 0)) * (0.07 if i % 2 else 0.11)
+        b.beam(c - tdir, c + tdir, 0.025, 0.008, Z, "glow_cyan", back=False)
+    # две стелы по бокам подиума с вертикальной руной
+    for sx in (-1, 1):
+        c = Vector((sx * 1.3, 0.35, 0.22))
+        block(b, c, (0.34, 0.3, 1.25), rot=sx * 0.35)
+        block(b, c + Z * 1.25, (0.42, 0.38, 0.12), rot=sx * 0.35, skip=())
+        m = Matrix.Rotation(sx * 0.35, 3, "Z")
+        f = c + m @ Vector((0, -0.16, 0))
+        b.beam(f + Z * 0.45, f + Z * 1.05, 0.04, 0.012, m @ -Y, "glow_cyan", back=False)
+    objs = [finish(b, "alt", moss=0.55)]
+    rubble(objs, rng, 4, ((-1.9, 1.9), (-1.9, -1.4)), size=(0.1, 0.22), name="altr")
     return objs
 
 

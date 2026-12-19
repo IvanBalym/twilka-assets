@@ -40,8 +40,12 @@ MATS = {
     "mush_stem": ("mushroom", "mushroom_stem", None),
     # добыча жижи (props_oil.py)
     "ooze":      ("ooze", "ooze_black", None),
+    # итерация 3: знамёна и свечи (props_village.py)
+    "banner":    ("cloth", "banner_cloth", None),    # ткань знамени: цвет фракции — tint в игре
+    "wax":       ("wax", "candle_wax", None),
+    "mirror":    ("ice", "mirror_dark", None),       # гладь чаши Алтаря Отражений: тёмная, почти зеркальная
 }
-TINTABLE = {"cloth"}
+TINTABLE = {"cloth", "banner"}
 GLOW = {"glow_cyan": "spirit_cyan", "glow_void": "void_green", "glow_ooze": "ooze_violet"}
 # масштаб UV: сколько тайлов на TILE_M (сланец в рефе мельче, чем в скане)
 UV_SCALE = {"slate": 2.0, "thatch": 1.5}
