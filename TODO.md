@@ -140,6 +140,56 @@
 
 ---
 
+## Итерация 3б — мир Blackwick: биомы карты и мотив смолы
+Источник: `docs/BIOMES.md` (облик биомов, раздел «Ассеты окружения»), карта — `docs/WORLD_MAP.md`.
+Решения пользователя (2026-12-19): у каждого региона карты свой облик; новый биом — это запись в `style.json`
+и LUT, а не новые модели; рефы пользователь делает сам в Nano Banana по промптам из BIOMES.md.
+
+**Порядок с итерацией 3.** Шаг Б1 — сразу после шага 0 (те же правки `style.json`, имена уже новые).
+Шаги Б2–Б3 — после шага 3 (каталог и наборы), до шага 7. Если пользователь скажет — раньше.
+Связь регионов карты с биомами игры (`village` → Tarwell, `cursed_forest` → Pitchwood и т.д.) решает
+основной репо; здесь id биомов = имена из таблицы ниже.
+
+### Шаг Б1. Биомы карты в `style.json` и LUT
+| Биом | Регион карты | Основа (после шага 0) | LUT |
+|---|---|---|---|
+| `quarry` | The Shelves | `village`, туман пыльный, листва `dead` | `village_dusk` |
+| `city` | столица Blackwick | `village`, туман гуще, жёлто-серый | **`city_smog`**, новый |
+| `undercity` | Underways | `crypt_approach` | `crypt` |
+| `ash_heath` | The Scorch | `forest_autumn` теплее, дымный туман, листва `dead` | **`scorch`**, новый |
+| `seep_marsh` | Sumpmire | `forest_storm` без ливня, туман гуще | **`marsh`**, новый |
+| `salt_coast` | Drowned Coast | `forest_autumn` без инея, морской туман | `forest_storm` светлее |
+| `tar_lake` | Pitch Lake, Mothercut | `village` теплее, марево | **`tar_lake`**, новый |
+| `glacier` | Greyteeth Pass | `forest_autumn` ярче и холоднее | `forest_autumn` |
+| `catacomb` | Deep Archive | `crypt_approach` | `crypt` |
+Плюс LUT **`highcroft_noon`** для Highcroft Vale (биом `village` днём или `meadow` из шага 0).
+- [ ] 9 записей в `style.json → biomes` (свет, туман, rim, tint листвы, вода, акценты — по BIOMES.md, «Свет», «Палитра»)
+- [ ] 5 новых LUT через `lut.py`
+- [ ] когда пользователь положит рефы в `docs/refs/biomes/<biome>_game.jpg` / `_mood.jpg` — снять `frame_target`
+      (`style_check.py -- frame`) и подогнать LUT
+- [ ] превью: одна тестовая сцена в каждом новом биоме → `previews/biomes_world.png`
+
+### Шаг Б2. Минимум 1 — мотив смолы и ярус I (ID и основа — BIOMES.md, таблица «Минимум 1»)
+- [ ] `prop_pipe` ×6 — модули трубы: прямая, колено, тройник, вентиль, опора, прорыв (iron + сажа, клёпка)
+- [ ] `prop_derrick` ×3 — деревянная вышка с воротом и бадьёй; сломанная; утонувшая по пояс (от `prop_oil_rig_01`)
+- [ ] `prop_seep_pocket` ×2 — смоляной карман: чёрная лужа с пузырями и кромкой (пресет `ooze`, `glow_ooze`)
+- [ ] `decal_tar_stain` ×3 — потёки и пятна смолы на земле и стенах
+- [ ] `prop_grave_lantern` (от `prop_lantern_01`), `prop_barrel_stack` (от `prop_barrel_01/02`)
+- [ ] `ground_gravel` (CC0, ambientCG), `prop_crane`, `prop_minecart` + `prop_rail` ×2
+- [ ] набор `oil_field` из шага 3 собрать уже из этих моделей
+- [ ] сцены-превью Tarwell и Pitchwood в своих биомах → `previews/world_tarwell_*.png`, `world_pitchwood_*.png`
+      (сравнить с рефами пользователя)
+
+### Шаг Б3. Минимум 2 — ярус II (BIOMES.md, таблица «Минимум 2»)
+- [ ] `bld_satyr_hollow` ×2, `bld_tent` ×2, `prop_trophy_rack`, `prop_chalice`
+- [ ] `prop_husk_shell` ×2 (крупный), `prop_bell_spire` (от `bld_tower_01`), `bld_chapel_S`
+- [ ] `ground_ash` (+ маска углей emissive), `veg_tree_charred` ×2 (от `veg_spruce_dead`), `bld_still_ruin` (от `prop_oil_rig_03`)
+
+### Позже (ярусы III–IV, город) — список в BIOMES.md, «Позже»
+Город, подземелья, The Hulk, `ground_tar_crust` и прочее — только по запросу пользователя.
+
+---
+
 ## Итерация 4 — P2 окружения (`docs/ASSETS.md`)
 - [ ] `ground_clover` — клевер, мелкая зелень (зелёный лес)
 - [ ] `ground_glow_moss` — мох со светящимися точками, + emissive (волшебный)
