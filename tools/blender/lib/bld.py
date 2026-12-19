@@ -44,6 +44,10 @@ MATS = {
     "banner":    ("cloth", "banner_cloth", None),    # ткань знамени: цвет фракции — tint в игре
     "wax":       ("wax", "candle_wax", None),
     "mirror":    ("ice", "mirror_dark", None),       # гладь чаши Алтаря Отражений: тёмная, почти зеркальная
+    # входы в данжи (caves.py)
+    "bone":      ("bone", "bone_tint", None),
+    "void":      ("stone", "cave_void", None),        # дно тоннеля: темнота
+    "seal":      ("wax", "seal_wax", None),           # сургуч печатей
 }
 TINTABLE = {"cloth", "banner"}
 GLOW = {"glow_cyan": "spirit_cyan", "glow_void": "void_green", "glow_ooze": "ooze_violet"}
@@ -65,6 +69,8 @@ def mat(key):
     elif key == "ruin":  # тёсаный камень руин: та же скала, что у валунов (triplanar), мох — COLOR_0
         m = style.material("bld_ruin", "stone", base_color=st["albedo_colors"]["ruin_tint"],
                            triplanar="rock_cliff_01")
+    elif key == "ice":   # лёд: тот же набор, что у льдин (frozen_shore.py), triplanar
+        m = style.material("bld_ice", "ice", base_color=st["albedo_colors"]["ice_tint"], triplanar="ground_ice_cracked")
     elif key == "gold":
         m = style.material("bld_gold", "gold", base_color=st["albedo_colors"]["gold_tint"])
     else:

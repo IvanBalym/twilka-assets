@@ -44,6 +44,7 @@
     "bld_house_S":  { "tris": [1000, 4000], "lod": true },
     "bld":          { "tris": [2000, 6000], "lod": true },
     "crypt":        { "tris": [2000, 6000], "lod": true },
+    "cave_entrance": { "tris": [600, 6000], "lod": true, "modular": 6.5, "_doc": "входы в данжи (docs/CAVES.md): pivot — порог входа на линии контура утёса, лицо в −Y; ширина до 13 м" },
     "lod1_ratio":   [0.25, 0.55],
     "_waterline_doc": "waterline: pivot — центр по X/Z на уровне воды (y = 0), низ уходит под воду не глубже waterline м. Игра ставит модель прямо на высоту воды.",
     "_modular_doc": "modular: шаг сетки, м. Pivot таких модулей — точка привязки на сетке (0,0,0), а не центр bbox; низ может уходить под землю до 0.5 м.",
@@ -147,7 +148,11 @@
     "_props_doc": "итерация 3: banner_cloth — светлая ткань знамени (цвет фракции — tint в игре), candle_wax — воск свечей",
     "banner_cloth": "#b8ae98",
     "candle_wax": "#d9cfb6",
-    "mirror_dark": "#3a4248"
+    "mirror_dark": "#3a4248",
+    "_caves_doc": "входы в данжи (caves.py): bone_tint — кость рогов и черепов, cave_void — глубина тоннеля (почти чёрный), seal_wax — сургуч печатей Sunken Registry",
+    "bone_tint": "#d8ccb2",
+    "cave_void": "#0b0a0d",
+    "seal_wax": "#7a2e2a"
   },
 
   "materials": {

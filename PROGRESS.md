@@ -319,3 +319,16 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] style.json: бюджеты `cliff_ramp_side` (modular 6.5) и `cliff_joint`; каталог мира — 173 модели (+ утёсы v2)
 - [x] старые `cliff_module_*` не удалены, помечены устаревшими в ASSETS.md
 
+### Шаг 5. Входы в данжи (2026-12-19)
+- [x] `tools/blender/caves.py`: 9 входов, у каждого данжа свой стиль (docs/CAVES.md): Hollow of Horns (рога, черепа,
+      тотемы), Old Bore (крепь, обсадная труба, жижа), Sunken Registry (портал часовни во льду, печати),
+      Smugglers' Sluice (кирпичный водосброс, решётка, шлюз), Root Vault (эльфийская арка, корни, руны),
+      Deepbore (железный портал Компании, клеть, копёр), The Still (кирпичный цех, медный куб), Undercroft
+      (притвор подвалов, герб Vey), логово-грот. The Ossuary — crypt_entrance_01. The Hulk — с моделью танкера.
+- [x] входы в утёс — лицо cliffs_v2 с проёмом (`wall(hole=…)`, модули утёсов побайтно не изменились), тоннель 4 м
+      с темнотой по COLOR_0 и тёмным «фартуком» у порога: с камеры 58° проём сжат, вход читается по пятну
+- [x] `raw/cave/cave_entrances.json` — точка интерактива, радиус, данж, регион, высота утёса
+- [x] style.json: цвета bone_tint, cave_void, seal_wax, бюджет cave_entrance; bld: ключи bone, void, seal, ice
+- [x] превью `previews/cave_*.png` (лист 3×3: вход между cliff_wall с плато); validate 0, style_check 0, повтор побайтно;
+      каталог мира — 182 модели
+

@@ -183,10 +183,11 @@ FAMILIES = {
     "bld_bridge":       (["building", "bridge"], True, [1, 1], "area", "#8a8680", "up"),
     "water_waterfall":  (["water", "waterfall"], False, [1, 1], "area", "#5a8ab0", "up"),
     "cliff":            (["cliff", "modular"], True, [1, 1], "area", "#6a6670", "up"),
+    "cave_entrance":    (["dungeon", "landmark", "interactive"], True, [1, 1], "area", "#2a2830", "up"),
     "cliff_scree":      (["cliff", "scree"], False, [1, 1], "foot", "#7a7770", "up"),
 }
 CATALOG_SKIP = ("cliff_module", "rock_terrace_block")       # устаревшие утёсы v1; v2 — docs/CLIFFS.md
-CATALOG_CATS = ("veg", "rock", "ice", "snow", "ruin", "grave", "crypt", "prop", "bld", "water", "cliff")
+CATALOG_CATS = ("veg", "rock", "ice", "snow", "ruin", "grave", "crypt", "prop", "bld", "water", "cliff", "cave")
 
 
 def family(name):

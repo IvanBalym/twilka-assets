@@ -1,0 +1,102 @@
+{
+  "_doc": "Входы в данжи (tools/blender/caves.py, docs/CAVES.md). interact — точка интерактива в координатах glTF модели (Y вверх, вход смотрит в +Z), radius — радиус кнопки, м; cliff — высота утёса v2 (M 3.5 / L 7), в который врезан вход (null — отдельная постройка).",
+  "cave_entrance_deepbore_01": {
+    "dungeon": "Deepbore",
+    "region": "Pitch Lake, Mothercut",
+    "cliff": "L",
+    "interact": [
+      0.0,
+      0.0,
+      1.2
+    ],
+    "radius": 2.5
+  },
+  "cave_entrance_horns_01": {
+    "dungeon": "Hollow of Horns",
+    "region": "Hornwood",
+    "cliff": "M",
+    "interact": [
+      0.0,
+      0.0,
+      1.2
+    ],
+    "radius": 2.5
+  },
+  "cave_entrance_lair_01": {
+    "dungeon": "логова открытого мира",
+    "region": "Shellyard, Sumpmire",
+    "cliff": "M",
+    "interact": [
+      0.0,
+      0.0,
+      1.2
+    ],
+    "radius": 2.5
+  },
+  "cave_entrance_oldbore_01": {
+    "dungeon": "Old Bore",
+    "region": "Tarwell",
+    "cliff": "M",
+    "interact": [
+      0.0,
+      0.0,
+      1.2
+    ],
+    "radius": 2.5
+  },
+  "cave_entrance_registry_01": {
+    "dungeon": "Sunken Registry",
+    "region": "Rimewater",
+    "cliff": "M",
+    "interact": [
+      0.0,
+      0.0,
+      1.2
+    ],
+    "radius": 2.5
+  },
+  "cave_entrance_rootvault_01": {
+    "dungeon": "Root Vault",
+    "region": "Glimmerfall",
+    "cliff": "L",
+    "interact": [
+      0.0,
+      0.0,
+      1.2
+    ],
+    "radius": 2.5
+  },
+  "cave_entrance_sluice_01": {
+    "dungeon": "Smugglers' Sluice",
+    "region": "Sumpmire",
+    "cliff": "M",
+    "interact": [
+      0.0,
+      0.0,
+      1.2
+    ],
+    "radius": 2.5
+  },
+  "cave_entrance_still_01": {
+    "dungeon": "The Still",
+    "region": "Stillyards",
+    "cliff": null,
+    "interact": [
+      0.0,
+      0.0,
+      1.2
+    ],
+    "radius": 2.2
+  },
+  "cave_entrance_undercroft_01": {
+    "dungeon": "Undercroft",
+    "region": "Highcroft",
+    "cliff": null,
+    "interact": [
+      0.0,
+      0.0,
+      1.2
+    ],
+    "radius": 2.0
+  }
+}

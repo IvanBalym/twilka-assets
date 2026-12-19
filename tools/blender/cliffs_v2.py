@@ -90,8 +90,9 @@ def sample_path(path, ext0, ext1):
     return out, s0
 
 
-def wall(mb, path, height, rng, seed, ext=(OVER, OVER), bulge=0.0, ledge=None, noise_amp=1.0):
-    """Лицо + крышка вдоль path. height(s_core) — высота от s ядра (0 у первой точки path)."""
+def wall(mb, path, height, rng, seed, ext=(OVER, OVER), bulge=0.0, ledge=None, noise_amp=1.0, hole=None):
+    """Лицо + крышка вдоль path. height(s_core) — высота от s ядра (0 у первой точки path).
+    hole(x, z) -> True — ячейка лица выбрасывается (проём входа в пещеру, caves.py); x — от середины ядра."""
     cols, total = sample_path(path, *ext)
     core0, core1 = ext[0], total - ext[1]
     hmax = max(height(min(max(s - core0, 0), core1 - core0)) for s, *_ in cols)
@@ -119,10 +120,13 @@ def wall(mb, path, height, rng, seed, ext=(OVER, OVER), bulge=0.0, ledge=None, n
                 o += ledge[1] * smooth(min(sc, core1 - s) / 1.0)
             col.append(p + n * o + Vector((0, 0, z)))
         grid.append((col, p, n, h))
+    xs = [s - core0 - (core1 - core0) / 2 for s, *_ in cols]
     for i in range(len(grid) - 1):
         a, b = grid[i][0], grid[i + 1][0]
         for j in range(len(a) - 1):
             q = [a[j], b[j], b[j + 1], a[j + 1]]
+            if hole and hole((xs[i] + xs[i + 1]) / 2, (zs[j] + zs[j + 1]) / 2):
+                continue
             if (q[0] - q[3]).length < 1e-4 and (q[1] - q[2]).length < 1e-4:
                 continue
             if rng.random() < 0.5:
@@ -221,4 +225,5 @@ def main():
         export.export_asset(scree(mat, seed, size, depth, n), name, "cliff", pivot="origin")
 
 
-main()
+if __name__ == "__main__":
+    main()
