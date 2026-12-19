@@ -33,15 +33,13 @@
 ### Шаг 2. Декор: замена моделей KayKit — сделано (2026-12-19), см. `PROGRESS.md`
 - [ ] в игре (шаг 7): у шага `building` поле `model` (коробки деревни → `bld_*`), интерактивы на наших моделях
 
-### Шаг 3. Каталог и наборы
-- [ ] `tools/world_catalog.py` (обычный python): читает glb из `raw/` и пишет `export/world/catalog.jsonc`.
-      Треугольники LOD0/LOD1, `radius` по основанию, высота, `solid`, `tags`, `scale`, `align` (slope для камней),
-      `color` для превью карты. Ручные поля (теги, scale, solid) — из таблицы в самом скрипте.
-- [ ] `export/world/sets.jsonc`: **те же id наборов**, что в игре (spruce_wall, spruce_deep, leafy_trees, dead_trees,
-      path_bushes, flower_bushes, grass_tufts, rocks, cliff_edge_rocks, crypt_ruins, village_clutter), только с нашими
-      моделями, поэтому `biomes.jsonc` менять не нужно. Новые наборы: `graves`, `ferns`, `forest_floor_clutter`
-      (брёвна, пни, корни, грибы), `lakeside_reeds` (камыш, кувшинки), `shore_rocks`, `ice_floes`, `snowdrifts`, `oil_field`.
-- [ ] сцена-проверка: по наборам и биому раскладка 32×32 м, как сделает мир → `previews/sets_<биом>.png`
+### Шаг 3. Каталог и наборы — сделано (2026-12-19), см. `PROGRESS.md`
+- [ ] в игре (шаг 7): `world/catalog.jsonc` и `sets.jsonc` заменить нашими `export/world/*`, модели — из `raw/` через
+      `build_assets.py`; слои «+» из `preview_world_decor.py` (новые наборы) добавить в `biomes.jsonc`
+- [ ] бюджет: ельник ≈236 тыс. треугольников на чанк, проклятый лес ≈203 тыс. (лимит 250 тыс. вместе с землёй) —
+      пока закрываем глаза (решение 2026-12-19); если не влезет — LOD1 дальше 25 м или spruce_deep реже
+- [ ] `cursed_forest` наследует ельник целиком: сухостой почти не виден за елями. Решить в игре: `replace: ["doodads"]`
+      и spruce_wall реже (как у crypt_approach)?
 
 ### Шаг 4. Утёсы-конструктор под шаг 3.5 м
 Сейчас модули 3 м и 5.5 м, мир — уровни по 3.5 м. Новый комплект `cliff_*` v2:

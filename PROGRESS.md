@@ -288,3 +288,23 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] превью `previews/{veg,prop,ruin}_*.png`; validate (0 ошибок, warn только старые), style_check 0;
       повторная сборка побайтно совпадает
 
+### Шаг 3. Каталог и наборы декора (2026-12-19)
+- [x] `tools/world_export.py -- catalog` → `export/world/catalog.jsonc`: 146 моделей (все glb, кроме утёсов — шаг 4),
+      формат `CatalogEntry` игры + `file`, `height`, `lod1`. Радиус: у деревьев — ствол с комлем без карточек листвы
+      (у живых елей не меньше 0.3 кроны, лапы до земли), у остального 0.75 габарита, у построек — круг равной площади.
+- [x] `tools/world_export.py -- sets` → `export/world/sets.jsonc`: 22 набора. 11 с id игры (биомы игры ссылаются на них
+      без правок) + новые `forest_floor`, `deadwood`, `cursed_undergrowth`, `meadow_flowers`, `glade_glow`,
+      `shore_reeds`, `shore_rocks`, `lilypads`, `graveyard`, `ancient_ruins`, `frost_scatter`.
+      Нефтяные вышки и вход в склеп — ориентиры для `place`, не наборы.
+- [x] `tools/blender/preview_world_decor.py`: биомы игры с их слоями декора на наших моделях поверх земли шага 1 →
+      `previews/world_decor_<биом>.png`, `world_decor.png`. Треугольники на чанк 32×32 м:
+
+| биом | треугольников на чанк |
+|---|---|
+| meadow | ≈38 тыс. |
+| village (без построек) | ≈7 тыс. |
+| forest | ≈236 тыс. |
+| cursed_forest | ≈203 тыс. |
+| crypt_approach | ≈76 тыс. |
+| lakeside | ≈100 тыс. |
+

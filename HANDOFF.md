@@ -23,6 +23,8 @@
 превью `preview_world_ground.py` (рецепт height-blend для шейдера игры).
 Шаг 2 сделан: замены KayKit — таблица в PROGRESS.md; новые veg_oak_S_01, veg_tree_dead_M/L_01 (`veg_tree_dead.py`),
 veg_bush_flower_01/02, prop_banner_01/02, prop_candles_01/02, ruin_rubble_01/02, ruin_altar_01.
+Шаг 3 сделан: `world_export.py -- catalog|sets` → export/world/catalog.jsonc (146) и sets.jsonc (22, id игры + новые);
+превью `preview_world_decor.py` (нужен кэш preview_world_ground.py). Ельник ≈236 тыс. tris на чанк.
 Шаг 7 — добыча жижи (`props_oil.py`: вышка, качалка, хранилище). **Итерация 2 (P1 окружения) закрыта.**
 Дальше по docs/ASSETS.md — только P2 (светящиеся грибы и мох, волшебное дерево, лианы, ручейная
 каустика, `fx_dust_mote`) и персонажи/мобы (нужен отдельный запрос). Главный открытый пункт — сборка

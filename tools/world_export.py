@@ -12,11 +12,24 @@ materials  export/world/materials.jsonc — материалы земли игр
              blend       — "height": на стыке материалов выше тот, у кого больше height (ORM.B)
              walk        — звук шагов; speedMult не задаём (это решение геймплея, не ассетов)
            13 материалов игры + 4 новых (snow, frost, ice, cobble).
+catalog    export/world/catalog.jsonc — наши модели декора и построек, формат CatalogEntry игры:
+             id = model = имя glb (raw/<кат>/<id>.glb), radius — коллизия при масштабе 1 (у деревьев —
+             ствол с комлем: вершины не-листвы ниже 0.35 м, медиана;
+             у живых елей не меньше 0.3 габарита кроны — лапы до земли; у камней и пропов — 0.75 габарита; у построек — круг
+             равной площади), solid, scale, tags, color, align — по семействам (таблица FAMILIES);
+             tris — LOD0, всё остальное снято с glb. Сверх формата игры: file, height, lod1 (треугольники
+             LOD1, если есть). Утёсы (cliff_module, rock_terrace_block) — не здесь: шаг 4, CLIFFS.md.
+sets       export/world/sets.jsonc — наборы декора на наших моделях: те же id, что в игре
+             (spruce_wall … village_clutter, биомы игры на них ссылаются), и новые (таблица SETS).
+             Проверяет, что все модели наборов есть в каталоге; печатает средние треугольники на посадку.
 
-Детерминированно: одинаковые текстуры дают одинаковый файл. Запускать после пересборки raw/ground.
+Детерминированно: одинаковые входы дают одинаковый файл. materials — после пересборки raw/ground,
+catalog и sets — после любых изменений моделей.
 """
+import glob
 import json
 import os
+import struct
 import sys
 
 import numpy as np
@@ -117,9 +130,259 @@ def cmd_materials():
     return 0
 
 
+# --- каталог моделей -------------------------------------------------------
+
+# префикс семейства (самый длинный совпавший): (теги, solid, scale, правило радиуса, цвет на превью, align)
+# правило радиуса: trunk — ствол у земли; foot — 0.75 габарита; area — круг равной площади (постройки)
+FAMILIES = {
+    "veg_spruce":       (["tree", "conifer"], True, [0.9, 1.2], "trunk", "#1f4a22", "up"),
+    "veg_spruce_dead":  (["tree", "conifer", "dead"], True, [0.9, 1.2], "trunk", "#5a4a3a", "up"),
+    "veg_oak":          (["tree", "leafy"], True, [0.9, 1.15], "trunk", "#3f7d2a", "up"),
+    "veg_tree_dead":    (["tree", "dead"], True, [0.9, 1.2], "trunk", "#6a5848", "up"),
+    "veg_bush":         (["bush"], False, [0.85, 1.2], "foot", "#4d7a33", "up"),
+    "veg_bush_flower":  (["bush", "flower"], False, [0.85, 1.15], "foot", "#8a7ab0", "up"),
+    "veg_fern":         (["fern", "undergrowth"], False, [0.85, 1.2], "foot", "#3f6a30", "up"),
+    "veg_grass_clump":  (["grass"], False, [0.8, 1.3], "foot", "#6a9a40", "up"),
+    "veg_groundcover":  (["groundcover"], False, [0.8, 1.2], "foot", "#5a8a3a", "slope"),
+    "veg_flower":       (["flower"], False, [0.85, 1.15], "foot", "#c0a0d0", "up"),
+    "veg_mushroom":     (["mushroom", "undergrowth"], False, [0.8, 1.2], "foot", "#b07050", "up"),
+    "veg_lilypad":      (["water", "lilypad"], False, [0.8, 1.2], "foot", "#3a7050", "up"),
+    "veg_reeds":        (["shore", "reeds"], False, [0.85, 1.2], "foot", "#7a8a50", "up"),
+    "veg_roots":        (["roots", "undergrowth"], False, [0.9, 1.15], "foot", "#5e4e40", "slope"),
+    "veg_log":          (["log", "deadwood"], True, [0.9, 1.1], "foot", "#6a5040", "slope"),
+    "veg_stump":        (["stump", "deadwood"], True, [0.9, 1.15], "foot", "#6a5040", "up"),
+    "veg_branches":     (["branches", "deadwood"], False, [0.85, 1.2], "foot", "#5a4a3a", "slope"),
+    "rock_boulder":     (["rock"], True, [0.8, 1.25], "foot", "#8a8780", "up"),
+    "rock_pebbles":     (["rock", "pebbles"], False, [0.8, 1.2], "foot", "#9a968e", "slope"),
+    "rock_shore":       (["rock", "shore"], True, [0.85, 1.2], "foot", "#7a7a74", "up"),
+    "ice_chunk":        (["ice", "frost"], True, [0.85, 1.2], "foot", "#c8dce4", "up"),
+    "snow_drift":       (["snow", "frost"], False, [0.85, 1.2], "foot", "#eef2f4", "slope"),
+    "ruin_column":      (["ruin", "column"], True, [0.9, 1.1], "foot", "#9a96a0", "up"),
+    "ruin_wall":        (["ruin", "wall"], True, [0.9, 1.1], "foot", "#8a8690", "up"),
+    "ruin_rubble":      (["ruin", "rubble"], True, [0.85, 1.15], "foot", "#6a6670", "up"),
+    "ruin_runestone":   (["ruin", "rune"], True, [0.9, 1.1], "foot", "#7aa0a8", "up"),
+    "ruin_shrine":      (["ruin", "landmark"], True, [1, 1], "foot", "#6a7a5a", "up"),
+    "ruin_altar":       (["ruin", "landmark", "interactive"], True, [1, 1], "foot", "#5ab0c0", "up"),
+    "grave_stone":      (["grave", "crypt"], True, [0.9, 1.1], "foot", "#7a7880", "up"),
+    "crypt_entrance":   (["crypt", "landmark", "interactive"], True, [1, 1], "area", "#4a4458", "up"),
+    "prop":             (["village", "prop"], True, [0.95, 1.05], "foot", "#9a6a3b", "up"),
+    "prop_banner":      (["village", "banner"], False, [1, 1], "foot", "#b03030", "up"),
+    "prop_candles":     (["crypt", "light"], False, [0.9, 1.1], "foot", "#ffd060", "up"),
+    "prop_torch":       (["village", "light"], False, [1, 1], "foot", "#ff9a40", "up"),
+    "prop_lantern":     (["village", "light"], True, [1, 1], "foot", "#ffb060", "up"),
+    "prop_campfire":    (["village", "light", "interactive"], True, [1, 1], "foot", "#ff7a30", "up"),
+    "prop_chest":       (["interactive"], True, [1, 1], "foot", "#c9a45c", "up"),
+    "prop_oil_rig":     (["ooze", "landmark"], True, [1, 1], "area", "#3a3542", "up"),
+    "prop_boat":        (["shore", "water"], True, [1, 1], "area", "#7a5a40", "up"),
+    "bld":              (["building"], True, [1, 1], "area", "#b09070", "up"),
+    "bld_fence":        (["building", "fence", "modular"], True, [1, 1], "area", "#8a6a4a", "up"),
+    "bld_palisade":     (["building", "palisade", "modular"], True, [1, 1], "area", "#6a5040", "up"),
+    "bld_castle_wall":  (["building", "castle", "modular"], True, [1, 1], "area", "#8a8690", "up"),
+    "bld_dock":         (["building", "dock", "modular", "shore"], True, [1, 1], "area", "#7a5a40", "up"),
+    "bld_bridge":       (["building", "bridge"], True, [1, 1], "area", "#8a8680", "up"),
+    "water_waterfall":  (["water", "waterfall"], False, [1, 1], "area", "#5a8ab0", "up"),
+}
+CATALOG_SKIP = ("cliff_module", "rock_terrace_block")       # шаг 4: утёсы v2 (docs/CLIFFS.md)
+CATALOG_CATS = ("veg", "rock", "ice", "snow", "ruin", "grave", "crypt", "prop", "bld", "water")
+
+
+def family(name):
+    keys = sorted((k for k in FAMILIES if name == k or name.startswith(k + "_")), key=len, reverse=True)
+    return FAMILIES[keys[0]] if keys else None
+
+
+def read_glb(path):
+    b = open(path, "rb").read()
+    jlen = struct.unpack("<I", b[12:16])[0]
+    j = json.loads(b[20:20 + jlen])
+    off = 20 + jlen
+    blen = struct.unpack("<I", b[off:off + 4])[0]
+    return j, b[off + 8:off + 8 + blen]
+
+
+def mesh_data(j, binc, mi, solid_only=False):
+    """(вершины (N, 3) в Y-up, треугольников) меша mi. solid_only — без карточек листвы (alphaMode MASK
+    или doubleSided: крона, лапы, трава), остаются ствол, сучья, корни."""
+    pts, tris = [], 0
+    for pr in j["meshes"][mi]["primitives"]:
+        if solid_only and "material" in pr:
+            m = j["materials"][pr["material"]]
+            if m.get("alphaMode") == "MASK" or m.get("doubleSided"):
+                continue
+        a = j["accessors"][pr["attributes"]["POSITION"]]
+        bv = j["bufferViews"][a["bufferView"]]
+        o = bv.get("byteOffset", 0) + a.get("byteOffset", 0)
+        stride = bv.get("byteStride", 12)
+        raw = np.frombuffer(binc, dtype=np.uint8, count=stride * (a["count"] - 1) + 12, offset=o)
+        v = np.lib.stride_tricks.as_strided(raw, shape=(a["count"], 12), strides=(stride, 1)).copy()
+        pts.append(v.view(np.float32).reshape(-1, 3))
+        cnt = j["accessors"][pr["indices"]]["count"] if "indices" in pr else a["count"]
+        tris += cnt // 3
+    return np.concatenate(pts).astype(np.float64), tris
+
+
+def catalog_entry(path):
+    name = os.path.splitext(os.path.basename(path))[0]
+    fam = family(name)
+    if fam is None:
+        raise SystemExit(f"нет семейства для {name}: добавь в FAMILIES")
+    tags, solid, scale, rule, color, align = fam
+    j, binc = read_glb(path)
+    nodes = {n.get("name"): n for n in j["nodes"] if "mesh" in n}
+    lod0 = nodes.get(f"{name}_LOD0") or nodes.get(name) or next(iter(nodes.values()))
+    lod1 = nodes.get(f"{name}_LOD1")
+    v, tris = mesh_data(j, binc, lod0["mesh"])
+    for n in nodes.values():                      # части без LOD (лопасти, вода) — в треугольники и габарит
+        if n is not lod0 and n is not lod1 and not n.get("name", "").endswith("_LOD1"):
+            pv, pt = mesh_data(j, binc, n["mesh"])
+            v, tris = np.concatenate([v, pv]), tris + pt
+    r_xz = np.hypot(v[:, 0], v[:, 2])
+    if rule == "trunk":
+        sv = mesh_data(j, binc, lod0["mesh"], solid_only=True)[0]
+        low = np.hypot(sv[:, 0], sv[:, 2])[sv[:, 1] < 0.35]
+        radius = max(0.15, float(np.percentile(low, 50)) if len(low) else 0.3)
+        if "conifer" in tags and "dead" not in tags:        # лапы ели до земли: под них не пройти
+            radius = max(radius, 0.3 * float(r_xz.max()))
+    elif rule == "area":
+        w, d = np.ptp(v[:, 0]), np.ptp(v[:, 2])
+        radius = float(np.sqrt(w * d / np.pi))
+    else:
+        radius = 0.75 * float(r_xz.max())
+    e = {"id": name, "model": name, "radius": round(radius, 2), "solid": solid, "scale": scale,
+         "tris": int(tris), "tags": tags, "color": color}
+    if align != "up":
+        e["align"] = align
+    e["file"] = os.path.relpath(path, os.path.join(ROOT, "raw")).replace(os.sep, "/")
+    e["height"] = round(float(v[:, 1].max()), 2)
+    if lod1:
+        e["lod1"] = mesh_data(j, binc, lod1["mesh"])[1]
+    return e
+
+
+CATALOG_HEADER = """// Каталог наших моделей (twilka-assets). СГЕНЕРИРОВАНО: tools/world_export.py -- catalog, руками не править:
+// теги, solid, scale, align, цвет — таблица FAMILIES скрипта, остальное снято с glb.
+// id = model = имя glb; file — путь от raw/; radius — коллизия при масштабе 1, м (у деревьев — ствол
+// с комлем без кроны); tris — LOD0 при масштабе 1;
+// height — высота, м; lod1 — треугольники LOD1 (у деревьев и построек). Модели в натуральную величину,
+// поэтому scale около 1 (у KayKit было 0.5–3).
+"""
+
+
+def jsonc_list(header, rows):
+    return header + "[\n" + ",\n".join("  " + json.dumps(r, ensure_ascii=False) for r in rows) + "\n]\n"
+
+
+def load_catalog():
+    cat = []
+    for c in CATALOG_CATS:
+        for p in sorted(glob.glob(os.path.join(ROOT, "raw", c, "*.glb"))):
+            if not os.path.basename(p).startswith(CATALOG_SKIP):
+                cat.append(catalog_entry(p))
+    return cat
+
+
+def cmd_catalog():
+    cat = load_catalog()
+    os.makedirs(OUT, exist_ok=True)
+    out = os.path.join(OUT, "catalog.jsonc")
+    open(out, "w", encoding="utf-8").write(jsonc_list(CATALOG_HEADER, cat))
+    for e in cat:
+        print(f"  {e['id']:<30} r={e['radius']:<5} h={e['height']:<5} tris={e['tris']:<5} {','.join(e['tags'])}")
+    print(f"{out}: {len(cat)} моделей")
+    return 0
+
+
+# --- наборы декора ---------------------------------------------------------
+
+# id: (spacing м, [(модель, вес[, scale])], описание). Первые 11 id — как в twilka/world/sets.jsonc
+# (биомы игры ссылаются на них); spacing подогнан под натуральный размер наших моделей.
+SETS = {
+    "spruce_wall":   (2.2, [("veg_spruce_M_01", 3), ("veg_spruce_L_01", 2), ("veg_spruce_S_01", 1)],
+                      "плотная стена ельника вдоль троп"),
+    "spruce_deep":   (2.9, [("veg_spruce_L_01", 2), ("veg_spruce_XL_01", 1)], "глубина леса: крупные ели"),
+    "leafy_trees":   (4.2, [("veg_oak_M_01", 2), ("veg_oak_L_01", 1), ("veg_oak_L_02", 1), ("veg_oak_S_01", 2)],
+                      "дубы луга и опушки"),
+    "dead_trees":    (4.0, [("veg_tree_dead_M_01", 2), ("veg_tree_dead_L_01", 1), ("veg_spruce_dead_M_01", 1),
+                            ("veg_spruce_dead_L_01", 1)], "сухостой проклятого леса"),
+    "path_bushes":   (3.0, [("veg_bush_S_01", 2), ("veg_bush_M_01", 2), ("veg_bush_M_02", 1), ("veg_bush_L_01", 1)],
+                      "кусты у троп"),
+    "flower_bushes": (4.0, [("veg_bush_flower_01", 1), ("veg_bush_flower_02", 1)], "цветущие кусты луга"),
+    "grass_tufts":   (1.6, [("veg_grass_clump_01", 3), ("veg_grass_clump_02", 2), ("veg_grass_clump_03", 1)],
+                      "пучки травы"),
+    "rocks":         (5.0, [("rock_boulder_S_01", 2), ("rock_boulder_S_02", 2),
+                            ("rock_boulder_M_01", 2), ("rock_boulder_M_02", 1), ("rock_boulder_L_01", 1),
+                            ("rock_pebbles_01", 1)], "валуны"),
+    "cliff_edge_rocks": (2.5, [("rock_boulder_M_01", 2), ("rock_boulder_M_02", 2), ("rock_boulder_L_02", 1),
+                               ("rock_pebbles_02", 1)], "камни у подножия утёсов"),
+    "crypt_ruins":   (6.0, [("ruin_rubble_01", 2), ("ruin_rubble_02", 2), ("ruin_column_03", 1),
+                            ("ruin_column_04", 1), ("ruin_wall_03", 1), ("rock_boulder_M_02", 2)],
+                      "обломки у склепа"),
+    "village_clutter": (5.0, [("prop_barrel_01", 2), ("prop_barrel_02", 2), ("prop_crate_01", 1),
+                              ("prop_crate_02", 1), ("prop_sack_01", 1)], "бочки, ящики, мешки"),
+    # новые наборы (итерация 3)
+    "forest_floor":  (2.4, [("veg_fern_S_01", 3), ("veg_fern_M_01", 2), ("veg_fern_L_01", 1), ("veg_branches_01", 1),
+                            ("veg_branches_02", 1), ("veg_mushroom_01", 1), ("veg_stump_S_01", 1)],
+                      "подлесок ельника: папоротник, сучья, грибы"),
+    "deadwood":      (6.0, [("veg_log_M_01", 2), ("veg_log_L_01", 1), ("veg_stump_M_01", 2), ("veg_roots_01", 1),
+                            ("veg_roots_02", 1)], "валежник: брёвна, пни, корни"),
+    "cursed_undergrowth": (2.6, [("veg_grass_clump_03", 3), ("veg_branches_03", 2), ("veg_roots_03", 1),
+                                 ("veg_mushroom_02", 1)], "сухая трава и корни проклятого леса"),
+    "meadow_flowers": (1.4, [("veg_flower_01", 2), ("veg_flower_02", 2), ("veg_flower_03", 1), ("veg_flower_04", 2),
+                             ("veg_flower_05", 2), ("veg_groundcover_01", 3)], "цветы луга"),
+    "glade_glow":    (2.0, [("veg_flower_06", 3), ("veg_groundcover_02", 2), ("veg_fern_S_01", 1)],
+                      "светящиеся цветы поляны (enchanted_glade)"),
+    "shore_reeds":   (1.8, [("veg_reeds_M_01", 2), ("veg_reeds_L_01", 1)], "камыш у воды"),
+    "shore_rocks":   (3.5, [("rock_shore_S_01", 2), ("rock_shore_M_01", 2), ("rock_shore_L_01", 1),
+                            ("rock_pebbles_03", 1)], "камни у кромки воды"),
+    "lilypads":      (2.2, [("veg_lilypad_01", 1), ("veg_lilypad_02", 1)], "кувшинки на воде"),
+    "graveyard":     (3.0, [("grave_stone_01", 2), ("grave_stone_02", 2), ("grave_stone_03", 1),
+                            ("grave_stone_04", 1), ("prop_candles_01", 1)], "надгробия"),
+    "ancient_ruins": (7.0, [("ruin_column_01", 1), ("ruin_column_02", 1), ("ruin_wall_01", 1), ("ruin_wall_02", 1),
+                            ("ruin_runestone_01", 1), ("ruin_runestone_02", 1), ("ruin_runestone_03", 1),
+                            ("ruin_rubble_01", 1)], "древние руины в лесу"),
+    "frost_scatter": (4.0, [("ice_chunk_S_01", 2), ("ice_chunk_M_01", 1), ("snow_drift_M_01", 2),
+                            ("snow_drift_L_01", 1), ("veg_grass_clump_04", 3)], "иней, сугробы, лёд (forest_autumn)"),
+}
+
+SETS_HEADER = """// Наборы декора на наших моделях (twilka-assets). СГЕНЕРИРОВАНО: tools/world_export.py -- sets, руками не править.
+// spacing — шаг сетки кандидатов, м; items — модели каталога с весами (scale — переопределение диапазона).
+// Первые id — те же, что в twilka/world/sets.jsonc: биомы игры ссылаются на них без правок.
+// note и tris (средние треугольники LOD0 на одну посадку) — справочно, игра их не читает.
+"""
+
+
+def cmd_sets():
+    cat = {e["id"]: e for e in load_catalog()}
+    rows, bad = [], []
+    for sid, (spacing, items, note) in SETS.items():
+        out = []
+        for it in items:
+            m, w = it[0], it[1]
+            if w <= 0:
+                continue
+            if m not in cat:
+                bad.append(f"{sid}: нет модели {m}")
+                continue
+            d = {"model": m, "weight": w}
+            if len(it) > 2:
+                d["scale"] = it[2]
+            out.append(d)
+        wsum = sum(d["weight"] for d in out) or 1
+        tris = round(sum(cat[d["model"]]["tris"] * d["weight"] for d in out if d["model"] in cat) / wsum)
+        rows.append({"id": sid, "spacing": spacing, "items": out, "note": note, "tris": tris})
+        print(f"  {sid:<20} spacing={spacing:<4} моделей={len(out):<2} ~{tris} tris/посадка  {note}")
+    if bad:
+        print("\n".join(bad))
+        return 1
+    out = os.path.join(OUT, "sets.jsonc")
+    open(out, "w", encoding="utf-8").write(jsonc_list(SETS_HEADER, rows))
+    print(f"{out}: {len(rows)} наборов")
+    return 0
+
+
 def main(argv):
     argv = argv[argv.index("--") + 1:] if "--" in argv else argv[1:]
-    cmds = {"materials": cmd_materials}
+    cmds = {"materials": cmd_materials, "catalog": cmd_catalog, "sets": cmd_sets}
     if not argv or argv[0] not in cmds:
         print(__doc__)
         return 2
