@@ -198,6 +198,11 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] validate / style_check без ошибок; генератор детерминирован
 
 ## Шаг 6. VFX и декали P1
+- [x] пайплайн AAA-эффектов (docs/VFX.md): объёмная симуляция `fx_sim.py` + `lib/fluid.py` → pack-флипбуки
+      (взрыв, огненный клуб, дым), слои `vfx_cine.py` (ember, flare, shockwave, heat, trail), `lib/fx.py`,
+      `preview_fx.py` (mp4 + листы ключевых кадров, bloom), проверка эффектов в validate.py
+- [x] эталон `raw/fx/effects/fx_fireball.json` (каст → полёт → взрыв → дым), декаль `decal_scorch_01`
+- [ ] ждёт оценки фаербола пользователем; затем остальные эффекты тем же пайплайном
 - [ ] fx_lightning, fx_leaf_falling, fx_snowflake, fx_godray, fx_circle_portal, fx_vortex, fx_beam,
       fx_electric_arc, fx_shadow_wisp, fx_ghost_trail, fx_ooze_drip
 - [ ] decal_cracks, decal_roots, decal_blood_ooze

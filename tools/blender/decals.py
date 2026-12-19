@@ -11,6 +11,8 @@ raw/decal/
                                    цвет в игре: tint из style.json → vegetation_tints
                                    (green / rust / dead), как у листвы. A — вырез (alpha cutout)
                                    01 редкие, 02 густые, 03 полоса вдоль тропы
+  decal_scorch_01_albedo.png       512² на 3 × 3 м: выжженное пятно взрыва (копоть, лучи выброса)
+  decal_scorch_01_emissive.png     маска тлеющих трещин (серая, цвет fire_orange в шейдере)
   decals.json                      размеры в метрах и рекомендации
 """
 import json
@@ -109,8 +111,53 @@ def leaves(name, count, seed, band=None, n=1024):
     img.write_png(os.path.join(OUT, name + "_albedo.png"), np.concatenate([rgb, a[..., None]], -1))
 
 
+# --- ожог ------------------------------------------------------------------------
+
+def scorch(name, seed, n=512):
+    """Выжженное пятно взрыва: угольный центр, лучи выброса, рваный край, тлеющие трещины.
+    _albedo — цвет (тёмный, почти нейтральный; копоть), _emissive — маска тления (серая; игра гасит
+    её за секунды, цвет — fire_orange)."""
+    v, u = img.grid(n)
+    x, y = u - 0.5, v - 0.5
+    r = np.sqrt(x * x + y * y) / 0.5
+    th = np.arctan2(y, x)
+    rng = np.random.default_rng(seed)
+    warp = img.fbm(n, beta=2.4, kmin=2, seed=seed) - 0.5
+    rays = np.zeros_like(r)
+    for _ in range(22):
+        a0, ln, wd = rng.uniform(-math.pi, math.pi), rng.uniform(0.55, 1.0), rng.uniform(0.04, 0.12)
+        d = np.angle(np.exp(1j * (th - a0)))
+        rays = np.maximum(rays, np.exp(-(d / wd) ** 2) * img.smoothstep(ln, ln * 0.35, r))
+    burn = img.smoothstep(0.95, 0.25, r + warp * 0.35)               # сплошной ожог
+    burn = np.maximum(burn, rays * 0.75 * img.smoothstep(1.0, 0.5, r))
+    soot = img.fbm(n, beta=1.6, kmin=8, seed=seed + 1)
+    # цвет: копоть от почти чёрного в центре к серо-бурому краю
+    st = style.load()["albedo_colors"]
+    c_core = np.array(style.hex_to_linear(st["scorch_core"])[:3])
+    c_edge = np.array(style.hex_to_linear(st["scorch_edge"])[:3])
+    k = np.clip(r * 1.1 + (soot - 0.5) * 0.4, 0, 1)[..., None]
+    rgb = c_core * (1 - k) + c_edge * k
+    rgb = rgb * (0.85 + 0.3 * soot[..., None])
+    rgb = np.clip(rgb, 0, 1) ** (1 / 2.2)                              # PNG sRGB
+    a = np.clip(burn * (0.75 + 0.25 * soot), 0, 1)
+    img.write_png(os.path.join(OUT, name + "_albedo.png"), np.concatenate([rgb, a[..., None]], -1))
+    # тлеющие трещины: ячейки на искривлённых координатах (не сотами), рвутся шумом, гуще к центру
+    f1, f2 = img.worley(n, 7, seed=seed + 2)
+    wu = img.fbm(n, beta=2.2, kmin=3, seed=seed + 3) - 0.5
+    wv = img.fbm(n, beta=2.2, kmin=3, seed=seed + 4) - 0.5
+    iu = np.clip(((u + wu * 0.12) * n).astype(int), 0, n - 1)
+    iv = np.clip(((v + wv * 0.12) * n).astype(int), 0, n - 1)
+    edge = (f2 - f1)[iv, iu]
+    brk = img.smoothstep(0.45, 0.7, img.fbm(n, beta=2.0, kmin=5, seed=seed + 5))
+    cracks = img.smoothstep(0.05, 0.0, edge) * brk * img.smoothstep(0.7, 0.05, r + warp * 0.3)
+    embers = img.smoothstep(0.82, 0.95, img.fbm(n, beta=1.2, kmin=20, seed=seed + 6)) * img.smoothstep(0.8, 0.2, r)
+    glow = np.clip(cracks * (0.5 + 0.7 * soot) + embers * 0.7 + np.exp(-(r / 0.22) ** 2) * 0.45, 0, 1)
+    img.write_png(os.path.join(OUT, name + "_emissive.png"), np.stack([glow, glow, glow, a], -1), srgb=False)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    scorch("decal_scorch_01", 301)
     puddle("decal_puddle_01", [(0.5, 0.5, 0.34, 0.3, 0.3, 1.0)], 101)
     puddle("decal_puddle_02", [(0.5, 0.4, 0.09, 0.27, 0.12, 0.9), (0.47, 0.7, 0.08, 0.16, -0.1, 0.8)], 102)
     puddle("decal_puddle_03", [(0.3, 0.32, 0.13, 0.11, 0.0, 0.8), (0.64, 0.42, 0.16, 0.12, 0.7, 1.0),
@@ -127,6 +174,9 @@ def main():
         "decal_leaves_scatter": {"size_m": [2.0, 2.0], "alpha": "cutout 0.5", "preset": "foliage",
                                  "tint": "vegetation_tints: green (01), rust / rust_dark (осень), dead",
                                  "variants": {"01": "редкие", "02": "густые", "03": "полоса вдоль тропы"}},
+        "decal_scorch": {"size_m": [3.0, 3.0], "alpha": "blend по A",
+                         "emissive": "_emissive × fire_orange × HDR; гаснет за 3–5 с (в эффекте fx_fireball — "
+                                     "emissive_fade), сама декаль держится 8–12 с и растворяется по fx_dissolve_noise"},
         "source": "сгенерировано кодом tools/blender/decals.py",
     }
     with open(os.path.join(OUT, "decals.json"), "w", encoding="utf-8") as f:

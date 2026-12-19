@@ -23,5 +23,13 @@
       "03": "полоса вдоль тропы"
     }
   },
+  "decal_scorch": {
+    "size_m": [
+      3.0,
+      3.0
+    ],
+    "alpha": "blend по A",
+    "emissive": "_emissive × fire_orange × HDR; гаснет за 3–5 с (в эффекте fx_fireball — emissive_fade), сама декаль держится 8–12 с и растворяется по fx_dissolve_noise"
+  },
   "source": "сгенерировано кодом tools/blender/decals.py"
 }

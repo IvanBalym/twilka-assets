@@ -16,6 +16,7 @@
   * семейства у воды (budgets.*.waterline): pivot — центр на уровне воды, низ под водой до waterline м.
 Наборы текстур (папка <id>/ с <id>_albedo.png): normal и orm рядом, все 1024², есть <id>.json и LICENSE.txt.
 Скачанные наборы (*.hdr): рядом LICENSE.txt.
+Эффекты (raw/fx/effects/*.json): текстуры, цвета палитры свечения, градиенты, бюджет частиц.
 Деформация (style.json → deformation): у трав/папоротников/кустов атрибут _BEND 0..1, поверхности
 следов ссылаются на существующие наборы, атлас штампов raw/trail/ на месте.
 
@@ -289,6 +290,64 @@ def check_texture_set(d):
     return errs, warns
 
 
+# --- эффекты ---------------------------------------------------------------
+
+def check_effect(path):
+    """raw/fx/effects/<id>.json: текстуры есть, цвета из палитры свечения, градиенты и дым из style.json,
+    зарезервированные цвета (rune_gold, danger_red) — только с role, пик частиц в бюджете."""
+    errs, warns = [], []
+    try:
+        e = json.load(open(path, encoding="utf-8"))
+    except ValueError as ex:
+        return [f"JSON: {ex}"], []
+    em = STYLE["emissive"]
+    fxdir = os.path.join(ROOT, "raw", "fx")
+    books = json.load(open(os.path.join(fxdir, "fx_flipbooks.json"), encoding="utf-8")) \
+        if os.path.exists(os.path.join(fxdir, "fx_flipbooks.json")) else {}
+    if e.get("id") != os.path.splitext(os.path.basename(path))[0]:
+        errs.append("id не совпадает с именем файла")
+
+    def color_ok(where, c):
+        if c.startswith("#"):
+            return
+        key = c.split(".")[0]
+        if key not in em["palette"]:
+            errs.append(f"{where}: цвет {c!r} не из emissive.palette")
+        elif key in em.get("reserved", {}) and not e.get("role"):
+            errs.append(f"{where}: {key} зарезервирован ({em['reserved'][key]}) — укажи role эффекта")
+
+    events = set(e.get("events", {})) | ({"launch", "impact", "projectile"} if e.get("path") else set()) | {"world"}
+    for em_ in e.get("emitters", []):
+        n = em_.get("name", "?")
+        tex = em_.get("texture", "")
+        if not (os.path.exists(os.path.join(fxdir, tex + ".png"))):
+            errs.append(f"{n}: нет текстуры raw/fx/{tex}.png")
+        if em_.get("shader") in ("fire", "smoke") and tex not in books:
+            errs.append(f"{n}: {tex} нет в fx_flipbooks.json (fx_sim.py)")
+        if em_.get("attach", "world") not in events:
+            errs.append(f"{n}: attach {em_.get('attach')!r} — нет такого события")
+        if "color" in em_:
+            color_ok(n, em_["color"])
+        if em_.get("ramp") and em_["ramp"] not in em.get("ramps", {}):
+            errs.append(f"{n}: нет градиента emissive.ramps.{em_['ramp']}")
+        if em_.get("smoke") and em_["smoke"] not in em.get("smoke", {}):
+            errs.append(f"{n}: нет дыма emissive.smoke.{em_['smoke']}")
+    for L in e.get("lights", []):
+        color_ok("light", L["color"])
+    for d in e.get("decals", []):
+        for suf in ("_albedo", "_emissive"):
+            if not os.path.exists(os.path.join(ROOT, "raw", "decal", d["texture"] + suf + ".png")):
+                errs.append(f"decal: нет raw/decal/{d['texture']}{suf}.png")
+        color_ok("decal", d.get("emissive_color", "fire_orange"))
+    lim = em.get("fx_peak_particles", 256)
+    peak = e.get("budget", {}).get("peak_particles", 0)
+    if not peak:
+        warns.append("budget.peak_particles не заполнен (preview_fx.py)")
+    elif peak > lim:
+        errs.append(f"пик частиц {peak} > {lim} (emissive.fx_peak_particles)")
+    return errs, warns
+
+
 def walk(target, rep):
     for d, _, files in sorted(os.walk(target)):
         files = sorted(files)
@@ -297,6 +356,8 @@ def walk(target, rep):
         if any(f.endswith(".hdr") for f in files) and "LICENSE.txt" not in files:
             rep.item(d, ["скачанные .hdr без LICENSE.txt"], [])
         for f in files:
+            if f.endswith(".json") and os.path.basename(d) == "effects":
+                rep.item(os.path.join(d, f), *check_effect(os.path.join(d, f)))
             if f.endswith(".glb"):
                 rep.item(os.path.join(d, f), *check_glb(os.path.join(d, f)))
 

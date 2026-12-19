@@ -98,6 +98,16 @@ def check_vfx(path):
             if s95 > 0.08 else []), []
 
 
+def check_fx_data(path):
+    """Упакованные данные эффектов (*_pack: R дым, G свечение, B толщина, A покрытие; *_normal):
+    цветом они не являются — проверяем только, что каналы не пустые."""
+    px = load_rgba(path)
+    if px[:, 3].max() < 0.05 and not path.endswith("_normal.png"):
+        return ["пустая альфа"], []
+    flat = [c for c in range(3) if px[:, c].max() - px[:, c].min() < 1e-3]
+    return ([f"каналы без данных: {flat}"] if len(flat) == 3 else []), []
+
+
 def cmd_textures(root):
     bad = 0
     files = []
@@ -107,6 +117,8 @@ def cmd_textures(root):
         name = os.path.basename(f).lower()
         if "_albedo" in name or name.endswith("_basecolor.png"):
             errs, warns = check_albedo(f)
+        elif name.startswith("fx_") and (name.endswith("_pack.png") or name.endswith("_normal.png")):
+            errs, warns = check_fx_data(f)
         elif name.startswith("fx_"):
             errs, warns = check_vfx(f)
         else:
