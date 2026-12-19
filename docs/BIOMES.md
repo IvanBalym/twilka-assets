@@ -385,6 +385,8 @@ Catacombs and a secret archive deep under a cathedral. Black warm stone walls wi
 
 ### Минимум 1 — мотив смолы и ярус I
 
+> Сделано 2026-12-20 (шаг Б2): `tools/blender/props_tar.py`, декали — `decals.py`. Имена: `prop_pipe_{straight,elbow,tee,valve,burst,support}_01`, `prop_derrick_01`, `prop_derrick_broken_01`, `prop_derrick_sunk_01`, `prop_seep_pocket_{S,L}_01`, `prop_grave_lantern_01`, `prop_barrel_stack_01`, `prop_crane_01`, `prop_minecart_01`, `prop_rail_{straight,curve}_01`, `decal_tar_stain_0{1,2,3}`.
+
 Без этого набора мир не читается как Blackwick. Всё это нужно уже сейчас для Tarwell, Pitchwood, Lantern Hill и The Shelves.
 
 | ID | Что | Где | Основа |

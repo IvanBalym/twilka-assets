@@ -98,16 +98,23 @@ LUT `highcroft_noon` уже сделан в шаге 0 (биом `meadow` = High
 - [ ] glacier: проверить `frame_target` по кадру со снегом (тестовая сцена — трава, медиана ниже цели)
 
 ### Шаг Б2. Минимум 1 — мотив смолы и ярус I (ID и основа — BIOMES.md, таблица «Минимум 1»)
-- [ ] `prop_pipe` ×6 — модули трубы: прямая, колено, тройник, вентиль, опора, прорыв (iron + сажа, клёпка)
-- [ ] `prop_derrick` ×3 — деревянная вышка с воротом и бадьёй; сломанная; утонувшая по пояс (от `prop_oil_rig_01`)
-- [ ] `prop_seep_pocket` ×2 — смоляной карман: чёрная лужа с пузырями и кромкой (пресет `ooze`, `glow_ooze`)
-- [ ] `decal_tar_stain` ×3 — потёки и пятна смолы на земле и стенах
-- [ ] `prop_grave_lantern` (от `prop_lantern_01`), `prop_barrel_stack` (от `prop_barrel_01/02`)
+- [x] `prop_pipe` ×6 — модули трубы: прямая, колено, тройник, вентиль, опора, прорыв (iron + сажа, клёпка)
+- [x] `prop_derrick` ×3 — деревянная вышка с воротом и бадьёй; сломанная; утонувшая по пояс (от `prop_oil_rig_01`)
+- [x] `prop_seep_pocket` ×2 — смоляной карман: чёрная лужа с пузырями и кромкой (пресет `ooze`, `glow_ooze`)
+- [x] `decal_tar_stain` ×3 — потёки и пятна смолы на земле и стенах
+- [x] `prop_grave_lantern` (от `prop_lantern_01`), `prop_barrel_stack` (от `prop_barrel_01/02`)
 - [x] `ground_gravel` — сделан в шаге 1 (Poly Haven rocky_trail)
-- [ ] `prop_crane`, `prop_minecart` + `prop_rail` ×2
-- [ ] набор `oil_field` из шага 3 собрать уже из этих моделей
-- [ ] сцены-превью Tarwell и Pitchwood в своих биомах → `previews/world_tarwell_*.png`, `world_pitchwood_*.png`
-      (сравнить с рефами пользователя)
+- [x] `prop_crane`, `prop_minecart` + `prop_rail` ×2
+- [x] набор `oil_field` из этих моделей + `tar_seeps`, `derrick_ruins`, `quarry_works`, `lantern_graves`
+- [x] сцены-превью Tarwell и Pitchwood в своих биомах → `previews/world_tarwell_*.png`, `world_pitchwood_*.png`
+      (`preview_tar_scenes.py`; рядом с рефом — `world_*_vs_ref.png`)
+- [ ] в игре (вместе с хвостами шага 7): трубы и рельсы ставить рецептом по сетке 3.5 м, декали `decal_tar_stain`
+- [ ] по сверке с рефами: в превью нет декалей (лужи, потёки) и мокрой грязи — их даёт игра; штабель бочек
+      сверху читается кашей — если мешает в игре, сделать вариант «пирамида вдоль камеры»
+- [ ] `prop_oil_rig_02`: большая лужа под качалкой перевёрнута (нормаль вниз, в игре не видна) — в `props_oil.py`
+      лужи через `poly_dir`; починить как `flat_up` в `props_tar.py` (меняет glb, нужен перезапуск)
+- [ ] превью-сцены `preview_green_forest.py` и др.: `rotation_euler` у импортированных glb не действует (импортёр
+      ставит кватернион) — повороты моделей в старых сценах игнорировались; ассеты не затронуты
 
 ### Шаг Б3. Минимум 2 — ярус II (BIOMES.md, таблица «Минимум 2»)
 - [ ] `bld_satyr_hollow` ×2, `bld_tent` ×2, `prop_trophy_rack`, `prop_chalice`

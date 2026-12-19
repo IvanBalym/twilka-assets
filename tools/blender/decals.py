@@ -16,6 +16,7 @@ raw/decal/
   decal_cracks_0{1,2}_{albedo,normal}.png   512² на 1.5 м: трещины камня (01) и плит (02)
   decal_roots_0{1,2}_{albedo,normal}.png    1024² на 3 м: корни сверху (01 от края, 02 вокруг пня)
   decal_blood_ooze_0{1,2}_{albedo,emissive}.png 512² на 2 м: чёрная жижа (01), светящаяся кровь (02)
+  decal_tar_stain_0{1,2,3}_albedo.png  512² на 2 м: смола — пятно (01), потёки по стене (02), капли (03)
   decals.json                      размеры в метрах и рекомендации
 """
 import json
@@ -318,6 +319,62 @@ def ooze(name, seed, glow, n=512):
     img.write_png(os.path.join(OUT, name + "_emissive.png"), np.stack([em, em, em, a], -1), srgb=False)
 
 
+def tar_stain(name, seed, kind, n=512):
+    """Смола (мотив Blackwick): _albedo — ooze_black … ooze_sheen по толщине слоя, A — покрытие.
+    kind: "pool" — пятно на земле с мазками, "drips" — потёки по стене (верх декали = верх картинки,
+    в массиве — большие v), "spatter" — дорожка капель (течь трубы, след бочки)."""
+    rng = np.random.default_rng(seed)
+    v, u = img.grid(n)
+    warp = img.fbm(n, beta=2.4, kmin=2, kmax=16, seed=seed) - 0.5
+    field = np.zeros((n, n), np.float32)
+    if kind == "pool":
+        for _ in range(14):                      # основное пятно из капель-«метаболов»
+            cx, cy = 0.5 + rng.uniform(-0.22, 0.22), 0.5 + rng.uniform(-0.16, 0.16)
+            r = rng.uniform(0.035, 0.09)
+            field += r * r / ((u - cx) ** 2 + ((v - cy) * 1.25) ** 2 + 1e-4)
+        for _ in range(4):                       # мазки: вытянутые следы, как от волочения бочки
+            cx, cy, ang = rng.uniform(0.25, 0.75), rng.uniform(0.25, 0.75), rng.uniform(0, math.pi)
+            ca, sa = math.cos(ang), math.sin(ang)
+            x, y = u - cx, v - cy
+            xr, yr = (x * ca + y * sa) / rng.uniform(0.12, 0.22), (-x * sa + y * ca) / rng.uniform(0.012, 0.025)
+            field += 1.4 * np.exp(-(xr * xr + yr * yr))
+    elif kind == "drips":
+        top = 0.86 + 0.05 * (img.fbm(n, beta=2.2, kmin=2, seed=seed + 5) - 0.5)
+        field += 2.5 * img.smoothstep(top - 0.04, top + 0.02, v) * img.smoothstep(0.03, 0.12, u) \
+            * img.smoothstep(0.97, 0.88, u)
+        for _ in range(9):
+            cx = rng.uniform(0.1, 0.9)
+            length = rng.uniform(0.25, 0.75)
+            w = rng.uniform(0.008, 0.02)
+            t = np.clip((0.88 - v) / length, 0, 1)                 # 0 у верха, 1 — у конца потёка
+            x = u - cx - 0.01 * np.sin(v * 23 + cx * 9)
+            ww = w * (1 - 0.55 * t)
+            body = np.exp(-(x / ww) ** 2) * (v < 0.9) * (t < 1)
+            ty = 0.88 - length
+            bulb = (w * 1.8) ** 2 / (x ** 2 + ((v - ty) * 1.3) ** 2 + 1e-5)
+            field += 1.6 * body + 0.6 * bulb
+    else:  # spatter
+        for i in range(30):
+            t = i / 29
+            cx = 0.12 + 0.76 * t + rng.normal(0, 0.03)
+            cy = 0.3 + 0.38 * t + 0.08 * math.sin(t * 5) + rng.normal(0, 0.03)
+            r = (0.028 - 0.018 * t) * rng.uniform(0.6, 1.3)
+            field += r * r / ((u - cx) ** 2 + (v - cy) ** 2 + 1e-5)
+        for _ in range(3):
+            cx, cy = rng.uniform(0.15, 0.4), rng.uniform(0.2, 0.45)
+            r = rng.uniform(0.025, 0.045)
+            field += r * r / ((u - cx) ** 2 + (v - cy) ** 2 + 1e-4)
+    edge = 1 - img.smoothstep(0.0, 0.05, 0.5 - np.maximum(np.abs(u - 0.5), np.abs(v - 0.5)))
+    f = field * (1 + warp * 0.5) - edge * 3
+    a = img.smoothstep(0.96, 1.02, f)
+    thick = img.smoothstep(1.05, 3.5, f)
+    nz = img.fbm(n, beta=1.8, kmin=6, seed=seed + 1)
+    blk, sheen = _colors("ooze_black", "ooze_sheen")
+    k = np.clip(0.25 + thick * 0.45 + (nz - 0.5) * 0.5, 0, 1)[..., None]
+    rgb = blk * (1 - k) + sheen * k
+    _write_albedo(name, rgb, a)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     scorch("decal_scorch_01", 301)
@@ -327,6 +384,9 @@ def main():
     roots("decal_roots_02", 322, from_edge=False)
     ooze("decal_blood_ooze_01", 331, glow=False)
     ooze("decal_blood_ooze_02", 332, glow=True)
+    tar_stain("decal_tar_stain_01", 341, "pool")
+    tar_stain("decal_tar_stain_02", 342, "drips")
+    tar_stain("decal_tar_stain_03", 343, "spatter")
     puddle("decal_puddle_01", [(0.5, 0.5, 0.34, 0.3, 0.3, 1.0)], 101)
     puddle("decal_puddle_02", [(0.5, 0.4, 0.09, 0.27, 0.12, 0.9), (0.47, 0.7, 0.08, 0.16, -0.1, 0.8)], 102)
     puddle("decal_puddle_03", [(0.3, 0.32, 0.13, 0.11, 0.0, 0.8), (0.64, 0.42, 0.16, 0.12, 0.7, 1.0),
@@ -353,6 +413,11 @@ def main():
         "decal_blood_ooze": {"size_m": [2.0, 2.0], "roughness": 0.12,
                              "variants": {"01": "чёрная жижа: _emissive × ooze_violet × 1.5 (слабые прожилки)",
                                           "02": "светящаяся кровь: albedo × tint, _emissive × цвет палитры × 2–4"}},
+        "decal_tar_stain": {"size_m": [2.0, 2.0], "roughness": "0.08 по A (мокрый блеск смолы)",
+                            "variants": {"01": "пятно на земле с мазками (у бочек, вышек, устьев)",
+                                         "02": "потёки по стене: проекция сбоку, верх декали — верх картинки",
+                                         "03": "дорожка капель: течь трубы, след бочки"},
+                            "channels": "_albedo (A — покрытие); без свечения — отлив даёт мокрый блеск"},
         "source": "сгенерировано кодом tools/blender/decals.py",
     }
     with open(os.path.join(OUT, "decals.json"), "w", encoding="utf-8") as f:

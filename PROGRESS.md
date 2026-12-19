@@ -362,3 +362,17 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] lut.py: общий LUT строит первый биом; `COLOR_ONLY` (glacier) — только цвет рефа, без тоновой кривой
 - [x] HDRI отражений и цвета воды (`water.json`, `water.py -- --meta`) для новых биомов
 - [x] превью `previews/biomes_world.png` (`preview_biomes_world.py`: сцена с LUT | реф), `previews/lut_*.png`
+
+### Шаг Б2. Мотив смолы и ярус I (2026-12-20)
+- [x] `tools/blender/props_tar.py`: трубы-модули шага 3.5 м (`prop_pipe_straight/elbow/tee/valve/burst/support_01`,
+      pivot — центр клетки, концы на ±1.75 м, ось на 0.43 м), вышки `prop_derrick_01` (ворот, бадья, фонари),
+      `_broken_01` (верх рухнул рядом, котёл), `_sunk_01` (по пояс в болоте, pivot на воде), смоляные карманы
+      `prop_seep_pocket_S/L_01`, `prop_grave_lantern_01`, `prop_barrel_stack_01`, `prop_crane_01`, `prop_minecart_01`,
+      рельсы `prop_rail_straight/curve_01` (колея 0.62 м, поворот R 5.25 м)
+- [x] style.json: бюджеты prop_pipe / prop_rail (modular), prop_derrick, prop_derrick_sunk (waterline), prop_crane,
+      prop_seep_pocket; цвет `tar_crust`; исключение albedo `tar_stain`; bld.py: материал `crust`, свечение
+      `glow_ooze_dim` (отлив на глади, 0.5)
+- [x] `decal_tar_stain_0{1,2,3}` (пятно, потёки по стене, капли) в `decals.py`; старые декали побайтно не изменились
+- [x] каталог мира +17 моделей, наборы oil_field, tar_seeps, derrick_ruins, quarry_works, lantern_graves
+- [x] превью `previews/prop_tar_*.png`, сцены `previews/world_{tarwell,pitchwood}_*.png` и `_vs_ref.png`
+- [x] `lib/lut_io.py` — LUT на кадре и листы «кадр | реф» (preview_biomes_world.py переведён, лист не изменился)

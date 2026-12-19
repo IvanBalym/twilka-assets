@@ -152,6 +152,10 @@
 - `prop_candles` — свечи на камне, железный канделябр (2) — итерация 3
 - `prop_oil_rig` — что-то для добычи «жижи» по лору (вышка/бочки/трубы) (2–3) — P1 ✔ `props_oil.py`:
   01 буровая вышка, 02 насос-качалка, 03 хранилище (бак, бочки, трубы); жижа — пресет `ooze`
+- Мотив смолы (итерация 3б, шаг Б2, docs/BIOMES.md «Минимум 1») ✔ `props_tar.py`:
+  `prop_pipe` ×6 (straight, elbow, tee, valve, burst, support — модули 3.5 м), `prop_derrick` ×3 (01, broken_01,
+  sunk_01), `prop_seep_pocket` S/L, `prop_grave_lantern_01`, `prop_barrel_stack_01`, `prop_crane_01`,
+  `prop_minecart_01`, `prop_rail` ×2 (straight, curve); декали `decal_tar_stain` ×3 — `decals.py`
 
 ### Замок на возвышении (P1)
 - `bld_castle_wall` — каменная стена с зубцами: прямая, угол, торец, разрушенная (4); модули сетки 8 м, снаружи −Y

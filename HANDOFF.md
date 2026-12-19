@@ -31,7 +31,12 @@ veg_bush_flower_01/02, prop_banner_01/02, prop_candles_01/02, ruin_rubble_01/02,
 **Итерация 3б, шаг Б1 сделан (2026-12-20):** 9 биомов карты в style.json (quarry, city, undercity, ash_heath, seep_marsh,
 salt_coast, tar_lake, glacier, catacomb), 7 новых LUT (общий LUT строит первый биом с этим id; `COLOR_ONLY` в lut.py —
 без тоновой кривой), лист `previews/biomes_world.png`. Цвета воды биомов — `water.py -- --meta`.
-Следующий — Б2 (мотив смолы: вышки, трубы, смоляные карманы).
+**Шаг Б2 сделан (2026-12-20):** `props_tar.py` — 17 моделей мотива смолы (трубы-модули 3.5 м с pivot в центре клетки,
+вышки ×3, смоляные карманы, фонарь на могилу, штабель бочек, кран, вагонетка, рельсы), `decal_tar_stain` ×3,
+наборы oil_field / tar_seeps / derrick_ruins / quarry_works / lantern_graves, сцены `preview_tar_scenes.py`.
+Плоские лужи — `flat_up` (по площади), не `poly_dir`: у вогнутой лужи poly_dir переворачивает грань.
+В превью-сценах при повороте импортированных glb ставить `rotation_mode = "XYZ"`.
+Следующий — Б3 (ярус II).
 Шаг 6 сделан: частицы биомов `raw/fx/effects/biome_*` (рой, мигание, взмах), docs/VFX.md → «Частицы биомов».
 Шаг 5 сделан: входы в данжи `caves.py` (9, по стилю каждого данжа), docs/CAVES.md, raw/cave/cave_entrances.json.
 Шаг 7 — добыча жижи (`props_oil.py`: вышка, качалка, хранилище). **Итерация 2 (P1 окружения) закрыта.**

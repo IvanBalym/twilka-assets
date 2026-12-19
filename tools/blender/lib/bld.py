@@ -40,6 +40,7 @@ MATS = {
     "mush_stem": ("mushroom", "mushroom_stem", None),
     # добыча жижи (props_oil.py)
     "ooze":      ("ooze", "ooze_black", None),
+    "crust":     ("mud_wet", "tar_crust", None),       # корка вокруг смоляного кармана (props_tar.py)
     # итерация 3: знамёна и свечи (props_village.py)
     "banner":    ("cloth", "banner_cloth", None),    # ткань знамени: цвет фракции — tint в игре
     "wax":       ("wax", "candle_wax", None),
@@ -50,7 +51,9 @@ MATS = {
     "seal":      ("wax", "seal_wax", None),           # сургуч печатей
 }
 TINTABLE = {"cloth", "banner"}
-GLOW = {"glow_cyan": "spirit_cyan", "glow_void": "void_green", "glow_ooze": "ooze_violet"}
+GLOW = {"glow_cyan": "spirit_cyan", "glow_void": "void_green", "glow_ooze": "ooze_violet",
+        "glow_ooze_dim": "ooze_violet"}
+GLOW_STRENGTH = {"glow_ooze_dim": 0.5}   # отлив на глади смоляных луж и карманов (props_tar.py): блик, не лампа
 # масштаб UV: сколько тайлов на TILE_M (сланец в рефе мельче, чем в скане)
 UV_SCALE = {"slate": 2.0, "thatch": 1.5}
 _cache = {}
@@ -65,7 +68,7 @@ def mat(key):
                            emissive_key="fire_orange", emissive_strength=1.5)
     elif key in GLOW:   # руны, жаровни: свечение по палитре style.json → emissive
         m = style.material("bld_" + key, "stone", base_color=st["albedo_colors"]["window_dark"],
-                           emissive_key=GLOW[key], emissive_strength=2.0)
+                           emissive_key=GLOW[key], emissive_strength=GLOW_STRENGTH.get(key, 2.0))
     elif key == "ruin":  # тёсаный камень руин: та же скала, что у валунов (triplanar), мох — COLOR_0
         m = style.material("bld_ruin", "stone", base_color=st["albedo_colors"]["ruin_tint"],
                            triplanar="rock_cliff_01")
