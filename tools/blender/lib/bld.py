@@ -38,9 +38,11 @@ MATS = {
     "wood_end":  ("wood", "wood_end_tint", None),        # спил / слом: светлая древесина
     "mush_cap":  ("mushroom", "mushroom_cap", None),
     "mush_stem": ("mushroom", "mushroom_stem", None),
+    # добыча жижи (props_oil.py)
+    "ooze":      ("ooze", "ooze_black", None),
 }
 TINTABLE = {"cloth"}
-GLOW = {"glow_cyan": "spirit_cyan", "glow_void": "void_green"}
+GLOW = {"glow_cyan": "spirit_cyan", "glow_void": "void_green", "glow_ooze": "ooze_violet"}
 # масштаб UV: сколько тайлов на TILE_M (сланец в рефе мельче, чем в скане)
 UV_SCALE = {"slate": 2.0, "thatch": 1.5}
 _cache = {}

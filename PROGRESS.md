@@ -208,3 +208,9 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
       fx_snowfall, fx_leaves_falling, fx_godrays, fx_wraith, fx_ooze_drip — листы `previews/fx/<id>_*.png`
 - [x] декали (`decals.py`): decal_scorch_01, decal_cracks_01/02, decal_roots_01/02, decal_blood_ooze_01/02;
       листы `previews/fx.png`, `previews/decal.png`
+
+## Шаг 7. Добыча жижи и закрытие итерации 2
+- [x] `prop_oil_rig` ×3 (`props_oil.py`): буровая вышка над скважиной (977 tris), насос-качалка (575),
+      хранилище — бак, бочки, труба на козлах (1085). Жижа — пресет `ooze` (style.json), в устье
+      свечение ooze_violet (`glow_ooze`); бюджет `prop_oil_rig` 400–2500. Превью `previews/prop_oil_rig_*.png`
+- [x] P1 окружения из docs/ASSETS.md закрыт; осталось P2 и персонажи (вне скоупа)

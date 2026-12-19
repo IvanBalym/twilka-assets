@@ -22,6 +22,7 @@
     "rock_shore":   { "tris": [200, 1500],  "lod": false, "waterline": 1.0, "_doc": "камни в воде: pivot на уровне воды, подводная часть до 1 м" },
     "snow":         { "tris": [100, 1500],  "lod": false },
     "prop":         { "tris": [200, 1500],  "lod": false },
+    "prop_oil_rig": { "tris": [400, 2500],  "lod": false, "_doc": "сооружения добычи жижи: вышка, качалка, хранилище — крупнее обычного пропа" },
     "grave":        { "tris": [60, 1500],  "lod": false },
     "ruin":         { "tris": [200, 1500],  "lod": false },
     "bld_fence":    { "tris": [200, 1500],  "lod": false },
@@ -170,7 +171,8 @@
     "skin":       { "roughness": [0.50, 0.65], "metallic": 0.0 },
     "bone":       { "roughness": [0.60, 0.80], "metallic": 0.0 },
     "armor_dark": { "roughness": [0.30, 0.50], "metallic": 1.0 },
-    "mushroom":   { "roughness": [0.45, 0.65], "metallic": 0.0 }
+    "mushroom":   { "roughness": [0.45, 0.65], "metallic": 0.0 },
+    "ooze":       { "roughness": [0.06, 0.14], "metallic": 0.0, "_doc": "чёрная жижа по лору: почти чёрная, мокрый блеск" }
   },
 
   "shape": {
