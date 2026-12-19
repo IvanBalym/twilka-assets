@@ -8,7 +8,10 @@
   duration, path (снаряд: from/to/t0/t1/arc_m), events {имя: t}, ramps {имя: [[g, "#hex", hdr], ...]},
   emitters [...], lights [...], shake [...], decals [...].
 Слой (emitter):
-  type        billboard (по умолчанию) | ground (плоско на земле) | ribbon (лента за точкой)
+  type        billboard (по умолчанию) | ground (плоско на земле) | ribbon (лента за точкой) |
+              beam (полоса от частицы к path.to при beam: "path", иначе на length [мин, макс] вдоль dir;
+              ширина — size; uv_along: u — текстура идёт по U и тайлится (fx_beam), v — по V целиком (молния);
+              scroll — скорость сдвига U, end_jitter — дрожание конца)
   attach      world | projectile | <событие> (точка снаряда в момент события)
   texture     имя PNG в raw/fx (или raw/decal); flipbook: "life" — кадры за жизнь частицы,
               frame_range [a, b]; "random" — случайный кадр
@@ -17,7 +20,9 @@
   blend       alpha (премультиплицированный: свечение добавляется поверх) | add
   spawn       {"rate": в секунду, "t": [от, до]} и/или {"burst": [[t, n], ...]} (t — от момента attach)
   life, size, speed, rotation, spin — [мин, макс]; *_curve — [[доля жизни, множитель], ...]
-  shape       {"sphere": r} | {"disc": r} (на земле) ; dir: random | up | hemi | radial | [x, y, z]
+  shape       {"sphere": r} | {"disc": r} (на земле) | {"box": [x, y, z]} ; dir: random | up | down | hemi |
+              radial | [x, y, z]; sway [м/с, рад/с] — покачивание; flutter — «переворот» листа (ширина × |cos|);
+              seed_from — имя слоя, с чьим потоком случайных чисел совпасть (те же точки рождения)
   spread      конус вокруг dir, градусы; inherit — доля скорости снаряда; gravity (м/с², вниз +),
   drag (1/с), buoyancy (м/с² вверх), stretch (растяжение по скорости, с), bounce (отскок от земли)
   color — ключ палитры свечения "fire_orange" / "fire_orange.edge" или "#hex" (белый жар ядра);
@@ -101,21 +106,39 @@ class Effect:
         self.parts = {}          # имя слоя → список частиц
         self.ribbons = {}
         self.t = 0.0
-        self.rngs = {e["name"]: random.Random(zlib.crc32((self.id + e["name"]).encode()))
+        # seed_from: тот же поток случайных чисел, что у другого слоя (капля и её шлепок в одной точке)
+        self.rngs = {e["name"]: random.Random(zlib.crc32((self.id + e.get("seed_from", e["name"])).encode()))
                      for e in self.data["emitters"]}
         self.acc = {e["name"]: 0.0 for e in self.data["emitters"]}
         self.bursts_done = {e["name"]: set() for e in self.data["emitters"]}
         self.peak = 0
 
     def color(self, spec):
-        """'#hex' | 'палитра' | 'палитра.edge' → линейный rgb."""
+        """'#hex' | 'палитра' | 'палитра.edge' | 'tint:<vegetation_tints>' | 'albedo:<albedo_colors>' → линейный rgb."""
         if spec.startswith("#"):
             return hex_rgb(spec)
+        if spec.startswith("tint:"):
+            return hex_rgb(self.style["vegetation_tints"][spec[5:]])
+        if spec.startswith("albedo:"):
+            return hex_rgb(self.style["albedo_colors"][spec[7:]])
         key, _, part = spec.partition(".")
         return hex_rgb(self.style["emissive"]["palette"][key][part or "core"])
 
     def ramp_stops(self, name):
         return self.style["emissive"]["ramps"][name]
+
+    def _beam_end(self, e, p):
+        """Луч (type beam): от позиции частицы к path.to (beam: "path") или на length вдоль dir."""
+        if e.get("type") != "beam":
+            return None
+        if e.get("beam") == "path":
+            to = list(self.data["path"]["to"])
+            j = e.get("end_jitter", 0.0)
+            if j:
+                k = p["seed"] * 40 + self.t * 37
+                to = [to[0] + j * math.sin(k), to[1] + j * math.sin(k * 1.3), to[2] + j * math.cos(k)]
+            return to
+        return v_add(p["p"], v_mul(p["d"], p["length"]))
 
     # --- траектория снаряда ---
     def projectile(self, t):
@@ -168,7 +191,7 @@ class Effect:
         if d == "radial":
             a = rng.uniform(0, 2 * math.pi)
             return [math.cos(a), rng.uniform(0.0, 0.25), math.sin(a)]
-        base = v_norm([0, 1, 0] if d == "up" else d)
+        base = v_norm([0, 1, 0] if d == "up" else [0, -1, 0] if d == "down" else d)
         sp = math.radians(e.get("spread", 0))
         if sp:
             a = rng.uniform(0, 2 * math.pi)
@@ -194,6 +217,8 @@ class Effect:
             elif "disc" in sh:
                 a, r = rng.uniform(0, 2 * math.pi), sh["disc"] * math.sqrt(rng.random())
                 off = [math.cos(a) * r, 0.0, math.sin(a) * r]
+            elif "box" in sh:
+                off = [rng.uniform(-0.5, 0.5) * sh["box"][i] for i in range(3)]
             d = self._dir(e, rng)
             sp = rng.uniform(*e.get("speed", [0, 0]))
             v = v_add(v_mul(d, sp), v_mul(vel, e.get("inherit", 0.0)))
@@ -201,7 +226,8 @@ class Effect:
             lst.append(dict(p=v_add(pos, off), v=v, age=0.0, life=rng.uniform(*e.get("life", [1, 1])),
                             size=rng.uniform(*e.get("size", [1, 1])), rot=rng.uniform(*e.get("rotation", [0, 0])),
                             spin=rng.uniform(*e.get("spin", [0, 0])), seed=rng.random(),
-                            frame0=rng.random()))
+                            frame0=rng.random(), d=d,
+                            length=rng.uniform(*e["length"]) if "length" in e else 0.0))
 
     # --- шаг ---
     def step(self, dt):
@@ -234,6 +260,11 @@ class Effect:
                 if p["age"] >= p["life"]:
                     continue
                 p["v"][1] += (buoy - g) * dt
+                sw = e.get("sway")
+                if sw:              # покачивание (листья, снег): боковой снос по синусу
+                    ph = p["seed"] * 6.283
+                    p["p"][0] += sw[0] * math.sin(sw[1] * p["age"] + ph) * dt
+                    p["p"][2] += sw[0] * math.cos(sw[1] * 0.8 * p["age"] + ph * 1.7) * dt
                 if drag:
                     k = math.exp(-drag * dt)
                     p["v"] = v_mul(p["v"], k)
@@ -302,7 +333,10 @@ class Effect:
                                 alpha=curve(e.get("alpha_curve"), lt), erosion=curve(e.get("erosion_curve"), lt, 0.0),
                                 temp=temp, ramp=e.get("ramp"), vel=list(p["v"]), stretch=e.get("stretch", 0.0),
                                 pivot=book.get("pivot", [0.5, 0.5]), smoke=e.get("smoke"), intensity=inten,
-                                lit=e.get("lit", 1.0), strength=e.get("strength", 0.0)))
+                                lit=e.get("lit", 1.0), strength=e.get("strength", 0.0), seed=p["seed"],
+                                age=p["age"], flutter=e.get("flutter", 0.0), p1=self._beam_end(e, p),
+                                width=e.get("width"), uv_along=e.get("uv_along", "u"),
+                                scroll=e.get("scroll", 0.0), t=self.t))
         ribbons = []
         for e in self.data["emitters"]:
             if e.get("type") != "ribbon":

@@ -65,5 +65,27 @@
       "B": "thickness",
       "A": "coverage"
     }
+  },
+  "fx_shadow_wisp_pack": {
+    "grid": [
+      8,
+      8
+    ],
+    "frames": 64,
+    "frame_px": 128,
+    "fps": 24,
+    "frame_m": 1.716,
+    "pivot": [
+      0.393,
+      0.35
+    ],
+    "emit_norm": 1.4713,
+    "use": "тени, wraith, проклятия: клочья, тающие вверх; свечение сердцевины",
+    "channels": {
+      "R": "smoke_light",
+      "G": "emission",
+      "B": "thickness",
+      "A": "coverage"
+    }
   }
 }

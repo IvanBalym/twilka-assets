@@ -1,7 +1,10 @@
 """Превью эффектов: ролик и лист ключевых кадров, ровно то, что насчитал lib/fx.py.
 
   "$BLENDER" -b --python-exit-code 1 -P tools/blender/preview_fx.py -- fx_fireball [--biome autumn_frost]
-        [--sheet-only] [--cams game,cine] [--fps 30]
+        [--mp4] [--cams game,cine] [--fps 30] [--dim 0.3]
+
+По умолчанию — только листы ключевых кадров; --mp4 — ещё и ролик. Биом, сумерки (dim), камеры, точка
+кадра и моменты листа — из блока "preview" эффекта (аргументы их перекрывают).
 
 previews/fx/<id>_<cam>.mp4           игровая камера (как в игре) и низкий кинематографичный ракурс;
                                      --dim 0.3 — сумерки (свет биома × 0.3), эффект — главный свет кадра
@@ -32,7 +35,6 @@ import style  # noqa: E402
 ROOT = style._ROOT
 FXDIR = os.path.join(ROOT, "raw", "fx")
 OUT = os.path.join(ROOT, "previews", "fx")
-SHEET_T = {"fx_fireball": [0.18, 0.5, 0.85, 1.08, 1.2, 1.45, 1.9, 2.8]}
 
 
 def B(p):
@@ -198,29 +200,44 @@ def _premul(nt, color, alpha):
     return _vec_scale(nt, color, alpha)
 
 
-def add_material(name, tex, ribbon=False):
-    """Аддитивный серый спрайт × цвет/яркость из fx_c (уже HDR), альфа из fx_f.z."""
+def add_material(name, tex, ribbon=False, grid=None, frames=1, tiled=False):
+    """Аддитивный серый спрайт × цвет/яркость из fx_c (уже HDR), альфа из fx_f.z.
+    grid/frames — атлас вариантов (кадр — fx_f.x); tiled — полоса луча: U × fx_t.x + fx_t.y (повтор и скролл)."""
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nt = mat.node_tree
     nt.nodes.clear()
-    t = _img_node(nt, tex)
-    uv = nt.nodes.new("ShaderNodeUVMap")
-    pf = _sep(nt, _prop(nt, "fx_f").outputs["Vector"])
-    if ribbon:
-        t.extension = "REPEAT"
-        s = _sep(nt, uv.outputs["UV"])
-        u = _m(nt, "ADD", s.outputs["X"], pf.outputs["X"])        # скролл по ходу
-        nt.links.new(style._comb(nt, u, s.outputs["Y"], 0.0), t.inputs["Vector"])
-        # хвост гаснет: атрибут вершин Fade
-        fade = nt.nodes.new("ShaderNodeAttribute")
-        fade.attribute_name = "Fade"
-        k = _m(nt, "MULTIPLY", t.outputs["Color"], fade.outputs["Fac"])
+    if grid and frames > 1:
+        rgb, _, pf = _sample_flipbook(nt, tex, grid, frames)
+        k = rgb
     else:
-        nt.links.new(uv.outputs["UV"], t.inputs["Vector"])
-        k = t.outputs["Color"]
+        t = _img_node(nt, tex)
+        uv = nt.nodes.new("ShaderNodeUVMap")
+        pf = _sep(nt, _prop(nt, "fx_f").outputs["Vector"])
+        if ribbon:
+            t.extension = "REPEAT"
+            s_ = _sep(nt, uv.outputs["UV"])
+            u = _m(nt, "ADD", s_.outputs["X"], pf.outputs["X"])        # скролл по ходу
+            nt.links.new(style._comb(nt, u, s_.outputs["Y"], 0.0), t.inputs["Vector"])
+            fade = nt.nodes.new("ShaderNodeAttribute")                  # хвост гаснет: атрибут Fade
+            fade.attribute_name = "Fade"
+            k = _m(nt, "MULTIPLY", t.outputs["Color"], fade.outputs["Fac"])
+        elif tiled:
+            t.extension = "REPEAT"
+            s_ = _sep(nt, uv.outputs["UV"])
+            pt = _sep(nt, _prop(nt, "fx_t").outputs["Vector"])
+            u = _m(nt, "ADD", _m(nt, "MULTIPLY", s_.outputs["X"], pt.outputs["X"]), pt.outputs["Y"])
+            nt.links.new(style._comb(nt, u, s_.outputs["Y"], 0.0), t.inputs["Vector"])
+            # торцы луча мягкие (иначе виден край плоскости)
+            x = s_.outputs["X"]
+            ends = _m(nt, "MULTIPLY", _m(nt, "MULTIPLY", x, 12.0, clamp=True),
+                      _m(nt, "MULTIPLY", _m(nt, "SUBTRACT", 1.0, x), 12.0, clamp=True))
+            k = _m(nt, "MULTIPLY", t.outputs["Color"], ends)
+        else:
+            nt.links.new(uv.outputs["UV"], t.inputs["Vector"])
+            k = t.outputs["Color"]
     lum = nt.nodes.new("ShaderNodeSeparateColor")
-    nt.links.new(k if not ribbon else k, lum.inputs["Color"])
+    nt.links.new(k, lum.inputs["Color"])
     a = _m(nt, "MULTIPLY", lum.outputs["Red"], pf.outputs["Z"])
     col = _vec_scale(nt, _prop(nt, "fx_c").outputs["Color"], a)
     out = nt.nodes.new("ShaderNodeOutputMaterial")
@@ -231,6 +248,43 @@ def add_material(name, tex, ribbon=False):
     nt.links.new(tr.outputs[0], add.inputs[0])
     nt.links.new(em.outputs[0], add.inputs[1])
     nt.links.new(add.outputs[0], out.inputs["Surface"])
+    _blended(mat)
+    return mat
+
+
+def lit_material(name, tex, grid, frames):
+    """Освещённый спрайт (листья, снег): серая текстура × цвет fx_c, альфа — вырез × fx_f.z."""
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    rgb, A, pf = _sample_flipbook(nt, tex, grid, frames)
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    nt.links.new(style._mix_rgb(nt, 1.0, rgb, _prop(nt, "fx_c").outputs["Color"], "MULTIPLY"), bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = sum(style.load()["materials"]["foliage"]["roughness"]) / 2 \
+        if isinstance(style.load()["materials"]["foliage"]["roughness"], list) else 0.7
+    a = _m(nt, "MULTIPLY", _m(nt, "GREATER_THAN", A, 0.5), pf.outputs["Z"])
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(a, mix.inputs[0])
+    nt.links.new(tr.outputs[0], mix.inputs[1])
+    nt.links.new(bsdf.outputs[0], mix.inputs[2])
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    _blended(mat)
+    return mat
+
+
+def alpha_material(name, tex, grid, frames):
+    """Непрозрачная жидкость (жижа): unlit, цвет fx_c × R (тон с бликом), альфа A × fx_f.z."""
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    rgb, A, pf = _sample_flipbook(nt, tex, grid, frames)
+    alpha = _m(nt, "MULTIPLY", A, pf.outputs["Z"])
+    col = style._mix_rgb(nt, 1.0, rgb, _prop(nt, "fx_c").outputs["Color"], "MULTIPLY")
+    _out(nt, alpha, _premul(nt, col, alpha))
     _blended(mat)
     return mat
 
@@ -411,11 +465,19 @@ class Renderer:
             key = (e.get("shader", "add"), e["texture"])
             if key in self.pools or e.get("type") == "ribbon" or key[0] == "distort":
                 continue
+            book = books.get(e["texture"], {})
+            grid = book.get("grid", e.get("grid"))
+            frames = book.get("frames", e.get("frames", 1))
             if key[0] in ("fire", "smoke"):
-                mat = pack_material(f"{e['texture']}_{key[0]}", e["texture"], books[e["texture"]], st,
+                mat = pack_material(f"{e['texture']}_{key[0]}", e["texture"], book, st,
                                     e.get("ramp", "fire"), e.get("smoke", "fire_smoke"), fire=key[0] == "fire")
+            elif key[0] == "lit":
+                mat = lit_material(f"{e['texture']}_lit", e["texture"], grid, frames)
+            elif key[0] == "alpha":
+                mat = alpha_material(f"{e['texture']}_alpha", e["texture"], grid, frames)
             else:
-                mat = add_material(f"{e['texture']}_add", e["texture"])
+                mat = add_material(f"{e['texture']}_add", e["texture"], grid=grid, frames=frames,
+                                   tiled=e.get("type") == "beam" and e.get("uv_along", "u") == "u" and not grid)
             self.pools[key] = Pool(mat, ember if e["texture"] == "fx_ember" else quad)
         for d in eff.data.get("decals", []):
             self.pools[("decal", d["texture"])] = Pool(decal_material(d["texture"] + "_decal", d["texture"]), quad)
@@ -453,7 +515,21 @@ class Renderer:
             o = pool.get()
             p = B(s["pos"])
             size = s["size"]
-            if s["type"] == "ground":
+            tile = (1.0, 0.0, 0.0)
+            if s["type"] == "beam":
+                p1 = B(s["p1"])
+                ax = p1 - p
+                side = ax.cross(fwd)
+                side = side.normalized() * size if side.length > 1e-6 else right * size
+                c = (p + p1) * 0.5
+                if s["uv_along"] == "v":         # текстура вдоль V: верх (v = 1) — у начала луча
+                    cx, cy = side, p - p1
+                else:                            # вдоль U: u = 0 — у начала, тайлится по длине
+                    cx, cy = p1 - p, side
+                    tile = (ax.length / max(size * 4.0, 1e-3), s["t"] * s["scroll"], 0.0)
+                n = cx.cross(cy).normalized()
+                mw = Matrix(((cx.x, cy.x, n.x, c.x), (cx.y, cy.y, n.y, c.y), (cx.z, cy.z, n.z, c.z), (0, 0, 0, 1)))
+            elif s["type"] == "ground":
                 mw = Matrix.Translation((p.x, p.y, 0.05)) @ Matrix.Rotation(s["rot"], 4, "Z") @ Matrix.Scale(size, 4)
             else:
                 a = s["rot"]
@@ -467,6 +543,8 @@ class Renderer:
                         u = vp.normalized()
                         r = u.cross(fwd).normalized()
                         sy = size + vp.length * s["stretch"] / 4.0
+                if s["flutter"]:                 # лист переворачивается в падении
+                    sx *= 0.2 + 0.8 * abs(math.cos(s["flutter"] * s["age"] + s["seed"] * 6.283))
                 pu, pv = s["pivot"]
                 c = p + r * (0.5 - pu) * sx + u * (0.5 - pv) * sy
                 n = r.cross(u)
@@ -477,7 +555,7 @@ class Renderer:
                 lit = fx_light_at(snap["lights"], s["pos"])
                 set_props(o, (s["frame"], s["erosion"], s["alpha"]), (s["temp"], s["intensity"], s["lit"]), lit)
             else:
-                set_props(o, (0, 0, s["alpha"]), (0, 0, 0), s["rgb"])
+                set_props(o, (s["frame"], 0, s["alpha"]), tile, s["rgb"])
         for d in snap["decals"]:
             o = self.pools[("decal", d["texture"])].get()
             p = B(d["pos"])
@@ -532,13 +610,13 @@ class Renderer:
             o.hide_render = True
 
 
-def place_camera(cam, kind, st, target):
+def place_camera(cam, kind, st, target, cine_dist=9.5):
     if kind == "game":
         c = st["camera"]
         pitch, yaw, dist = math.radians(c["pitch_deg"]), math.radians(c["yaw_deg"]), c["distance_m"]
         cam.data.angle = math.radians(c["fov_deg"])
     else:
-        pitch, yaw, dist = math.radians(9), math.radians(-12), 9.5
+        pitch, yaw, dist = math.radians(9), math.radians(-12), cine_dist
         cam.data.angle = math.radians(42)
     d = Vector((math.sin(yaw) * math.cos(pitch), -math.cos(yaw) * math.cos(pitch), math.sin(pitch)))
     cam.location = target + d * dist
@@ -552,13 +630,20 @@ def main():
     biome = argv[argv.index("--biome") + 1] if "--biome" in argv else "autumn_frost"
     cams = argv[argv.index("--cams") + 1].split(",") if "--cams" in argv else ["game", "cine"]
     fps = int(argv[argv.index("--fps") + 1]) if "--fps" in argv else 30
-    sheet_only = "--sheet-only" in argv
+    sheet_only = "--sheet-only" in argv or "--mp4" not in argv
     dim = float(argv[argv.index("--dim") + 1]) if "--dim" in argv else 1.0
     st = style.load()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     path = os.path.join(FXDIR, "effects", fx_id + ".json")
     eff = fx.Effect(path, FXDIR, st)
+    pv = eff.data.get("preview", {})
+    if "--biome" not in argv and "biome" in pv:
+        biome = pv["biome"]
+    if "--dim" not in argv and "dim" in pv:
+        dim = pv["dim"]
+    if "--cams" not in argv and "cams" in pv:
+        cams = pv["cams"]
     build_ground(biome)
     props()
     res = (1280, 720)
@@ -577,12 +662,13 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     tmp = os.path.join(OUT, "_frames")
     os.makedirs(tmp, exist_ok=True)
-    targets = {"game": Vector((-2.4, -0.4, 0.6)), "cine": Vector((-2.4, 0.0, 1.3))}
+    tg = B(pv.get("target", [-2.4, 0.6, 0.4]))
+    targets = {"game": tg, "cine": tg + Vector(pv.get("cine_offset", (0, 0.4, 0.7)))}
     dur = eff.data["duration"]
+    keys = pv.get("times", [dur * (i + 0.5) / 8 for i in range(8)])
     for kind in cams:
-        base = place_camera(cam, kind, st, targets[kind])
-        times = SHEET_T.get(fx_id, [dur * (i + 0.5) / 8 for i in range(8)]) if sheet_only else \
-            [i / fps for i in range(int(dur * fps))]
+        base = place_camera(cam, kind, st, targets[kind], pv.get("cine_dist", 9.5))
+        times = keys if sheet_only else [i / fps for i in range(int(dur * fps))]
         eff = fx.Effect(path, FXDIR, st)
         rend.eff = eff
         files = []
@@ -605,7 +691,6 @@ def main():
                             os.path.join(tmp, f"{kind}_%04d.png"), "-c:v", "libx264", "-pix_fmt", "yuv420p",
                             "-crf", "18", mp4], check=True)
             print("mp4", os.path.relpath(mp4, ROOT))
-            keys = SHEET_T.get(fx_id, [])
             pick = [files[min(int(round(t * fps)), len(files) - 1)] for t in keys]
             if pick:
                 sheet(pick, os.path.join(OUT, f"{fx_id}_{kind}_{biome}.png"), keys)

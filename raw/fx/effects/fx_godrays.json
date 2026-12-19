@@ -1,0 +1,17 @@
+{
+  "id": "fx_godrays",
+  "_doc": "Лучи света сквозь кроны (enchanted_glade, deep_forest): наклонные полосы fx_godray по направлению солнца, медленно проявляются и гаснут. Аддитивно и слабо: свет, а не магия.",
+  "duration": 12.0,
+  "emitters": [
+    { "name": "rays", "type": "beam", "uv_along": "v", "attach": "world", "texture": "fx_godray", "shader": "add",
+      "spawn": { "burst": [[0.0, 3]], "rate": 0.45, "t": [0.0, 12.0] }, "shape": { "box": [10, 0, 8] }, "offset_y": 11.0,
+      "dir": [0.35, -1.0, 0.25], "length": [12.0, 14.0], "life": [5.0, 7.0], "size": [0.7, 1.6],
+      "color": "#fff6e0", "intensity": 0.45, "alpha_curve": [[0, 0], [0.3, 1], [0.7, 1], [1, 0]] },
+    { "name": "motes", "attach": "world", "texture": "fx_glow_dot", "shader": "add",
+      "spawn": { "burst": [[0.0, 40]], "rate": 8, "t": [0.0, 12.0] }, "shape": { "box": [8, 4, 6] }, "offset_y": 2.0,
+      "dir": "random", "speed": [0.02, 0.08], "sway": [0.12, 0.8], "life": [4.0, 6.0], "size": [0.03, 0.05],
+      "color": "#fff6e0", "intensity": 1.5, "alpha_curve": [[0, 0], [0.3, 1], [0.7, 1], [1, 0]] }
+  ],
+  "preview": { "target": [0.0, 1.5, 0.0], "biome": "enchanted_glade", "times": [2.0, 4.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0] },
+  "budget": { "peak_particles": 76, "_doc": "заполняет preview_fx.py" }
+}

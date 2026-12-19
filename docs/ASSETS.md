@@ -269,6 +269,19 @@
 
 **Итого VFX: ~28 текстур (P0: 13).**
 
+### Кинематографичные эффекты (итерация 2, `docs/VFX.md`)
+Эффект = слои + свет + тряска + декали, описание `raw/fx/effects/<id>.json`, поведение `tools/blender/lib/fx.py`.
+| ID | Что | Готово |
+|---|---|---|
+| `fx_fire_explosion_pack`, `fx_fire_puff_pack`, `fx_smoke_puff_pack`, `fx_shadow_wisp_pack` | флипбуки 8×8 из объёмной симуляции (R дым, G свечение, B толщина, A покрытие) | ✔ |
+| `fx_ember`, `fx_flare`, `fx_shockwave(_normal)`, `fx_heat_normal`, `fx_trail_fire` | слои огня и ударов | ✔ |
+| `fx_fireball` | эталон: каст → полёт → взрыв → дым → ожог | ✔ |
+| `fx_lightning_strike`, `fx_arcane_beam`, `fx_electric_arc_burst` | молния, канал-луч, разряд | ✔ |
+| `fx_portal`, `fx_void_vortex` | портал/спавн (rune_gold, role marker), воронка пустоты | ✔ |
+| `fx_snowfall`, `fx_leaves_falling`, `fx_godrays` | погода и атмосфера | ✔ |
+| `fx_wraith`, `fx_ooze_drip` | призрак со шлейфом, капающая жижа | ✔ |
+| `decal_scorch_01` | ожог (albedo + тлеющие трещины) | ✔ |
+
 ---
 
 ## 8. Свет и цвет

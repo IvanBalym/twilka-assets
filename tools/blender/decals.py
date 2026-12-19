@@ -13,6 +13,9 @@ raw/decal/
                                    01 редкие, 02 густые, 03 полоса вдоль тропы
   decal_scorch_01_albedo.png       512² на 3 × 3 м: выжженное пятно взрыва (копоть, лучи выброса)
   decal_scorch_01_emissive.png     маска тлеющих трещин (серая, цвет fire_orange в шейдере)
+  decal_cracks_0{1,2}_{albedo,normal}.png   512² на 1.5 м: трещины камня (01) и плит (02)
+  decal_roots_0{1,2}_{albedo,normal}.png    1024² на 3 м: корни сверху (01 от края, 02 вокруг пня)
+  decal_blood_ooze_0{1,2}_{albedo,emissive}.png 512² на 2 м: чёрная жижа (01), светящаяся кровь (02)
   decals.json                      размеры в метрах и рекомендации
 """
 import json
@@ -155,9 +158,175 @@ def scorch(name, seed, n=512):
     img.write_png(os.path.join(OUT, name + "_emissive.png"), np.stack([glow, glow, glow, a], -1), srgb=False)
 
 
+# --- трещины, корни, жижа ---------------------------------------------------------
+
+def _zigzag(rng, p0, p1, rough, levels):
+    pts = [np.array(p0, float), np.array(p1, float)]
+    amp = rough * np.linalg.norm(pts[1] - pts[0])
+    for _ in range(levels):
+        new = [pts[0]]
+        for a, b in zip(pts, pts[1:]):
+            d = b - a
+            nrm = np.array([-d[1], d[0]]) / max(np.linalg.norm(d), 1e-6)
+            new += [(a + b) / 2 + nrm * rng.normal(0, amp), b]
+        pts = new
+        amp *= 0.5
+    return pts
+
+
+def _tube(hgt, pts, w0, w1):
+    """Ломаная-«трубка» в карту высот (пиксели): высота полуцилиндра, ширина от w0 к w1 вдоль."""
+    h, w = hgt.shape
+    n = len(pts) - 1
+    for i, (a, b) in enumerate(zip(pts, pts[1:])):
+        r = (w0 + (w1 - w0) * i / max(n, 1)) * 0.5
+        x0, x1 = int(max(min(a[0], b[0]) - r - 2, 0)), int(min(max(a[0], b[0]) + r + 3, w))
+        y0, y1 = int(max(min(a[1], b[1]) - r - 2, 0)), int(min(max(a[1], b[1]) + r + 3, h))
+        if x1 <= x0 or y1 <= y0:
+            continue
+        ys, xs = np.mgrid[y0:y1, x0:x1].astype(np.float32) + 0.5
+        d = img.sd_segment(ys, xs, a, b)
+        val = np.sqrt(np.clip(1 - (d / max(r, 0.5)) ** 2, 0, 1)) * r
+        hgt[y0:y1, x0:x1] = np.maximum(hgt[y0:y1, x0:x1], val)
+
+
+def _colors(*keys):
+    st = style.load()["albedo_colors"]
+    return [np.array(style.hex_to_linear(st[k])[:3]) for k in keys]
+
+
+def _write_albedo(name, rgb_lin, a):
+    rgb = np.clip(rgb_lin, 0, 1) ** (1 / 2.2)
+    img.write_png(os.path.join(OUT, name + "_albedo.png"), np.concatenate([rgb, a[..., None]], -1))
+
+
+def _write_normal(name, hgt, strength, a):
+    nm = img.height_to_normal(hgt, strength, wrap=False)
+    img.write_png(os.path.join(OUT, name + "_normal.png"), np.concatenate([nm, a[..., None]], -1), srgb=False)
+
+
+def cracks(name, seed, tiles=False, n=512):
+    """Трещины: _albedo (тёмная щель, светлая пыль-скол у края, A — маска), _normal (щель вдавлена)."""
+    rng = np.random.default_rng(seed)
+    depth = np.zeros((n, n), np.float32)
+    if tiles:      # плиты: длинные почти прямые трещины по швам и поперёк + сколы
+        lines = [((0.05, 0.38), (0.95, 0.45)), ((0.62, 0.05), (0.55, 0.95)), ((0.15, 0.85), (0.5, 0.42))]
+        rough, lev = 0.03, 6
+    else:          # камень: лучи от точки удара
+        c = (0.5 + rng.uniform(-0.05, 0.05), 0.5 + rng.uniform(-0.05, 0.05))
+        lines = []
+        for k in range(5):
+            ang = k * 2 * math.pi / 5 + rng.uniform(-0.4, 0.4)
+            ln = rng.uniform(0.3, 0.46)
+            lines.append((c, (c[0] + math.cos(ang) * ln, c[1] + math.sin(ang) * ln)))
+        rough, lev = 0.08, 6
+    for (p0, p1) in lines:
+        pts = _zigzag(rng, np.array(p0) * n, np.array(p1) * n, rough, lev)
+        _tube(depth, pts, 7.0, 1.2)
+        for _ in range(3):
+            i = int(rng.integers(len(pts) // 6, len(pts) * 3 // 4))
+            d = pts[-1] - pts[0]
+            ang = math.atan2(d[1], d[0]) + rng.choice([-1, 1]) * rng.uniform(0.5, 1.1)
+            ln = np.linalg.norm(d) * rng.uniform(0.15, 0.35)
+            br = _zigzag(rng, pts[i], pts[i] + ln * np.array([math.cos(ang), math.sin(ang)]), rough * 1.5, lev - 2)
+            _tube(depth, br, 3.5, 0.8)
+    depth /= max(depth.max(), 1e-6)
+    rim = np.clip(img.blur_wrap(depth, 4) * 3 - depth * 2, 0, 1)
+    nz = img.fbm(n, beta=1.6, kmin=8, seed=seed + 1)
+    dark, light = _colors("crack_dark", "crack_rim")
+    k = np.clip(depth * 1.5, 0, 1)[..., None]
+    rgb = light * (1 - k) + dark * k
+    rgb = rgb * (0.9 + 0.2 * nz[..., None])
+    a = np.clip(np.maximum(img.smoothstep(0.03, 0.15, depth), rim * 0.6 * (nz > 0.45)), 0, 1)
+    _write_albedo(name, rgb, a)
+    _write_normal(name, -depth, 6.0, a)
+
+
+def roots(name, seed, from_edge, n=1024):
+    """Корни на земле сверху: ветвящиеся трубки, сужаются к концам. _albedo (кора, A — вырез), _normal."""
+    rng = np.random.default_rng(seed)
+    hgt = np.zeros((n, n), np.float32)
+
+    def grow(p, ang, w, ln, depth_):
+        end = p + ln * np.array([math.cos(ang), math.sin(ang)])
+        pts = _zigzag(rng, p, end, 0.05, 5)
+        _tube(hgt, pts, w, w * 0.55)
+        if depth_ <= 0 or w < 4:
+            return
+        for _ in range(2 if depth_ > 1 else 3):
+            i = int(rng.integers(len(pts) // 3, len(pts) - 1))
+            grow(pts[i], ang + rng.choice([-1, 1]) * rng.uniform(0.35, 0.9), w * rng.uniform(0.45, 0.6),
+                 ln * rng.uniform(0.4, 0.65), depth_ - 1)
+
+    if from_edge:      # корни уходят от ствола за краем декали (верх)
+        for k in range(4):
+            p = np.array([n * (0.3 + 0.13 * k + rng.uniform(-0.03, 0.03)), n * 0.99])
+            grow(p, -math.pi / 2 + rng.uniform(-0.6, 0.6), rng.uniform(40, 58), n * rng.uniform(0.5, 0.7), 3)
+    else:              # вокруг пня в центре
+        for k in range(6):
+            ang = k * math.pi / 3 + rng.uniform(-0.3, 0.3)
+            p = np.array([n / 2, n / 2]) + 70 * np.array([math.cos(ang), math.sin(ang)])
+            grow(p, ang, rng.uniform(38, 52), n * rng.uniform(0.3, 0.42), 2)
+    hn = hgt / max(hgt.max(), 1e-6)
+    a = (hgt > 0.6).astype(np.float32)
+    grain = img.fbm(n, beta=2.2, kmin=4, seed=seed + 1, aniso=(1.0, 0.3))
+    bark, dark = _colors("bark_oak", "root_dark")
+    k = np.clip(0.35 + (grain - 0.5) * 0.9 - hn * 0.2, 0, 1)[..., None]
+    rgb = bark * (1 - k) + dark * k
+    rgb *= (0.85 + 0.15 * np.clip(hn * 3, 0, 1))[..., None]     # мягкий AO у земли (≤ 0.15)
+    _write_albedo(name, rgb, a)
+    _write_normal(name, hgt / 6.0 + grain * 0.6 * a, 3.0, a)
+
+
+def ooze(name, seed, glow, n=512):
+    """Лужа с брызгами. glow=False — чёрная жижа (albedo тёмный, в _emissive — слабые прожилки
+    ooze_violet); glow=True — светящаяся кровь (albedo светлый под tint, _emissive — вся лужа)."""
+    rng = np.random.default_rng(seed)
+    v, u = img.grid(n)
+    warp = img.fbm(n, beta=2.4, kmin=2, kmax=14, seed=seed) - 0.5     # гладкий край, без «зерна»
+    field = np.zeros((n, n), np.float32)
+    for _ in range(6):
+        cx, cy = 0.5 + rng.uniform(-0.15, 0.15), 0.5 + rng.uniform(-0.15, 0.15)
+        r = rng.uniform(0.07, 0.15)
+        field += r * r / ((u - cx) ** 2 + (v - cy) ** 2 + 1e-4)
+    for _ in range(26):           # брызги вдоль лучей
+        ang = rng.uniform(0, 2 * math.pi)
+        d = rng.uniform(0.22, 0.44)
+        cx, cy = 0.5 + math.cos(ang) * d, 0.5 + math.sin(ang) * d
+        r = rng.uniform(0.008, 0.022)
+        field += r * r / ((u - cx) ** 2 + (v - cy) ** 2 + 1e-5)
+    edge = 1 - img.smoothstep(0.0, 0.06, 0.5 - np.maximum(np.abs(u - 0.5), np.abs(v - 0.5)))
+    f = field * (1 + warp * 0.6) - edge * 2
+    a = img.smoothstep(0.9, 1.1, f)
+    inner = img.smoothstep(1.1, 3.0, f)
+    nz = img.fbm(n, beta=1.8, kmin=6, seed=seed + 1)
+    if glow:
+        base, = _colors("blood_base")
+        rgb = base * (0.9 + 0.1 * nz[..., None]) * np.ones((n, n, 1))
+        em = np.clip(inner * 0.6 + nz * 0.25 * a, 0, 1)
+    else:
+        blk, sheen = _colors("ooze_black", "ooze_sheen")
+        k = np.clip(inner * 0.6 + (nz - 0.5) * 0.6, 0, 1)[..., None]
+        rgb = blk * (1 - k) + sheen * k
+        f1, f2 = img.worley(n, 6, seed=seed + 2)
+        wu = img.fbm(n, beta=2.2, kmin=3, seed=seed + 3) - 0.5
+        wv = img.fbm(n, beta=2.2, kmin=3, seed=seed + 4) - 0.5
+        iu = np.clip(((u + wu * 0.15) * n).astype(int), 0, n - 1)
+        iv = np.clip(((v + wv * 0.15) * n).astype(int), 0, n - 1)
+        em = img.smoothstep(0.05, 0.0, (f2 - f1)[iv, iu]) * inner * img.smoothstep(0.4, 0.6, nz) * 0.7
+    _write_albedo(name, rgb, a)
+    img.write_png(os.path.join(OUT, name + "_emissive.png"), np.stack([em, em, em, a], -1), srgb=False)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     scorch("decal_scorch_01", 301)
+    cracks("decal_cracks_01", 311)
+    cracks("decal_cracks_02", 312, tiles=True)
+    roots("decal_roots_01", 321, from_edge=True)
+    roots("decal_roots_02", 322, from_edge=False)
+    ooze("decal_blood_ooze_01", 331, glow=False)
+    ooze("decal_blood_ooze_02", 332, glow=True)
     puddle("decal_puddle_01", [(0.5, 0.5, 0.34, 0.3, 0.3, 1.0)], 101)
     puddle("decal_puddle_02", [(0.5, 0.4, 0.09, 0.27, 0.12, 0.9), (0.47, 0.7, 0.08, 0.16, -0.1, 0.8)], 102)
     puddle("decal_puddle_03", [(0.3, 0.32, 0.13, 0.11, 0.0, 0.8), (0.64, 0.42, 0.16, 0.12, 0.7, 1.0),
@@ -177,6 +346,13 @@ def main():
         "decal_scorch": {"size_m": [3.0, 3.0], "alpha": "blend по A",
                          "emissive": "_emissive × fire_orange × HDR; гаснет за 3–5 с (в эффекте fx_fireball — "
                                      "emissive_fade), сама декаль держится 8–12 с и растворяется по fx_dissolve_noise"},
+        "decal_cracks": {"size_m": [1.5, 1.5], "variants": {"01": "камень: лучи от удара", "02": "плиты пола"},
+                         "channels": "_albedo (A — маска трещины и пыли), _normal (OpenGL, щель вдавлена)"},
+        "decal_roots": {"size_m": [3.0, 3.0], "alpha": "cutout 0.5", "variants": {"01": "от ствола за верхним краем",
+                        "02": "вокруг пня в центре"}, "channels": "_albedo (кора), _normal"},
+        "decal_blood_ooze": {"size_m": [2.0, 2.0], "roughness": 0.12,
+                             "variants": {"01": "чёрная жижа: _emissive × ooze_violet × 1.5 (слабые прожилки)",
+                                          "02": "светящаяся кровь: albedo × tint, _emissive × цвет палитры × 2–4"}},
         "source": "сгенерировано кодом tools/blender/decals.py",
     }
     with open(os.path.join(OUT, "decals.json"), "w", encoding="utf-8") as f:

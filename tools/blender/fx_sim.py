@@ -14,10 +14,12 @@ raw/fx/fx_flipbooks.json — сетка, длительность, размер 
   fx_fire_explosion_pack  взрыв: очаги топлива вспыхивают, шар раздувается, переходит в клубящийся дым
   fx_fire_puff_pack       огненный клуб: короткая вспышка, языки, остывает в дым (тело снаряда, шлейф)
   fx_smoke_puff_pack      дымовой клуб без огня: клубится, поднимается и тает
+  fx_shadow_wisp_pack     клочья тени со светящейся сердцевиной (wraith, проклятия)
 
 Симуляция детерминирована (seed), повторный запуск даёт тот же PNG. ~2–3 мин на флипбук.
 """
 import json
+import math
 import os
 import sys
 
@@ -88,7 +90,28 @@ def smoke_puff():
     return frames, r, c, dict(fps=24, use="дым после взрыва, пыль от удара, пар; освещается сверху-слева")
 
 
-SIMS = {"fx_fire_explosion_pack": explosion, "fx_fire_puff_pack": fire_puff, "fx_smoke_puff_pack": smoke_puff}
+def shadow_wisp():
+    """Тонкие рваные клочья тени: слабый тёплый (T) сердечник даёт свечение G — цвет задаёт градиент
+    emissive.ramps.shadow (ooze_violet), тело — emissive.smoke.shadow."""
+    sim = fluid.Smoke((112, 64, 64), seed=31)
+    c = (14, 32, 32)
+    sim.perturb(2.6, 0.14)
+    r = fluid.Renderer(sim, 192, (2, 110, -22, 86), sigma=1.0, ambient=0.25, seed=33, detail=0.9,
+                       detail_freq=0.26, emit_curve=(0.15, 0.7))
+    frames = []
+    for f in range(64):
+        if f < 26:          # источник кружит: струя закручивается в рваные ленты
+            sim.add((c[0], c[1] + 6 * math.sin(f * 0.5), c[2] + 6 * math.cos(f * 0.5)), 3.0, rho=0.5,
+                    T=0.8 * (1 - f / 30), vel=(1.6, 0.8 * math.cos(f * 0.5), -0.8 * math.sin(f * 0.5)),
+                    noise=0.9, noise_scale=0.4)
+        sim.step(dt=0.8, buoy=(0.15, 0.0), vort=2.2, turb=4.0, turb_scale=0.22, cool=0.06, fade=0.012, burn=0.0,
+                 drag=0.01, iters=20)
+        frames.append(r.frame(1.0))
+    return frames, r, c, dict(fps=24, use="тени, wraith, проклятия: клочья, тающие вверх; свечение сердцевины")
+
+
+SIMS = {"fx_fire_explosion_pack": explosion, "fx_fire_puff_pack": fire_puff, "fx_smoke_puff_pack": smoke_puff,
+        "fx_shadow_wisp_pack": shadow_wisp}
 
 
 def main():

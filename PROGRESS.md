@@ -199,10 +199,12 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 
 ## Шаг 6. VFX и декали P1
 - [x] пайплайн AAA-эффектов (docs/VFX.md): объёмная симуляция `fx_sim.py` + `lib/fluid.py` → pack-флипбуки
-      (взрыв, огненный клуб, дым), слои `vfx_cine.py` (ember, flare, shockwave, heat, trail), `lib/fx.py`,
-      `preview_fx.py` (mp4 + листы ключевых кадров, bloom), проверка эффектов в validate.py
-- [x] эталон `raw/fx/effects/fx_fireball.json` (каст → полёт → взрыв → дым), декаль `decal_scorch_01`
-- [ ] ждёт оценки фаербола пользователем; затем остальные эффекты тем же пайплайном
-- [ ] fx_lightning, fx_leaf_falling, fx_snowflake, fx_godray, fx_circle_portal, fx_vortex, fx_beam,
-      fx_electric_arc, fx_shadow_wisp, fx_ghost_trail, fx_ooze_drip
-- [ ] decal_cracks, decal_roots, decal_blood_ooze
+      (взрыв, огненный клуб, дым, клочья тени), слои `vfx_cine.py`, `lib/fx.py`, `preview_fx.py`
+      (листы ключевых кадров, bloom; `--mp4` — ролик), проверка эффектов в validate.py
+- [x] эталон `fx_fireball` (одобрен), листы в neutral / enchanted_glade / autumn_frost, ролики `previews/fx/*.mp4`
+- [x] текстуры P1 (`vfx_p1.py`): fx_lightning, fx_electric_arc, fx_snowflake, fx_leaf_falling, fx_godray,
+      fx_circle_portal, fx_vortex, fx_beam + fx_beam_core, fx_ghost_trail, fx_ooze_drip; fx_shadow_wisp_pack (`fx_sim.py`)
+- [x] эффекты: fx_lightning_strike, fx_arcane_beam, fx_electric_arc_burst, fx_portal, fx_void_vortex,
+      fx_snowfall, fx_leaves_falling, fx_godrays, fx_wraith, fx_ooze_drip — листы `previews/fx/<id>_*.png`
+- [x] декали (`decals.py`): decal_scorch_01, decal_cracks_01/02, decal_roots_01/02, decal_blood_ooze_01/02;
+      листы `previews/fx.png`, `previews/decal.png`

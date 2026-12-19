@@ -1,0 +1,28 @@
+{
+  "id": "fx_wraith",
+  "_doc": "Призрак (wraith, ooze_violet) скользит над землёй: шлейф-лента fx_ghost_trail, клочья тени со светящейся сердцевиной, тусклое ядро, свет. path задаёт движение призрака.",
+  "duration": 3.4,
+  "path": { "from": [-5.0, 1.2, 1.5], "to": [3.0, 1.0, -1.0], "t0": 0.0, "t1": 3.0, "arc_m": 0.4, "wobble_m": 0.08, "ground_impact": false },
+  "emitters": [
+    { "name": "trail", "type": "ribbon", "attach": "projectile", "texture": "fx_ghost_trail",
+      "width": 0.9, "length_s": 0.7, "fade_s": 0.4, "scroll": [-1.2, 0.0], "color": "ooze_violet", "intensity": 1.6 },
+    { "name": "body", "attach": "projectile", "texture": "fx_shadow_wisp_pack", "shader": "fire", "ramp": "shadow", "smoke": "shadow",
+      "spawn": { "rate": 26, "t": [0.0, 3.0] }, "shape": { "sphere": 0.25 }, "dir": "random", "speed": [0.1, 0.4],
+      "inherit": 0.1, "buoyancy": 0.5, "drag": 1.2, "life": [0.7, 1.1], "size": [0.9, 1.3], "size_curve": [[0, 0.6], [1, 1.3]],
+      "rotation": [-3.14, 3.14], "spin": [-1.2, 1.2], "flipbook": "life", "frame_range": [2, 50],
+      "temp_curve": [[0, 1.0], [1, 0.3]], "intensity": 1.0, "alpha_curve": [[0, 0], [0.15, 0.85], [1, 0]],
+      "erosion_curve": [[0, 0.05], [1, 0.9]] },
+    { "name": "core", "attach": "projectile", "texture": "fx_glow_dot", "shader": "add",
+      "spawn": { "rate": 40, "t": [0.0, 3.0] }, "life": [0.08, 0.12], "size": [0.5, 0.7],
+      "color": "ooze_violet.core", "intensity": 2.0, "flicker": 0.3 },
+    { "name": "drips", "attach": "projectile", "texture": "fx_glow_dot", "shader": "add",
+      "spawn": { "rate": 14, "t": [0.0, 3.0] }, "shape": { "sphere": 0.3 }, "dir": "down", "spread": 30, "speed": [0.2, 0.6],
+      "gravity": 1.5, "life": [0.5, 0.9], "size": [0.05, 0.08], "color": "ooze_violet.core", "intensity": 3.0,
+      "alpha_curve": [[0, 1], [1, 0]] }
+  ],
+  "lights": [
+    { "attach": "projectile", "color": "ooze_violet.core", "t": [0.0, 3.0], "radius": 4.0, "intensity_curve": [[0, 60], [3.0, 60]], "flicker": 0.3 }
+  ],
+  "preview": { "target": [-1.0, 1.0, 0.2], "biome": "crypt_approach", "dim": 0.5, "times": [0.3, 0.7, 1.1, 1.5, 1.9, 2.3, 2.8, 3.2] },
+  "budget": { "peak_particles": 41, "_doc": "заполняет preview_fx.py" }
+}

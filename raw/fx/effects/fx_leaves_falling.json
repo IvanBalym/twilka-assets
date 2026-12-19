@@ -1,0 +1,14 @@
+{
+  "id": "fx_leaves_falling",
+  "_doc": "Листопад под кронами: листья из атласа fx_leaf_falling, tint биома (rust — осень, green — лес), кружатся и переворачиваются в падении. Эмиттер — под деревом (объём 6×1×6 на высоте кроны).",
+  "duration": 10.0,
+  "emitters": [
+    { "name": "leaves", "attach": "world", "texture": "fx_leaf_falling", "grid": [4, 4], "frames": 16, "flipbook": "random",
+      "shader": "lit", "spawn": { "burst": [[0.0, 24]], "rate": 6, "t": [0.0, 10.0] }, "shape": { "box": [6, 1, 6] },
+      "offset_y": 5.5, "dir": "down", "spread": 15, "speed": [0.5, 0.9], "sway": [0.9, 1.3], "life": [6.0, 8.0],
+      "size": [0.14, 0.22], "rotation": [-3.14, 3.14], "spin": [-2.0, 2.0], "flutter": 2.6, "color": "tint:rust",
+      "alpha_curve": [[0, 0], [0.05, 1], [0.92, 1], [1, 0]] }
+  ],
+  "preview": { "target": [0.0, 2.0, 0.0], "biome": "autumn_frost", "times": [2.0, 4.0, 6.0, 7.0, 8.0, 9.0, 9.5, 9.9] },
+  "budget": { "peak_particles": 61, "_doc": "заполняет preview_fx.py" }
+}

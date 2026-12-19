@@ -1,0 +1,28 @@
+{
+  "id": "fx_void_vortex",
+  "_doc": "Воронка пустоты (void_green): проклятая земля, портал-воронка. Две спирали навстречу, тёмные клочья всасываются и тают, искры кружат к центру, свет снизу. Цикл после 1 с.",
+  "duration": 6.0,
+  "emitters": [
+    { "name": "spiral", "type": "ground", "attach": "world", "texture": "fx_vortex", "shader": "add",
+      "spawn": { "burst": [[0.0, 1]] }, "life": [6.0, 6.0], "size": [4.6, 4.6], "size_curve": [[0, 0.2], [0.15, 1.0], [1, 1.0]],
+      "spin": [-1.6, -1.6], "color": "void_green", "intensity": 1.0, "alpha_curve": [[0, 0], [0.08, 1], [0.92, 1], [1, 0]] },
+    { "name": "spiral_inner", "type": "ground", "attach": "world", "texture": "fx_vortex", "shader": "add",
+      "spawn": { "burst": [[0.1, 1]] }, "life": [5.9, 5.9], "size": [2.6, 2.6], "rotation": [1.0, 1.0], "spin": [-2.8, -2.8],
+      "color": "void_green.core", "intensity": 1.1, "alpha_curve": [[0, 0], [0.1, 1], [0.92, 1], [1, 0]] },
+    { "name": "wisps", "attach": "world", "texture": "fx_shadow_wisp_pack", "shader": "fire", "ramp": "void", "smoke": "shadow",
+      "spawn": { "rate": 9, "t": [0.2, 5.4] }, "shape": { "disc": 1.8 }, "dir": "up", "spread": 20, "speed": [0.3, 0.6],
+      "buoyancy": 0.3, "sway": [0.6, 1.5], "life": [1.4, 2.0], "size": [0.9, 1.4], "rotation": [-3.14, 3.14], "spin": [-1.5, -0.5],
+      "flipbook": "life", "frame_range": [4, 56], "temp_curve": [[0, 1.0], [1, 0.4]], "intensity": 1.0,
+      "alpha_curve": [[0, 0], [0.2, 0.8], [1, 0]], "erosion_curve": [[0, 0.1], [1, 0.9]], "offset_y": 0.2 },
+    { "name": "motes", "attach": "world", "texture": "fx_glow_dot", "shader": "add",
+      "spawn": { "rate": 30, "t": [0.2, 5.6] }, "shape": { "disc": 2.2 }, "dir": "up", "spread": 5, "speed": [0.2, 0.6],
+      "sway": [1.2, 4.0], "life": [1.0, 1.8], "size": [0.06, 0.12], "color": "void_green.core", "intensity": 4.0,
+      "alpha_curve": [[0, 0], [0.2, 1], [1, 0]], "offset_y": 0.1 }
+  ],
+  "lights": [
+    { "attach": "world", "color": "void_green.core", "t": [0.0, 6.0], "radius": 6.0, "offset": [0, 0.5, 0],
+      "intensity_curve": [[0, 0], [0.8, 140], [5.4, 140], [6.0, 0]], "flicker": 0.12 }
+  ],
+  "preview": { "target": [0.0, 0.8, 0.0], "biome": "crypt_approach", "dim": 0.5, "times": [0.2, 0.5, 0.9, 1.4, 2.0, 2.8, 3.8, 5.0] },
+  "budget": { "peak_particles": 66, "_doc": "заполняет preview_fx.py" }
+}

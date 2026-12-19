@@ -1,0 +1,14 @@
+{
+  "id": "fx_snowfall",
+  "_doc": "Снегопад вокруг камеры (autumn_frost): освещённые хлопья с покачиванием в объёме 16×8×16 м, редкие крупные размытые хлопья у камеры (кадр 2). Окружение: в игре объём следует за камерой.",
+  "duration": 10.0,
+  "emitters": [
+    { "name": "flakes", "attach": "world", "texture": "fx_snowflake", "grid": [2, 2], "frames": 4, "flipbook": "random",
+      "shader": "lit", "spawn": { "burst": [[0.0, 60]], "rate": 42, "t": [0.0, 10.0] }, "shape": { "box": [16, 8, 16] },
+      "offset_y": 4.5, "dir": "down", "spread": 10, "speed": [0.8, 1.3], "sway": [0.35, 1.6], "life": [4.0, 5.0],
+      "size": [0.06, 0.12], "rotation": [-3.14, 3.14], "spin": [-1.0, 1.0], "color": "#ffffff",
+      "alpha_curve": [[0, 0], [0.08, 1], [0.9, 1], [1, 0]] }
+  ],
+  "preview": { "target": [0.0, 1.0, 0.0], "biome": "autumn_frost", "times": [1.0, 3.0, 5.0, 7.0, 8.0, 9.0, 9.5, 9.9] },
+  "budget": { "peak_particles": 227, "_doc": "заполняет preview_fx.py" }
+}

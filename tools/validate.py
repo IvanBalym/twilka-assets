@@ -310,6 +310,11 @@ def check_effect(path):
     def color_ok(where, c):
         if c.startswith("#"):
             return
+        for pre, table in (("tint:", "vegetation_tints"), ("albedo:", "albedo_colors")):
+            if c.startswith(pre):
+                if c[len(pre):] not in STYLE[table]:
+                    errs.append(f"{where}: {c!r} — нет в style.json → {table}")
+                return
         key = c.split(".")[0]
         if key not in em["palette"]:
             errs.append(f"{where}: цвет {c!r} не из emissive.palette")

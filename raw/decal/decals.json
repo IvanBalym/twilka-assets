@@ -31,5 +31,39 @@
     "alpha": "blend по A",
     "emissive": "_emissive × fire_orange × HDR; гаснет за 3–5 с (в эффекте fx_fireball — emissive_fade), сама декаль держится 8–12 с и растворяется по fx_dissolve_noise"
   },
+  "decal_cracks": {
+    "size_m": [
+      1.5,
+      1.5
+    ],
+    "variants": {
+      "01": "камень: лучи от удара",
+      "02": "плиты пола"
+    },
+    "channels": "_albedo (A — маска трещины и пыли), _normal (OpenGL, щель вдавлена)"
+  },
+  "decal_roots": {
+    "size_m": [
+      3.0,
+      3.0
+    ],
+    "alpha": "cutout 0.5",
+    "variants": {
+      "01": "от ствола за верхним краем",
+      "02": "вокруг пня в центре"
+    },
+    "channels": "_albedo (кора), _normal"
+  },
+  "decal_blood_ooze": {
+    "size_m": [
+      2.0,
+      2.0
+    ],
+    "roughness": 0.12,
+    "variants": {
+      "01": "чёрная жижа: _emissive × ooze_violet × 1.5 (слабые прожилки)",
+      "02": "светящаяся кровь: albedo × tint, _emissive × цвет палитры × 2–4"
+    }
+  },
   "source": "сгенерировано кодом tools/blender/decals.py"
 }
