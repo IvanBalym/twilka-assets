@@ -186,7 +186,16 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] validate / style_check без ошибок; генераторы детерминированы (md5 двух запусков)
 
 ## Шаг 5. Замок на возвышении P1
-- [ ] `bld_castle_wall` ×4, `bld_castle_tower` ×2, `bld_castle_keep`
+`bld_castle.py`, масштаб — по надвратной башне `bld_castle_gate_01` (итерация 1).
+- [x] `bld_castle_wall_{straight,corner,end,broken}_01` — модули сетки 8 м (`budgets.bld_castle_wall.modular`,
+      pivot — точка сетки, снаружи −Y): боевой ход 7 м, толщина 2.4 м, откос цоколя, зубцы, бойницы;
+      пролом с обломками (80–640 tris, без LOD: модулей много, они дешёвые)
+- [x] `bld_castle_tower_round_01` (682 / LOD1 208), `bld_castle_tower_square_01` (1614 / 630) — машикули, зубцы
+- [x] `bld_castle_keep_01` (1971 / 530): корпус 11×9×14 м, угловые башенки с шатрами, кровля за парапетом,
+      вход по ступеням, знамя (ткань — tint)
+- [x] превью `previews/castle_*.png`; сцена `preview_castle.py` → `previews/castle_scene_{neutral,autumn_frost,village}.png`
+      (ограда 32×32 м на холме — образец расстановки и поворотов модулей)
+- [x] validate / style_check без ошибок; генератор детерминирован
 
 ## Шаг 6. VFX и декали P1
 - [ ] fx_lightning, fx_leaf_falling, fx_snowflake, fx_godray, fx_circle_portal, fx_vortex, fx_beam,

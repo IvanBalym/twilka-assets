@@ -34,6 +34,8 @@
     "bld_market":   { "tris": [200, 1500],  "lod": false },
     "bld_tower":    { "tris": [600, 3500],  "lod": true },
     "bld_watchtower": { "tris": [400, 3000], "lod": true },
+    "bld_castle_wall":  { "tris": [80, 3000],  "lod": false, "modular": 8.0, "_doc": "стены замка на клетке 8 м: pivot — точка сетки, снаружи −Y" },
+    "bld_castle_tower": { "tris": [600, 4000],  "lod": true },
     "bld_castle":   { "tris": [1000, 6000], "lod": true },
     "bld_house_S":  { "tris": [1000, 4000], "lod": true },
     "bld":          { "tris": [2000, 6000], "lod": true },
