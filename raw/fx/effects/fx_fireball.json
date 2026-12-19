@@ -95,5 +95,5 @@
   "shake": [ { "t": "impact", "amp": 0.14, "decay": 0.22, "freq": 16, "duration": 0.9 } ],
   "decals": [ { "t": "impact", "texture": "decal_scorch_01", "size": 3.4, "life": 12.0, "emissive_fade": 4.0,
                 "emissive": 5.0, "emissive_color": "fire_orange" } ],
-  "budget": { "peak_particles": 0, "_doc": "заполняет preview_fx.py: пик живых частиц за эффект (бюджет телефона — 256)" }
+  "budget": { "peak_particles": 185, "_doc": "заполняет preview_fx.py: пик живых частиц за эффект (бюджет телефона — 256)" }
 }
