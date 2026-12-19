@@ -18,7 +18,8 @@ catalog    export/world/catalog.jsonc — наши модели декора и 
              у живых елей не меньше 0.3 габарита кроны — лапы до земли; у камней и пропов — 0.75 габарита; у построек — круг
              равной площади), solid, scale, tags, color, align — по семействам (таблица FAMILIES);
              tris — LOD0, всё остальное снято с glb. Сверх формата игры: file, height, lod1 (треугольники
-             LOD1, если есть). Утёсы (cliff_module, rock_terrace_block) — не здесь: шаг 4, CLIFFS.md.
+             LOD1, если есть). Утёсы — только v2 (cliff_wall/corner/…, docs/CLIFFS.md), старые
+             cliff_module и rock_terrace_block не попадают.
 sets       export/world/sets.jsonc — наборы декора на наших моделях: те же id, что в игре
              (spruce_wall … village_clutter, биомы игры на них ссылаются), и новые (таблица SETS).
              Проверяет, что все модели наборов есть в каталоге; печатает средние треугольники на посадку.
@@ -181,9 +182,11 @@ FAMILIES = {
     "bld_dock":         (["building", "dock", "modular", "shore"], True, [1, 1], "area", "#7a5a40", "up"),
     "bld_bridge":       (["building", "bridge"], True, [1, 1], "area", "#8a8680", "up"),
     "water_waterfall":  (["water", "waterfall"], False, [1, 1], "area", "#5a8ab0", "up"),
+    "cliff":            (["cliff", "modular"], True, [1, 1], "area", "#6a6670", "up"),
+    "cliff_scree":      (["cliff", "scree"], False, [1, 1], "foot", "#7a7770", "up"),
 }
-CATALOG_SKIP = ("cliff_module", "rock_terrace_block")       # шаг 4: утёсы v2 (docs/CLIFFS.md)
-CATALOG_CATS = ("veg", "rock", "ice", "snow", "ruin", "grave", "crypt", "prop", "bld", "water")
+CATALOG_SKIP = ("cliff_module", "rock_terrace_block")       # устаревшие утёсы v1; v2 — docs/CLIFFS.md
+CATALOG_CATS = ("veg", "rock", "ice", "snow", "ruin", "grave", "crypt", "prop", "bld", "water", "cliff")
 
 
 def family(name):

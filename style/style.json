@@ -19,6 +19,8 @@
     "veg":          { "tris": [20, 1500],   "lod": false },
     "rock":         { "tris": [200, 1500],  "lod": false },
     "cliff":        { "tris": [200, 1500],  "lod": false, "modular": 4.0 },
+    "cliff_ramp_side": { "tris": [200, 1500], "lod": false, "modular": 6.5, "_doc": "боковина пандуса длиннее клетки: M 7 м, L 12 м (docs/CLIFFS.md)" },
+    "cliff_joint":  { "tris": [100, 1500],  "lod": false, "modular": 4.0 },
     "ice":          { "tris": [60, 1500],   "lod": false, "waterline": 0.3, "_doc": "льдины — плоские плиты, мало граней по природе; pivot на уровне воды/льда озера, треть толщины под ним" },
     "rock_shore":   { "tris": [200, 1500],  "lod": false, "waterline": 1.0, "_doc": "камни в воде: pivot на уровне воды, подводная часть до 1 м" },
     "snow":         { "tris": [100, 1500],  "lod": false },

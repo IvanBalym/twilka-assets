@@ -25,6 +25,8 @@
 veg_bush_flower_01/02, prop_banner_01/02, prop_candles_01/02, ruin_rubble_01/02, ruin_altar_01.
 Шаг 3 сделан: `world_export.py -- catalog|sets` → export/world/catalog.jsonc (146) и sets.jsonc (22, id игры + новые);
 превью `preview_world_decor.py` (нужен кэш preview_world_ground.py). Ельник ≈236 тыс. tris на чанк.
+Шаг 4 сделан: утёсы v2 `cliffs_v2.py` (27 модулей, M 3.5 / L 7 м), раскладка `layout()` в preview_cliffs.py,
+правила — docs/CLIFFS.md. Старые cliff_module_* устарели.
 Шаг 7 — добыча жижи (`props_oil.py`: вышка, качалка, хранилище). **Итерация 2 (P1 окружения) закрыта.**
 Дальше по docs/ASSETS.md — только P2 (светящиеся грибы и мох, волшебное дерево, лианы, ручейная
 каустика, `fx_dust_mote`) и персонажи/мобы (нужен отдельный запрос). Главный открытый пункт — сборка
