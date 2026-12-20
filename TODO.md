@@ -14,8 +14,7 @@ Repo tags: **[A]** twilka-assets, **[G]** twilka (game; work on a branch + PR).
 
 ## Now — iteration 3c: starting area in the game
 
-Work on twilka branch `world-tier1` (pushed). Steps 1–4 and 3a are done. [ ] PR `world-tier1` → `main`: user opens it (GitHub connector got 403);
-compare: https://github.com/IvanBalym/twilka/compare/main...world-tier1
+Steps 1–4 and 3a are done and merged (PR #8). New work: a new branch from `main`.
 
 3a. **[G] Tiled** — done except: [ ] the user tries a real edit session (a rough edge or two is likely: ellipse
    rotation, object classes typed by hand). Workflow in `twilka/world/tiled/README.md`.

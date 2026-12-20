@@ -10,11 +10,12 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
   materials + `e533b9b` Gemini's region pass review + `46b4ed8` Tarwell (palisade ring, gate + towers, tavern, Old Bore
   in a NE outcrop; `place` got `solid`/`radius` overrides; palisade collision radius = reach) + `ae8c7d1`
   Pitchwood (derrick yard, loggers' camp, Tallymen post, Stillpond jetty; `place.float`) + `3aca20e`/`8984a50` Tiled export/import + `5c67d52` Lantern Hill (grave terraces, chapel ruins, grave walks). Branch `i18n-scaffold`
-  (pushed): Gemini's i18next scaffold, not wired. PR not open yet: the GitHub connector got 403 — the user opens it (compare main...world-tier1).
+  (pushed): Gemini's i18next scaffold, not wired. `world-tier1` merged into `main` as PR #8 (2026-12-20).
 - **World editor:** Tiled (flatpak, installed). `npm run world -- tiled` → `twilka/world/tiled/world.tmj`;
   `tiled-import [--dry]` patches recipes back (hash guard: re-export after editing recipes by hand).
   Before any world task: read the user's `notes` layer in `world.tmj` (tasks drawn on the map).
-- **Next:** `TODO.md` → "Now", step 5 (The Ossuary, floor I). Start world steps with `tiled-import --dry` (user edits + notes).
+- **Next:** `TODO.md` → "Now", step 5 (The Ossuary, floor I) on a new twilka branch from `main`. The GitHub connector
+  cannot open PRs (403) and `gh` is not installed: the user opens PRs. Start world steps with `tiled-import --dry` (user edits + notes).
 
 ## Pipeline
 
