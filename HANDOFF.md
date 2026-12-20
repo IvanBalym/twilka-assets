@@ -8,10 +8,11 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
   instead of KayKit), 3b (9 Blackwick map biomes + LUTs, tar motif props, tier II models). Details: `PROGRESS.md`.
 - **twilka** (`~/Projects/twilka`): `main` has PR #6 and PR #7. Branch `world-tier1` (pushed): `7fb4411` catalog/sets/
   materials + `e533b9b` Gemini's region pass review + `46b4ed8` Tarwell (palisade ring, gate + towers, tavern, Old Bore
-  in a NE outcrop; `place` got `solid`/`radius` overrides; palisade collision radius = reach). Branch `i18n-scaffold`
+  in a NE outcrop; `place` got `solid`/`radius` overrides; palisade collision radius = reach) + `ae8c7d1`
+  Pitchwood (derrick yard, loggers' camp, Tallymen post, Stillpond jetty; `place.float`). Branch `i18n-scaffold`
   (pushed): Gemini's i18next scaffold, not wired. No PR yet: open it when 3c steps 2–4 land.
 - **World editor:** user chose Tiled as map view/guide (option D) — `TODO.md` step 3a, after Pitchwood.
-- **Next:** `TODO.md` → "Now", step 3 (Pitchwood).
+- **Next:** `TODO.md` → "Now", step 3a (Tiled map bridge; user installs Tiled first) or step 4 (Lantern Hill).
 
 ## Pipeline
 
@@ -44,4 +45,5 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
 - Palisade in recipes: 4 m grid, pivot on the grid point, outside +Z at rot 0 (N wall 180, E 90, W −90); corner arms
   at rot 0 go W and N. Collision is one circle per model — use `place.radius`/`solid` for gates and towers.
 - World recipes: `place.rot` is in **degrees** (`bake.ts`); fronts face +Z (south) at 0. Blackwick grid (0, 0) = centre of F13.
+- `place.float`: pivot on the water surface (sunk derrick); otherwise models sit on the terrain under the water.
 - Live Blender (MCP) crashed during a scene build once — restart it before interactive checks.

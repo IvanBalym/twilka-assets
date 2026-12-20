@@ -14,9 +14,8 @@ Repo tags: **[A]** twilka-assets, **[G]** twilka (game; work on a branch + PR).
 
 ## Now — iteration 3c: starting area in the game
 
-Work on twilka branch `world-tier1` (pushed). Steps 1 (Gemini review) and 2 (Tarwell) are done.
+Work on twilka branch `world-tier1` (pushed). Steps 1 (Gemini review), 2 (Tarwell) and 3 (Pitchwood) are done.
 
-3. **[G] Pitchwood** — tar spruce forest: derricks, seep pockets, loggers' camp, Stillpond.
 3a. **[G] Map editor via Tiled** (user choice 2026-12-20, option D; ~2 sessions). Tiled = the user's visual view and
    a guide for Claude; recipes stay the source of truth.
    - [ ] User installs Tiled (`flatpak install flathub org.mapeditor.Tiled`).
@@ -39,6 +38,8 @@ Work on twilka branch `world-tier1` (pushed). Steps 1 (Gemini review) and 2 (Tar
    Tarwell leftovers: `decal_tar_stain_01..03` around the derrick and the Old Bore mouth (needs a decal step);
    Old Bore interactable at (42, 15.2) r 2.5 once the dungeon exists; 15% unreachable walkable area outside the ring
    (east strip, south of the wall, outcrop top) — fill with forest or open a south gate for Satyr Row.
+   Pitchwood leftovers: Likho's hut (night lair, needs a model); ravines with streams; a biome spawn sits ~7 m from
+   the loggers' campfire (spawns only keep 4 m from interactables) — check in game.
    - [ ] i18n scaffold sits on twilka branch `i18n-scaffold` (not wired): wire up or drop.
 
 ## Next

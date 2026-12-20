@@ -418,3 +418,16 @@ twilka `world-tier1` `46b4ed8`:
 - `world_export.py`: radius rule `reach` for `bld_palisade`/`bld_fence` (catalog radius 1.45 left 0.2 m gaps between
   modules in the walk grid). Edge skeleton moved outside the walls (8, 7).
 - New warning: 15% of walkable area unreachable (ground outside the ring east/south and the outcrop top).
+
+## Iteration 3c step 3 — Pitchwood (2026-12-20)
+
+twilka `world-tier1` `ae8c7d1`:
+- Company derrick yard at (19, −42) west of the east trail: `prop_derrick_01`, `prop_oil_rig_03`, barrels, pipe stub
+  (straight → support → burst) leaking into a seep pocket; a second derrick on the ridge hill (44, −70) as a silhouette.
+  `prop_seep_pocket_L_01` in both seep glades.
+- Loggers' camp at (−32, −48) by the west trail: campfire checkpoint `p_loggers_fire` + light, two tents, shed, log pile,
+  cart, crate, sack, stumps.
+- Tallymen post at the main road fork (−22, −8): tent, trophy rack, banner, signpost.
+- Stillpond: `prop_derrick_sunk_01` in the shallows (−52, −26), jetty (deck + piles) on the east shore, beached boat,
+  reeds. Builder: `place.float` puts the pivot on the water surface.
+- Not done: Likho's hut (no model), ravines with streams (water shader deferred).
