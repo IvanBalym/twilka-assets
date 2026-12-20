@@ -506,3 +506,13 @@ twilka `ossuary-floor1`:
   (`tools/blender/portraits.py`, 5 KayKit models, Idle_A, warm key/cold rim, `previews/ui_portraits.png`), HUD uses
   them over the form gradient with the SVG bust as fallback. Left for 6e: Ritual window strings, shared reasons,
   content names.
+
+## 2026-12-20 — UI fixes + step 6e (twilka branch `ritual-ui-i18n`)
+
+- Interact button: 52 px square stone button (object icon, pulsing gold rim, glint) with a ≤2-line action caption
+  under it, right-aligned; object name moved to aria-label/title. About a third of the old card.
+- Ritual window: form tabs wrap two per row with ellipsis (was a hidden horizontal scroll); pool filter chips wrap,
+  empty groups hidden. Checked with headless Chrome (puppeteer-core + Chrome flatpak) at 360/390 px, en/ru, 4 forms.
+- i18n 6e: `ritual.*` (~130 keys, ru plurals), `reason.*` templates for every `res.reason` in shared/server with
+  `reasonText()` matching (params captured, names translated), `cn()` content names by English name
+  (`locales/content.ru.json`, 190 names). Descriptions stay English → 6f.

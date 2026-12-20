@@ -22,12 +22,13 @@ Steps 1–4 and 3a are done and merged (PR #8); step 5 is on branch `ossuary-flo
    `3abdcfb`). Merged as PR #9.
 6. **[G] Shared for 2–5**, split into sub-steps (6a merged as PR #10):
    - **6b**, **6c** + model textures: merged (PR #11, #12).
-   - **6d** done on branch `ground-hud-i18n` (PR to open: https://github.com/IvanBalym/twilka/compare/main...ground-hud-i18n):
-     terrain height-blend, i18n wired (en/ru), rendered form portraits. [ ] User: check in game: ground borders
-     (stones/clods poke through instead of cross-fading), EN/RU switch on the start screen, portraits in the HUD.
-   - **6e** i18n, the rest: Ritual window (`ui/ritual/*`, ~120 strings), shared game-logic reasons (`res.reason` from
-     `packages/shared`: inventory, quests, party, talents) as keys, game content names (items, skills, mobs, zones,
-     forms, quests) in locales.
+   - **6d** merged (PR #13). [ ] User: check in game: ground borders, EN/RU switch, portraits in the HUD.
+   - **6e** done on branch `ritual-ui-i18n` (PR to open: https://github.com/IvanBalym/twilka/compare/main...ritual-ui-i18n):
+     Ritual window localised, shared/server reasons (`reasonText`), content names (`cn`); plus UI fixes — interact
+     button ~3× smaller (52 px square + caption), Ritual form tabs and pool filters wrap instead of overflowing.
+     [ ] User: check in game on the phone (RU and EN).
+   - **6f** i18n, descriptions: skill/talent/item/quest descriptions and quest texts (~11k chars in
+     `packages/shared/src/data/*.json`) — move to `locales/content.<lng>.json` by id; status effect names.
    - [ ] User: forest spot where the hero got stuck — if it still happens after `3abdcfb`, drop a note in Tiled
      (`notes` layer) at the place.
    - Instances: rock tops count as walkable for the validator (85% "unreachable" in the Ossuary).

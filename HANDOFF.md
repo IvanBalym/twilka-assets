@@ -15,11 +15,13 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
   multi-world builder (`--world <id>`, `build --all`), biome `catacomb`; `3abdcfb` stuck-hero + dungeon daylight fixes;
   `478d910` step 6a (ground decals, `"body": false` interactables, crypt_approach palette). `ossuary-floor1` merged as PR #9,
   `fixes-decals` (fixes + 6a) as PR #10. `cliffs-v2` (6b) and `textures-fx` (model textures, 6c) merged as PR #11, #12. Branch `ground-hud-i18n` (pushed,
-  `0a40bcf`): step 6d — terrain height-blend, i18n (en/ru, `apps/client/src/i18n`), rendered form portraits (PR to open).
+  `0a40bcf`): step 6d — terrain height-blend, i18n (en/ru, `apps/client/src/i18n`), rendered form portraits; merged as PR #13.
+  Branch `ritual-ui-i18n` (pushed, `0da58c7`): compact interact button, Ritual tabs/filters fit phone width, step 6e
+  (Ritual strings `ritual.*`, shared reasons via `reasonText`, content names via `cn` + `locales/content.ru.json`) — PR to open.
 - **World editor:** Tiled (flatpak, installed). `npm run world -- tiled` → `twilka/world/tiled/world.tmj`;
   `tiled-import [--dry]` patches recipes back (hash guard: re-export after editing recipes by hand).
   Before any world task: read the user's `notes` layer in `world.tmj` (tasks drawn on the map).
-- **Next:** user opens the `ground-hud-i18n` PR and checks in game; then `TODO.md` step 6e (rest of i18n) or 7. The GitHub connector
+- **Next:** user opens the `ritual-ui-i18n` PR and checks in game; then `TODO.md` step 7 (checks) or 6f (descriptions). The GitHub connector
   cannot open PRs (403) and `gh` is not installed: the user opens PRs. Start world steps with `tiled-import --dry` (user edits + notes).
 
 ## Pipeline
