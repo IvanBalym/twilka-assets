@@ -16,12 +16,15 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
   `478d910` step 6a (ground decals, `"body": false` interactables, crypt_approach palette). `ossuary-floor1` merged as PR #9,
   `fixes-decals` (fixes + 6a) as PR #10. `cliffs-v2` (6b) and `textures-fx` (model textures, 6c) merged as PR #11, #12. Branch `ground-hud-i18n` (pushed,
   `0a40bcf`): step 6d — terrain height-blend, i18n (en/ru, `apps/client/src/i18n`), rendered form portraits; merged as PR #13.
-  Branch `ritual-ui-i18n` (pushed, `0da58c7`): compact interact button, Ritual tabs/filters fit phone width, step 6e
-  (Ritual strings `ritual.*`, shared reasons via `reasonText`, content names via `cn` + `locales/content.ru.json`) — PR to open.
+  `ritual-ui-i18n` (interact button, Ritual tabs, 6e) merged as PR #14. Branch `frame-checks` (pushed): `tools/shots`
+  (headless game frames, `--stats`, `--no-sight`, `--at`), biome light tuned to frame targets, hero sight
+  (see-through circle, line-of-sight shadows, server hides mobs behind obstacles — `docs/SIGHT.md`), 6f descriptions,
+  performance (per-instance culling, pool of 4 point lights) — PR to open.
 - **World editor:** Tiled (flatpak, installed). `npm run world -- tiled` → `twilka/world/tiled/world.tmj`;
   `tiled-import [--dry]` patches recipes back (hash guard: re-export after editing recipes by hand).
   Before any world task: read the user's `notes` layer in `world.tmj` (tasks drawn on the map).
-- **Next:** user opens the `ritual-ui-i18n` PR and checks in game; then `TODO.md` step 7 (checks) or 6f (descriptions). The GitHub connector
+- **Next:** user opens the `frame-checks` PR and checks sight on the phone; then `TODO.md` step 9 (game tails) or the
+  leftovers of 7/8 (forest canopy shading, geometry compression). The GitHub connector
   cannot open PRs (403) and `gh` is not installed: the user opens PRs. Start world steps with `tiled-import --dry` (user edits + notes).
 
 ## Pipeline
@@ -38,6 +41,11 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
 - Checks: `tools/validate.py raw`; `style_check.py -- textures|frame shot.png --biome X|ref <jpg>`.
 
 ## Gotchas
+
+- Game frames: `twilka/tools/shots` (README there). Server with `DEV_TELEPORT=1`; after `npm run world -- build`
+  restart BOTH dev servers (the server keeps the old world in memory; Vite loses the recreated `public/world` files
+  and serves index.html for chunks → empty frames). Lighting checks with `--no-sight`.
+- The Edge west of Tarwell is solid spruce fill (walkable only on its east border) — by design, not a nav bug.
 
 - Biome keys = game ids: `forest`, `cursed_forest` (Pitchwood), `forest_autumn`, `village`, `meadow`, `lakeside`,
   `crypt_approach` + map biomes `quarry, city, undercity, ash_heath, seep_marsh, salt_coast, tar_lake, glacier, catacomb`.

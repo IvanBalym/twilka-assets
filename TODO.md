@@ -23,23 +23,23 @@ Steps 1–4 and 3a are done and merged (PR #8); step 5 is on branch `ossuary-flo
 6. **[G] Shared for 2–5**, split into sub-steps (6a merged as PR #10):
    - **6b**, **6c** + model textures: merged (PR #11, #12).
    - **6d** merged (PR #13). [ ] User: check in game: ground borders, EN/RU switch, portraits in the HUD.
-   - **6e** done on branch `ritual-ui-i18n` (PR to open: https://github.com/IvanBalym/twilka/compare/main...ritual-ui-i18n):
-     Ritual window localised, shared/server reasons (`reasonText`), content names (`cn`); plus UI fixes — interact
-     button ~3× smaller (52 px square + caption), Ritual form tabs and pool filters wrap instead of overflowing.
-     [ ] User: check in game on the phone (RU and EN).
-   - **6f** i18n, descriptions: skill/talent/item/quest descriptions and quest texts (~11k chars in
-     `packages/shared/src/data/*.json`) — move to `locales/content.<lng>.json` by id; status effect names.
+   - **6e** merged (PR #14).
+   - **6f** done on branch `frame-checks`: descriptions by id (`locales/desc.ru.json`, `cdesc`), item cards, statuses.
+   - **Sight** done on `frame-checks` (`twilka/docs/SIGHT.md`): see-through circle, line-of-sight shadows, mobs behind
+     obstacles not sent by the server. [ ] User: check on the phone (circle size, shadow strength 50%, mobs popping in).
    - [ ] User: forest spot where the hero got stuck — if it still happens after `3abdcfb`, drop a note in Tiled
      (`notes` layer) at the place.
    - Instances: rock tops count as walkable for the validator (85% "unreachable" in the Ossuary).
 
 ## Next
 
-7. **Checks** (mostly running scripts): `validate.py raw`, `style_check.py textures` on all categories,
-   `style_check.py frame` on game screenshots (village median L 40 vs target 24) → tune light/LUT,
-   byte-for-byte rerun of generators. Glacier `frame_target` on a snow frame.
-8. **[G] Performance:** 2×2 window 658k tris (limit 250k) → LOD1 beyond 25 m / impostors / sparser `spruce_deep`;
-   draw calls ≤ 120, point lights ≤ 4, materials per chunk ≤ 8; env geometry ≈ 11.5 MB → meshopt or quantization.
+7. ~~Checks~~ done (2026-12-20, see PROGRESS). Left: glacier `frame_target` needs a glacier region in the game;
+   forest frame median 9 vs 20 — the spruce canopy fills the frame (dark lower tiers): try
+   `foliage_shading.vertex_gradient_bottom` 0.45 → 0.6 for `veg_spruce_*` only, recheck cursed_forest/lakeside.
+8. **[G] Performance:** runtime part done on `frame-checks` (`tools/shots --stats`: tris 99–213k, calls 50–90,
+   point lights 4 at all shot points). Left: env geometry ≈ 10 MB → meshopt/quantization in `build_assets.py`
+   (needs gltfpack or gltf-transform; ask before adding the dependency); materials per chunk (~170 materials in
+   the scene: merge by atlas when the two foliage atlases land, step 9).
 9. **[G] Game tails:** `ash` ground emissive by `embers` mask + `glow_ember` (fire_orange, pulse); tintable cloth/flags
    (faction colour); time of day for particles; remove KayKit environment from `props.glb`; two foliage atlases;
    The Hulk entrance (with the tanker model).
@@ -50,12 +50,8 @@ Steps 1–4 and 3a are done and merged (PR #8); step 5 is on branch `ossuary-flo
     `twilka/world/biomes.jsonc` + LUTs in the builder.
 
 ## Asset fixes [A]
-- [ ] `props_oil.py`: big puddle under `prop_oil_rig_02` faces down → `flat_up` like `props_tar.py` (rebuilds glb).
-- [ ] Old preview scenes (`preview_green_forest.py` etc.): `rotation_euler` on imported glb is ignored → `rotation_mode`.
 - [ ] Barrel stack reads as mush from above — variant "pyramid along the camera" if it bothers in game.
-- [ ] `fx_ooze_drip` too small/dark; `fx_shadow_wisp_pack` is billowing smoke instead of thin ribbons.
-- [ ] Below min budget (warn): `bld_house_M_02` 1539/2000, `prop_bench_01` 144, `ruin_column_04` 182, some torches,
-      runes, gravestones — add detail or lower the threshold for small props.
+- [ ] `fx_shadow_wisp_pack` v2 (thin ribbons) is much fainter than v1 — check in game; raise `rho` 0.45 → 0.6 if lost.
 - [ ] `bld_satyr_hollow_01` reads best with `veg_oak_L_02` at trunk point (−0.7, 2.6).
 - [ ] Scorch preview darker/browner than the ref — check in game.
 - [ ] Chimney smoke preview with a house in frame; M↔L cliff transition and grassy edge cap — if needed in game.

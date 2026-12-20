@@ -389,6 +389,7 @@ def props():
             continue
         for o in pc.import_glb(p):
             o.location = (x, y, 0)
+            o.rotation_mode = "XYZ"  # the glTF importer sets a quaternion: without this rotation_euler is ignored
             o.rotation_euler = (0, 0, math.radians(rot))
             objs.append(o)
     pc.vertex_color_multiply()

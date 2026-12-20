@@ -44,7 +44,8 @@ Generate and export in background mode.
 - Materials: PBR metal/rough. Textures `albedo`, `normal` (OpenGL), `orm` (R = AO, G = roughness, B = metal or height).
 - Tiling textures 1024², PNG. No KTX2 here.
 - Prop atlases: 1024² per group.
-- Triangle budgets: tree 1.5–4k (crown from alpha-cutout cards), rock/prop 200–1500, building 2–6k.
+- Triangle budgets: tree 1.5–4k (crown from alpha-cutout cards), rock 200–1500, prop/ruin 60–1500 (small props may be
+  very low), building 2–6k (small houses from 1k). Exact numbers: `style.json → budgets`.
 - LOD: trees and buildings have `_LOD0` and `_LOD1` (≈40% triangles) in one `.glb`.
 - Names: `category_type_size_variant`, e.g. `veg_spruce_L_02`, `rock_boulder_M_01`.
 - Colour variants are a tint in the game shader, no separate models.

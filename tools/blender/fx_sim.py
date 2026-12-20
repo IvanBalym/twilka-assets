@@ -101,10 +101,11 @@ def shadow_wisp():
     frames = []
     for f in range(64):
         if f < 26:          # источник кружит: струя закручивается в рваные ленты
-            sim.add((c[0], c[1] + 6 * math.sin(f * 0.5), c[2] + 6 * math.cos(f * 0.5)), 3.0, rho=0.5,
+            # thin source and less turbulence than v1 (that billowed like smoke): long torn ribbons
+            sim.add((c[0], c[1] + 6 * math.sin(f * 0.5), c[2] + 6 * math.cos(f * 0.5)), 1.7, rho=0.45,
                     T=0.8 * (1 - f / 30), vel=(1.6, 0.8 * math.cos(f * 0.5), -0.8 * math.sin(f * 0.5)),
                     noise=0.9, noise_scale=0.4)
-        sim.step(dt=0.8, buoy=(0.15, 0.0), vort=2.2, turb=4.0, turb_scale=0.22, cool=0.06, fade=0.012, burn=0.0,
+        sim.step(dt=0.8, buoy=(0.15, 0.0), vort=3.2, turb=1.6, turb_scale=0.3, cool=0.06, fade=0.016, burn=0.0,
                  drag=0.01, iters=20)
         frames.append(r.frame(1.0))
     return frames, r, c, dict(fps=24, use="тени, wraith, проклятия: клочья, тающие вверх; свечение сердцевины")

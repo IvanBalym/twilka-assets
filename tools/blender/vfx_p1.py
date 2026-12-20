@@ -288,10 +288,10 @@ def ooze_drip():
     for f in range(16):
         if f < 8:                                      # набухает под потолком (верх кадра)
             t = (f + 1) / 8
-            neck = 0.05 + 0.02 * t
+            neck = 0.065 + 0.03 * t                       # thicker and bigger than v1: read at game scale
             ln = 0.15 + 0.35 * t
             cy = 1 - ln
-            rad = 0.06 + 0.07 * t
+            rad = 0.08 + 0.1 * t
             drop = np.sqrt(x ** 2 + ((y - cy) / 1.1) ** 2) - rad
             # перешеек сужается к капле; гладкое объединение — капля «вытекает», а не висит на палке
             stalk = np.abs(x) - neck * (0.25 + 0.75 * img.smoothstep(cy, 1.0, y) ** 0.7)
@@ -303,13 +303,13 @@ def ooze_drip():
         elif f < 12:                                   # капля падает (вытянутая)
             t = (f - 8) / 4
             cy = 0.62 - 0.4 * t
-            rad = 0.08
+            rad = 0.11
             d = np.sqrt(x ** 2 + ((y - cy) / (1.3 + 0.3 * t)) ** 2) - rad
             d = np.minimum(d, np.where(y > cy, np.abs(x) - 0.02 * (1 - (y - cy) / 0.3), 1.0) + (y > cy + 0.3))
             hl = np.exp(-(((x + 0.03) ** 2 + (y - cy - 0.03) ** 2) / 0.02 ** 2))
         else:                                          # шлепок: лужица и брызги
             t = (f - 12 + 1) / 4
-            d = np.sqrt((x / (0.2 + 0.18 * t)) ** 2 + ((y - 0.08) / 0.05) ** 2) - 1
+            d = np.sqrt((x / (0.24 + 0.18 * t)) ** 2 + ((y - 0.08) / 0.065) ** 2) - 1   # ≤ 0.42: stays inside the frame
             d = d * 0.05
             rng = np.random.default_rng(990 + f)
             for _ in range(6):
@@ -318,7 +318,7 @@ def ooze_drip():
                 d = np.minimum(d, np.sqrt((x - bx) ** 2 + (y - by) ** 2) - 0.018 * (1.2 - t))
             hl = np.exp(-(((x + 0.06) ** 2 + (y - 0.1) ** 2) / 0.03 ** 2)) * (1 - t)
         a = img.smoothstep(0.006, -0.006, d)
-        tone = np.clip(0.55 + 0.45 * hl, 0, 1) * a + 0.0
+        tone = np.clip(0.72 + 0.28 * hl, 0, 1) * a + 0.0      # was 0.55: the drip read as a black hole
         frames.append(np.stack([tone, tone, tone, a], -1))
     img.write_png(os.path.join(OUT, "fx_ooze_drip.png"), img.atlas(frames, 4), srgb=False)
 

@@ -157,11 +157,13 @@ class Builder:
         self.box(a - v * 0.5, u, v, n * d, key, skip, grain=u)
 
     def poly_dir(self, verts, key, hint, grain=None, off=None):
-        """Грань с нормалью в сторону hint (обход разворачивается сам)."""
+        """Face whose normal points towards hint (winding flips itself).
+        The normal is Newell's (area-weighted over the whole polygon), not the first three vertices: a concave first
+        corner (puddles, irregular slabs) used to flip the face."""
         verts = [Vector(v) for v in verts]
-        n = (verts[1] - verts[0]).cross(verts[2] - verts[0])
-        if len(verts) > 3 and n.length < 1e-9:
-            n = (verts[2] - verts[0]).cross(verts[3] - verts[0])
+        n = Vector((0.0, 0.0, 0.0))
+        for p, q in zip(verts, verts[1:] + verts[:1]):
+            n += p.cross(q)
         if n.dot(Vector(hint)) < 0:
             verts = verts[::-1]
         self.poly(verts, key, grain, off)

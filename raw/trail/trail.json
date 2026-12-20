@@ -109,6 +109,15 @@
       "darken": 0.08,
       "rough_mul": 1.0
     },
+    "ground_dirt_road": {
+      "mode": "imprint",
+      "depth_m": 0.01,
+      "rim_m": 0.0,
+      "recover_s": 15,
+      "trampled": null,
+      "darken": 0.08,
+      "rough_mul": 1.0
+    },
     "ground_grass_short": {
       "mode": "press",
       "recover_s": 6,

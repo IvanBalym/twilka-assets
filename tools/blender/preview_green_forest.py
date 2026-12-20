@@ -57,6 +57,7 @@ def place(name, x, y, rot_deg=0.0, cat=None, z=None):
     objs = pc.import_glb(os.path.join(ROOT, "raw", cat, name + ".glb"))
     for o in objs:
         o.location = (x, y, height(x, y) if z is None else z)
+        o.rotation_mode = "XYZ"  # the glTF importer sets a quaternion: without this rotation_euler is ignored
         o.rotation_euler = (0, 0, math.radians(rot_deg))
     return objs
 

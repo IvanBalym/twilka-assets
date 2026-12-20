@@ -516,3 +516,20 @@ twilka `ossuary-floor1`:
 - i18n 6e: `ritual.*` (~130 keys, ru plurals), `reason.*` templates for every `res.reason` in shared/server with
   `reasonText()` matching (params captured, names translated), `cn()` content names by English name
   (`locales/content.ru.json`, 190 names). Descriptions stay English → 6f.
+
+## 2026-12-20 — Step 7 checks, sight, 6f, step 8 runtime, asset fixes (twilka branch `frame-checks`)
+
+- Checks: `validate.py raw` 0 errors (small-prop warnings gone after the budget change below); `style_check.py
+  textures raw` 156 png, 0 errors. Frames from the game (`twilka/tools/shots`, headless Chrome): village median L*
+  45 → 24.5, cursed_forest 37 → 18, crypt_approach 35 → 21 by `biomes.jsonc` ambience; lakeside already in range;
+  forest 9 vs 20 (canopy, logged in TODO 7).
+- Rerun of all 55 generators: 52 exit 0 (fx_sim > 4 min timeout; preview_category/sheet need args). Byte diffs:
+  rocks — same triangles in another order (exporter); portraits — pixel-identical, PNG bytes differ; `trail.json`
+  gained the missing `ground_dirt_road` entry (kept). Everything else byte-identical.
+- Asset fixes: `bld.poly_dir` uses Newell's normal (concave first corner flipped faces): 10–13 triangles fixed in
+  `prop_oil_rig_02` (puddle), `bld_still_ruin_01`, `cave_entrance_sluice_01`, `cave_entrance_undercroft_01`;
+  `rotation_mode` in old preview scenes (castle, green forest, frozen shore, fx) and their previews re-rendered;
+  budgets: prop/ruin floor 60, cliff 150, `bld_house_M` 1200 (CLAUDE.md, ASSETS.md); `fx_ooze_drip` bigger and
+  lighter; `fx_shadow_wisp_pack` thinner source, less turbulence.
+- Game (twilka): see-through circle + line-of-sight shadows + server-side mob visibility (`docs/SIGHT.md`); 6f
+  descriptions; per-instance frustum culling and a pool of 4 point lights (tris 338–647k → 99–213k, calls ≤ 90).
