@@ -1,201 +1,74 @@
-# TODO — план дальше
+# TODO
 
-Итерации 1 (P0) и 2 (P1 окружения) закрыты, см. `PROGRESS.md`. Сделанный пункт переносить в `PROGRESS.md`.
-Источники плана: карта мира основного репо (`twilka/docs/WORLD_EDITOR.md`, `twilka/world/*.jsonc`,
-`world/previews/REPORT.md`) и решения пользователя от 2026-12-19.
+Only open items. When an item is done, move it to `PROGRESS.md` (append, English).
+Repo tags: **[A]** twilka-assets, **[G]** twilka (game; work on a branch + PR).
 
-## Решения пользователя (2026-12-19)
-- **KayKit в окружении больше не используем.** Весь декор мира (22 модели `catalog.jsonc`) и все
-  13 процедурных материалов земли заменяем нашими. Чего нет — делаем. Персонажи и оружие KayKit
-  остаются до итерации персонажей: это отдельный скоуп.
-- **Утёсы:** нужны модули под шаг мира 3.5 м, удобные для конструктора.
-- **Бюджет деревьев** (окно 2×2 чанка ≈ 288 тыс. треугольников при лимите 250 тыс.) пока не трогаем.
-- **Частицы биомов:** светлячки, бабочки, стрекозы, только спрайты, летают «тучками».
-- **Биомы:** свести имена с игрой, у каждой локации карты свой биом.
-- **Вход в пещеру:** у каждой пещеры свой, нужно семейство разных входов.
-- **Каталог и наборы** (`catalog.jsonc`, `sets.jsonc`) для наших моделей описываем мы.
+## User decisions (2026-12-19/20)
+- No KayKit in the environment: all world decor and ground materials are ours. KayKit characters/weapons stay until iteration 5.
+- Cliffs on the 3.5 m world step; every dungeon has its own entrance; each map region has its own biome.
+- Biome particles: fireflies, butterflies, dragonflies — sprites only, flying in swarms.
+- Catalog and sets (`catalog.jsonc`, `sets.jsonc`) for our models are authored here.
+- Tree budget (2×2 window over 250k tris) — ignored for now, revisit in step 4.
+- New biome = a `style.json` entry + LUT, not new models. Refs are made by the user (Nano Banana, prompts in BIOMES.md).
+- Documentation is in English (2026-12-20).
 
-## Что дальше (решение пользователя 2026-12-20)
+## Now — iteration 3c: starting area in the game
 
-Итерация 3б закрыта. Порядок работ:
+1. **[G] Review Gemini's uncommitted work on `world-tier1`** (one short session, Sonnet is enough)
+   - [ ] look at `world/previews/full.png`, keep the region layouts, fix:
+   - [ ] pipes in `tarwell.jsonc` are at arbitrary coords with 0.8 rad turns → 3.5 m grid, 90° turns
+   - [ ] crypt lights `#00ffff` are off-palette → a colour from `style.json` (crypt / glow)
+   - [ ] `crypt_entrance_01` is placed in a clearing → into the cliff contour (`docs/CAVES.md`)
+   - [ ] i18n: commit separately (and wire up) or drop — unrelated to the world
+   - [ ] commit on `world-tier1`
+2. **[G] Tarwell** — Company settlement at Old Number One: pipes and rails by recipe on the grid, `decal_tar_stain`,
+   `bld_*` instead of procedural houses.
+3. **[G] Pitchwood** — tar spruce forest: derricks, seep pockets, loggers' camp, Stillpond.
+4. **[G] Lantern Hill** — grave terraces with lanterns, chapel ruins, Ossuary entrance in the cliff contour
+   (+ `flatten` behind it: x ±2.5, y 0…4 m; interactable from `raw/cave/cave_entrances.json`).
+5. **[G] The Ossuary, floor I** — built by the world builder as a small separate world instance (cliff walls, our models,
+   light, particles), replacing the old room from `zones.json`.
+6. **[G] Shared for 2–5:** cliff walls from v2 modules via `layout()` instead of the procedural strip (`jag` 0, terrain step
+   +0.6…+1.8 m behind the contour); biome particles (`swarm`, `blink`, `flap`, `face`, `soft_edge` per `lib/fx.py`);
+   decals (tar, cracks, roots, leaves); HUD art from PR #7; ground height-blend per `preview_world_ground.py`;
+   `crypt_approach` has 9 ground materials (chunk limit 8) — drop `leaves` or `rock_dark`.
 
-1. **Итерация 3в — стартовая локация в игре (идёт, репо twilka, ветка + PR).** Пересобрать ярус I по карте мира
-   на наших ассетах: Tarwell (посёлок Компании у Old Number One), Pitchwood (смоляной ельник: вышки, карманы,
-   стоянка лесорубов, Stillpond), Lantern Hill (террасы могил с фонарями, руины часовни, вход в Ossuary).
-   Первый данж The Ossuary (этаж I) — собирать тем же world-сборщиком как отдельный маленький мир-инстанс
-   (утёсы-стены, наши модели, свет, частицы), а не старой комнатой из zones.json. В сборку: частицы биомов,
-   декали (смола, трещины, корни, листья), HUD-арт из PR #7. Итог — финальная на этом этапе сборка мира.
-2. **Общий прогон проверок** (обещан после всех шагов): `validate.py raw`, `style_check.py textures` по всем
-   категориям, `style_check.py frame` по скриншотам игры, побайтная повторяемость генераторов.
-3. **Хвосты в игре** (списки ниже по шагам): emissive земли `ash` по маске, `glow_ember`, сжатие геометрии env
-   для телефона, LOD/импостеры леса (окно 2×2 > 250 тыс. треугольников), свет и LUT биомов по скриншотам.
-4. **Ярусы II–IV** по мере входа регионов в игру: модели уже есть (Б2, Б3), нужны рецепты регионов.
-5. **Итерация 4 — P2 окружения** (список ниже), **итерация 5 — персонажи и мобы** (нужно отдельное «да»).
+## Next
 
----
+7. **Checks** (mostly running scripts): `validate.py raw`, `style_check.py textures` on all categories,
+   `style_check.py frame` on game screenshots (village median L 40 vs target 24) → tune light/LUT,
+   byte-for-byte rerun of generators. Glacier `frame_target` on a snow frame.
+8. **[G] Performance:** 2×2 window 658k tris (limit 250k) → LOD1 beyond 25 m / impostors / sparser `spruce_deep`;
+   draw calls ≤ 120, point lights ≤ 4, materials per chunk ≤ 8; env geometry ≈ 11.5 MB → meshopt or quantization.
+9. **[G] Game tails:** `ash` ground emissive by `embers` mask + `glow_ember` (fire_orange, pulse); tintable cloth/flags
+   (faction colour); time of day for particles; remove KayKit environment from `props.glb`; two foliage atlases;
+   The Hulk entrance (with the tanker model).
+10. **[G] Deferred systems:** water shader (`docs/WATER.md`, depth buffer, phone check), deformation (`docs/DEFORM.md`
+    checklist), particle system + FX shaders (`docs/VFX.md`, bloom threshold 1.0 at ½ res), air distortion post effect,
+    lake ice, `lakeside` shallow splashes.
+11. **[G] Tiers II–IV** as regions enter the game: models exist (B2, B3), need region recipes; map biomes into
+    `twilka/world/biomes.jsonc` + LUTs in the builder.
 
-## Итерация 3 — наши ассеты в мире (вместо KayKit)
+## Asset fixes [A]
+- [ ] `props_oil.py`: big puddle under `prop_oil_rig_02` faces down → `flat_up` like `props_tar.py` (rebuilds glb).
+- [ ] Old preview scenes (`preview_green_forest.py` etc.): `rotation_euler` on imported glb is ignored → `rotation_mode`.
+- [ ] Barrel stack reads as mush from above — variant "pyramid along the camera" if it bothers in game.
+- [ ] `fx_ooze_drip` too small/dark; `fx_shadow_wisp_pack` is billowing smoke instead of thin ribbons.
+- [ ] Below min budget (warn): `bld_house_M_02` 1539/2000, `prop_bench_01` 144, `ruin_column_04` 182, some torches,
+      runes, gravestones — add detail or lower the threshold for small props.
+- [ ] `bld_satyr_hollow_01` reads best with `veg_oak_L_02` at trunk point (−0.7, 2.6).
+- [ ] Scorch preview darker/browner than the ref — check in game.
+- [ ] Chimney smoke preview with a house in frame; M↔L cliff transition and grassy edge cap — if needed in game.
+- [ ] Open question: mushroom grove biome (`mushroom_grove_*` refs) — no region on the map.
+- [ ] Waiting for user feedback on iteration 2 step 6 effects.
 
-Граница репо: здесь делаем ассеты и готовые к копированию описания для мира в `export/world/`.
-Правки в репо `twilka` (сборщик, jsonc мира) идут отдельным шагом 7, перед ним спросить «да».
-
-### Шаг 0. Биомы: одни имена с игрой — сделано (2026-12-19), см. `PROGRESS.md`
-- [ ] по скриншотам игры: подогнать свет и LUT (`style_check.py -- frame`) — после шага 7
-- [ ] открытый вопрос: грибной лес (`mushroom_grove_*` в `docs/refs/biomes/`) — региона на карте нет
-
-### Шаг 1. Земля: 17 материалов игры — сделано (2026-12-19), см. `PROGRESS.md`
-- [ ] в игре: смешивание по рецепту из `tools/blender/preview_world_ground.py` (height-blend, tint) — шаг 7
-- [ ] в игре: у `crypt_approach` 9 материалов земли (лимит чанка 8) — убрать `leaves` или `rock_dark` из биома
-
-### Шаг 2. Декор: замена моделей KayKit — сделано (2026-12-19), см. `PROGRESS.md`
-- [ ] в игре (шаг 7): у шага `building` поле `model` (коробки деревни → `bld_*`), интерактивы на наших моделях
-
-### Шаг 3. Каталог и наборы — сделано (2026-12-19), см. `PROGRESS.md`
-- [ ] в игре (шаг 7): `world/catalog.jsonc` и `sets.jsonc` заменить нашими `export/world/*`, модели — из `raw/` через
-      `build_assets.py`; слои «+» из `preview_world_decor.py` (новые наборы) добавить в `biomes.jsonc`
-- [ ] бюджет: ельник ≈236 тыс. треугольников на чанк, проклятый лес ≈203 тыс. (лимит 250 тыс. вместе с землёй) —
-      пока закрываем глаза (решение 2026-12-19); если не влезет — LOD1 дальше 25 м или spruce_deep реже
-### Шаг 4. Утёсы-конструктор под шаг 3.5 м — сделано (2026-12-19), см. `docs/CLIFFS.md`, `PROGRESS.md`
-- [ ] в игре (шаг 7): стена утёса из модулей по `layout()` вместо процедурной полосы; ступень рельефа — в полосу
-      +0.6…+1.8 м за контуром; `jag` у модульных утёсов 0
-- [ ] переход M↔L вдоль контура (пока `end` + `wall`), кромка-накладка с травой — если понадобится по виду в игре
-
-### Шаг 5. Входы в данжи — сделано (2026-12-19), см. `docs/CAVES.md`, `PROGRESS.md`
-- [ ] в игре (шаг 7): входы ставить в контур утёса вместо двух cliff_wall; за входом `flatten` на нижний уровень
-      (x ±2.5, y 0…4 м); интерактив из `raw/cave/cave_entrances.json`
-- [ ] The Hulk — вход через пробоину, вместе с моделью танкера
-
-### Шаг 6. Частицы биомов — сделано (2026-12-19), см. `docs/VFX.md` → «Частицы биомов», `PROGRESS.md`
-- [ ] в игре (шаг 7): система частиц повторяет `swarm`, `blink`, `flap`, `face`, `soft_edge` по формулам `lib/fx.py`;
-      эмиттер по `particles[].type` из biomes.jsonc → `raw/fx/effects/biome_<type>.json`, `density` — множитель
-- [ ] превью дыма из трубы — с домом в кадре, когда превью эффектов научится ставить постройки
-
-### Шаг 7. Подключение в игре — сделано, влито в twilka main (PR #6, 2026-12-20)
-- [x] `build_assets.py --env`: env/<группа>.glb (LOD0 + `__lod1`), ground/<id>.png, fx/biome_*.json с текстурами
-- [x] world: catalog / sets / materials из export/world, `vegetationTint` биомов, частицы — `BiomeParticles.tsx`
-- [x] `world build / validate / stats`: худшее окно 2×2 288k → 652k (после ели в LOD1 у задних рядов и в глубине)
-- [x] скриншоты игры (headless Chrome): деревня, ельник, частицы; `style_check frame` village — медиана L 40 при цели 24
-- [ ] сжатие геометрии для мобильных (env ≈ 11.5 МБ): meshopt или квантование
-- [ ] расставить `bld_*` и `cave_entrance_*` в рецептах регионов (сейчас дома — процедурный House игры)
-- [ ] ткань и флаги tintable — свой цвет (фракция), время суток для частиц, LUT по скриншотам биомов
-- [ ] убрать KayKit-окружение из props.glb, когда старые зоны перейдут на наши модели
-
----
-
-## Итерация 3б — мир Blackwick: биомы карты и мотив смолы
-Источник: `docs/BIOMES.md` (облик биомов, раздел «Ассеты окружения»), карта — `docs/WORLD_MAP.md`.
-Решения пользователя (2026-12-19): у каждого региона карты свой облик; новый биом — это запись в `style.json`
-и LUT, а не новые модели; рефы пользователь делает сам в Nano Banana по промптам из BIOMES.md.
-
-**Порядок с итерацией 3.** Шаг Б1 — сразу после шага 0 (те же правки `style.json`, имена уже новые).
-Шаги Б2–Б3 — после шага 3 (каталог и наборы), до шага 7. Если пользователь скажет — раньше.
-Связь регионов карты с биомами игры (`village` → Tarwell, `cursed_forest` → Pitchwood и т.д.) решает
-основной репо; здесь id биомов = имена из таблицы ниже.
-
-### Шаг Б1. Биомы карты в `style.json` и LUT
-| Биом | Регион карты | Основа (после шага 0) | LUT |
-|---|---|---|---|
-| `quarry` | The Shelves | `village`, туман пыльный, листва `dead` | `village_dusk` |
-| `city` | столица Blackwick | `village`, туман гуще, жёлто-серый | **`city_smog`**, новый |
-| `undercity` | Underways | `crypt_approach` | `crypt` |
-| `ash_heath` | The Scorch | `forest_autumn` теплее, дымный туман, листва `dead` | **`scorch`**, новый |
-| `seep_marsh` | Sumpmire | `cursed_forest` без ливня, туман гуще | **`marsh`**, новый |
-| `salt_coast` | Drowned Coast | `forest_autumn` без инея, морской туман | `storm_night` светлее |
-| `tar_lake` | Pitch Lake, Mothercut | `village` теплее, марево | **`tar_lake`**, новый |
-| `glacier` | Greyteeth Pass | `forest_autumn` ярче и холоднее | `frost` холоднее |
-| `catacomb` | Deep Archive | `crypt_approach` | `crypt` |
-LUT `highcroft_noon` уже сделан в шаге 0 (биом `meadow` = Highcroft днём).
-- [x] 9 записей в `style.json → biomes` (свет, туман, rim, tint листвы, вода, акценты — по BIOMES.md, «Свет», «Палитра»)
-- [x] 7 новых LUT через `lut.py`: `city_smog`, `scorch`, `marsh`, `tar_lake` + `quarry_dust`, `salt_fog`, `glacier`
-      (дневные рефы светлее общих LUT; `glacier` — только цвет)
-- [x] рефы лежат в `docs/refs/biomes/` (таблица регион → биом — README там) — снять `frame_target`
-      (`style_check.py -- frame`) и подогнать LUT
-- [x] превью: одна тестовая сцена в каждом новом биоме → `previews/biomes_world.png` (`preview_biomes_world.py`)
-- [ ] в игре: эти биомы в `twilka/world/biomes.jsonc` и LUT в сборщике — когда появятся их регионы
-- [ ] glacier: проверить `frame_target` по кадру со снегом (тестовая сцена — трава, медиана ниже цели)
-
-### Шаг Б2. Минимум 1 — мотив смолы и ярус I (ID и основа — BIOMES.md, таблица «Минимум 1»)
-- [x] `prop_pipe` ×6 — модули трубы: прямая, колено, тройник, вентиль, опора, прорыв (iron + сажа, клёпка)
-- [x] `prop_derrick` ×3 — деревянная вышка с воротом и бадьёй; сломанная; утонувшая по пояс (от `prop_oil_rig_01`)
-- [x] `prop_seep_pocket` ×2 — смоляной карман: чёрная лужа с пузырями и кромкой (пресет `ooze`, `glow_ooze`)
-- [x] `decal_tar_stain` ×3 — потёки и пятна смолы на земле и стенах
-- [x] `prop_grave_lantern` (от `prop_lantern_01`), `prop_barrel_stack` (от `prop_barrel_01/02`)
-- [x] `ground_gravel` — сделан в шаге 1 (Poly Haven rocky_trail)
-- [x] `prop_crane`, `prop_minecart` + `prop_rail` ×2
-- [x] набор `oil_field` из этих моделей + `tar_seeps`, `derrick_ruins`, `quarry_works`, `lantern_graves`
-- [x] сцены-превью Tarwell и Pitchwood в своих биомах → `previews/world_tarwell_*.png`, `world_pitchwood_*.png`
-      (`preview_tar_scenes.py`; рядом с рефом — `world_*_vs_ref.png`)
-- [ ] в игре (вместе с хвостами шага 7): трубы и рельсы ставить рецептом по сетке 3.5 м, декали `decal_tar_stain`
-- [ ] по сверке с рефами: в превью нет декалей (лужи, потёки) и мокрой грязи — их даёт игра; штабель бочек
-      сверху читается кашей — если мешает в игре, сделать вариант «пирамида вдоль камеры»
-- [ ] `prop_oil_rig_02`: большая лужа под качалкой перевёрнута (нормаль вниз, в игре не видна) — в `props_oil.py`
-      лужи через `poly_dir`; починить как `flat_up` в `props_tar.py` (меняет glb, нужен перезапуск)
-- [ ] превью-сцены `preview_green_forest.py` и др.: `rotation_euler` у импортированных glb не действует (импортёр
-      ставит кватернион) — повороты моделей в старых сценах игнорировались; ассеты не затронуты
-
-### Шаг Б3. Минимум 2 — ярус II (BIOMES.md, таблица «Минимум 2») — сделан 2026-12-20, `tools/blender/tier2.py`
-- [x] `bld_satyr_hollow_01/02`, `bld_tent_01/02`, `prop_trophy_rack_01`, `prop_chalice_01`
-- [x] `prop_husk_shell_01/02` (целый и полузарытый), `prop_bell_spire_01` (от `bld_tower_01`), `bld_chapel_S_01`
-- [x] `ground_ash` (+ маска углей `ground_ash_embers.png`), `veg_tree_charred_M/L_01`, `bld_still_ruin_01`
-- [x] наборы `charred_forest`, `shellyard`, `hunter_camp`; материал земли `ash` в export/world/materials.jsonc
-- [x] сцены-превью Hornwood, Rimewater, Scorch рядом с рефами → `previews/world_{hornwood,rimewater,scorch}_vs_ref.png`
-- [ ] в игре: emissive земли `ash` по маске `embers` (fire_orange, пульсация); `glow_ember` у моделей — тот же цвет
-- [ ] `bld_satyr_hollow_01` лучше ставить с `veg_oak_L_02` в точке ствола (−0.7, 2.6) — крона продолжает обломанный
-      ствол (так в сцене Hornwood); если в игре дуб не нужен — ствол читается как старый обломанный дуб
-- [ ] по сверке с рефами: Scorch в превью темнее и бурее рефа (свет `ash_heath` + LUT `scorch` на тёмном пепле) —
-      проверить в игре на кадре; трещин с дымом нет — их дают декали/частицы, не модели
-
-### Позже (ярусы III–IV, город) — список в BIOMES.md, «Позже»
-Город, подземелья, The Hulk, `ground_tar_crust` и прочее — только по запросу пользователя.
-
----
-
-## Итерация 4 — P2 окружения (`docs/ASSETS.md`)
-- [ ] `ground_clover` — клевер, мелкая зелень (зелёный лес)
-- [ ] `ground_glow_moss` — мох со светящимися точками, + emissive (волшебный)
-- [ ] `veg_enchanted_tree` ×2 — бирюзовое дерево с лианами и светящимися каплями, LOD0/LOD1
-- [ ] `veg_mushroom_glow` ×3 — большой, кластер, маленький
-- [ ] `veg_vines_hanging` ×2 — свисающие лианы
-- [ ] `fx_dust_mote` 64² — пылинки
-- [ ] `water_caustics` — уже есть (`raw/water/water_caustics.png`), только отметить в ASSETS.md
-
-## Итерация 5 — персонажи и мобы (нужно отдельное «да»: по CLAUDE.md вне скоупа без запроса)
-Сначала решить вопрос рига: KayKit `rig_medium` или Mixamo-совместимый (ASSETS.md, раздел персонажей).
-Анимации in-place, 30 fps, кадр удара помечен.
-- [ ] P0: `hero_human_m/f`, гардероб героя, `weapon_*` 6–10, `entity_form_01`, `mob_skeleton_minion`,
-      `mob_skeleton_mage`, `boss_satyr`
-- [ ] P1: `mob_wraith` (есть `fx_wraith` и `fx_shadow_wisp_pack`), `mob_beast`, `mob_dark_knight`,
-      `mob_horned_brute`, `spirit_wisp`, NPC деревни ×5
-- [ ] P2: `mob_imp`
-- [ ] общий набор анимаций гуманоида, ~26 клипов
-
----
-
-## Отложено
-
-### Сборка в игре (репо twilka)
-- [ ] Шейдер воды по `docs/WATER.md` и проверка на телефоне; глубина — буфер глубины, а не запечённая сетка.
-- [ ] Деформация: следы и приминание по чек-листу в конце `docs/DEFORM.md`.
-- [ ] Система частиц по `lib/fx.py` и шейдеры эффектов по `docs/VFX.md`; bloom с порогом 1.0, ½ разрешения.
-- [ ] Искажение воздуха (`fx_heat_normal`, `fx_shockwave_normal`) — пост-эффект, в превью его нет.
-- [ ] LUT: перепроверить по скриншотам игры (`style_check.py -- frame shot.png --biome X`), при нужде `lut.py`.
-- [ ] Два атласа листвы (`veg_foliage_atlas`, `veg_flora_atlas`) — учесть в сборщике.
-- [ ] Лёд озера: `ground_ice_cracked` тайлом ~10 м + пятна `ground_frost` по шуму.
-- [ ] `lakeside`: брызги на мелководье (`water_splash_flipbook`).
-
-### Бюджет деревьев (пользователь: пока закрываем глаза)
-- [ ] Окно 2×2 чанка ≈ 288 тыс. треугольников при лимите 250 тыс. Импостеры или билборды дальних деревьев
-      (ель, дуб, мёртвые); бюджеты кадра: draw calls ≤ 120, точечный свет ≤ 4, материалов на чанк ≤ 8.
-      Пересчитать после шага 7: у наших деревьев есть LOD1.
-
-### Доводки ассетов
-- [ ] `fx_ooze_drip` мелкий и тёмный — увеличить капли и лужу.
-- [ ] `fx_shadow_wisp_pack` — вышел клубящийся дым, а не тонкие ленты; переснять с вытянутым источником.
-- [ ] Ниже минимального бюджета (warn): `bld_house_M_02` 1539 из 2000; `prop_bench_01` 144,
-      `cliff_module_low_01` 190 (уйдёт с утёсами v2), `ruin_column_04` 182, ещё несколько факелов, рун и надгробий.
-      Добрать деталей или снизить порог у мелочи.
-- [ ] Живой Blender (MCP) падал при сборке сцены — перезапустить для интерактивных проверок.
-- [ ] Отзыв пользователя на эффекты шага 6 итерации 2 (ждём).
-
-### Мир, этап 7
-- [ ] Сезонные варианты биомов (снег и осень уже есть: `forest_autumn`), плавание.
+## Later (needs the user's go-ahead)
+- **Iteration 4 — P2 environment** (`docs/ASSETS.md`): `ground_clover`, `ground_glow_moss` (+emissive),
+  `veg_enchanted_tree` ×2, `veg_mushroom_glow` ×3, `veg_vines_hanging` ×2, `fx_dust_mote` 64²;
+  mark `water_caustics` as done in ASSETS.md.
+- **Tiers III–IV, city, undercity, The Hulk, `ground_tar_crust`** — list in BIOMES.md → "Later".
+- **Iteration 5 — characters and mobs** (separate "yes"): rig choice (KayKit `rig_medium` vs Mixamo); P0 `hero_human_m/f`,
+  hero wardrobe, `weapon_*` 6–10, `entity_form_01`, `mob_skeleton_minion`, `mob_skeleton_mage`, `boss_satyr`;
+  P1 `mob_wraith`, `mob_beast`, `mob_dark_knight`, `mob_horned_brute`, `spirit_wisp`, 5 village NPCs; P2 `mob_imp`;
+  ~26 humanoid clips, in-place, 30 fps, hit frame marked.
+- Seasonal biome variants, swimming.

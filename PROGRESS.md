@@ -1,5 +1,8 @@
 # PROGRESS — итерация 1
 
+> Archive of completed work. Don't read at session start; append new entries at the end, in English.
+> Entries before 2026-12-20 are in Russian.
+
 Объём итерации 1: окружение **P0** из `docs/ASSETS.md`, в порядке «Порядок сбора».
 Персонажи, риги и анимации — вне скоупа (CLAUDE.md).
 После каждого шага — коммит и push в `main`.
