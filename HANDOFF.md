@@ -11,7 +11,7 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
   the grid, crypt set into the tier II contour, spirit_cyan lights, recipe comments in English). Branch `i18n-scaffold`
   (pushed): Gemini's i18next scaffold, not wired. No PR yet: open it when 3c steps 2–4 land.
 - **Open question:** visual world editor (user asked 2026-12-20) — waiting for the user's choice.
-- **Next:** `TODO.md` → "Now", step 1.
+- **Next:** `TODO.md` → "Now", step 2 (Tarwell).
 
 ## Pipeline
 
