@@ -20,10 +20,12 @@ Steps 1–4 and 3a are done and merged (PR #8); step 5 is on branch `ossuary-flo
    rotation, object classes typed by hand). Workflow in `twilka/world/tiled/README.md`.
 5. **[G] The Ossuary, floor I** — built and played by the user (walls read well; daylight and stuck-after-death fixed in
    `3abdcfb`). Merged as PR #9.
-6. **[G] Shared for 2–5**, split into sub-steps (6a done on `fixes-decals`, PR to open: https://github.com/IvanBalym/twilka/compare/main...fixes-decals: decals, entrance placeholders off,
-   crypt_approach ground palette, stuck-hero and dungeon-daylight fixes):
-   - **6b** cliff walls from v2 modules via `layout()` instead of the procedural strip (`jag` 0, terrain step
-     +0.6…+1.8 m behind the contour) — port `layout()` from `preview_cliffs.py` to the builder.
+6. **[G] Shared for 2–5**, split into sub-steps (6a merged as PR #10):
+   - **6b** done on branch `cliffs-v2` (PR to open: https://github.com/IvanBalym/twilka/compare/main...cliffs-v2):
+     `cliff.modular` in the builder (Tarwell, Pitchwood, Lantern Hill I/II). [ ] User: check walls, ramps, the Old Bore
+     and crypt openings in game. Follow-ups: [ ] Ossuary halls (union of level-0 holes) need contour extraction
+     (marching squares + simplify) before they can go modular; [ ] Tarwell interior (−34…67, 9…72) is unreachable
+     from the Lantern spawn on `main` too: look at the gate between `bld_tower_01` at (±4, 12).
    - **6c** biome particles (`swarm`, `blink`, `flap`, `face`, `soft_edge` per `lib/fx.py`); decal emissive
      (scorch, ooze) and biome-level decals (`decals` in biomes.jsonc instead of per-recipe scatter).
    - **6d** ground height-blend per `preview_world_ground.py`; HUD art from PR #7; i18n scaffold (`i18n-scaffold`):

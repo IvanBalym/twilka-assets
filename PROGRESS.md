@@ -477,3 +477,12 @@ twilka `ossuary-floor1`:
   vegetation tint for leaves). Placed tar stains, roots, leaves, cracks, ooze (74 in the world, 15 in the Ossuary).
   Interactables `"body": false`; crypt_approach own ground list + Lantern Hill region past the world edge (≤ 7 materials
   per chunk there).
+
+- twilka `0adb4ab` (branch `cliffs-v2`) step 6b: modular v2 cliffs in the world builder. `packages/world/src/cliffs.ts`
+  ports `layout()` (corners/joints/walls stretched along X, ramp sides, scree on ~⅓ of walls); contour gets ramp notches
+  (ramp cut to its outer part: 2 m flat, then linear), entrance `openings` (8 m) and open edges on world bounds. Terrain
+  step +0.6…+1.8 m behind the contour; nav blocked within ~1 m of the wall line; decor keeps off. Doodad `sx` in shared
+  type and client instancing. Switched: Tarwell outcrop (Old Bore opening), Pitchwood outcrop, Lantern Hill I/II
+  (crypt opening); 98 walls, 16 corners/joints, 4 ramp sides, 42 scree. Lantern polygons simplified at ramps, tier II
+  widened 2 m west, `grave_walk_west_lower` keeps the west of tier I reachable. Checked numerically: every wall faces
+  out with a 3.5 m drop, ramps walkable.

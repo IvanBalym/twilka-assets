@@ -13,12 +13,12 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
   (pushed): Gemini's i18next scaffold, not wired. `world-tier1` merged into `main` as PR #8 (2026-12-20). Branch `ossuary-floor1`
   (pushed, `b6dda66`): Ossuary floor I as a world instance (`world/instances/ossuary_1`, zones.json `dungeon` → `world`),
   multi-world builder (`--world <id>`, `build --all`), biome `catacomb`; `3abdcfb` stuck-hero + dungeon daylight fixes;
-  `478d910` step 6a (ground decals, `"body": false` interactables, crypt_approach palette). `ossuary-floor1` merged as PR #9; the fixes and 6a are on branch
-  `fixes-decals` (PR to open).
+  `478d910` step 6a (ground decals, `"body": false` interactables, crypt_approach palette). `ossuary-floor1` merged as PR #9,
+  `fixes-decals` (fixes + 6a) as PR #10. Branch `cliffs-v2` (pushed, `0adb4ab`): step 6b, modular v2 cliffs in the builder (PR to open).
 - **World editor:** Tiled (flatpak, installed). `npm run world -- tiled` → `twilka/world/tiled/world.tmj`;
   `tiled-import [--dry]` patches recipes back (hash guard: re-export after editing recipes by hand).
   Before any world task: read the user's `notes` layer in `world.tmj` (tasks drawn on the map).
-- **Next:** user opens the `fixes-decals` PR and checks decals in game; then `TODO.md` step 6b (cliff v2 modules in the builder). The GitHub connector
+- **Next:** user opens the `cliffs-v2` PR and checks cliffs in game; then `TODO.md` step 6c (biome particles, emissive decals). The GitHub connector
   cannot open PRs (403) and `gh` is not installed: the user opens PRs. Start world steps with `tiled-import --dry` (user edits + notes).
 
 ## Pipeline
@@ -38,7 +38,9 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
   `crypt_approach` + map biomes `quarry, city, undercity, ash_heath, seep_marsh, salt_coast, tar_lake, glacier, catacomb`.
   A shared LUT is built by the first biome that uses it; `COLOR_ONLY` in `lut.py` = no tone curve.
 - Cliffs v2 (`cliffs_v2.py`): modules on the 3.5 m world step (M 3.5 m / L 7 m), layout via `layout()` in
-  `preview_cliffs.py`, rules in `docs/CLIFFS.md`. Old `cliff_module_*` are deprecated.
+  `preview_cliffs.py`, rules in `docs/CLIFFS.md`. Old `cliff_module_*` are deprecated. In the game: `cliff.modular`
+  (polygon/rect only) → `twilka/packages/world/src/cliffs.ts` (TS port of `layout()`); ramps crossing the contour get a
+  notch; `openings` for entrances; keep edges ≥ 8 m and ramps ≥ 4 m from vertices. Doodads have `sx` (X stretch).
 - Pipes and rails (`props_tar.py`): pivot at cell centre, ends at ±1.75 m — place on the 3.5 m grid, 90° turns only.
 - Half-buried / frozen / floating models: `waterline` in the budget, pivot `"origin"` + `recenter`.
 - Flat puddles: use `flat_up`, not `poly_dir` (a concave puddle flips its face).
