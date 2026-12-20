@@ -10,7 +10,7 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
   materials + `e533b9b` Gemini's region pass reviewed against the Blackwick map (Tarwell well yard at 35, 20, pipes on
   the grid, crypt set into the tier II contour, spirit_cyan lights, recipe comments in English). Branch `i18n-scaffold`
   (pushed): Gemini's i18next scaffold, not wired. No PR yet: open it when 3c steps 2–4 land.
-- **Open question:** visual world editor (user asked 2026-12-20) — waiting for the user's choice.
+- **World editor:** user chose Tiled as map view/guide (option D) — `TODO.md` step 3a, after Pitchwood.
 - **Next:** `TODO.md` → "Now", step 2 (Tarwell).
 
 ## Pipeline

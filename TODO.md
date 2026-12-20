@@ -20,6 +20,16 @@ Work on twilka branch `world-tier1` (pushed). Step 1 (Gemini review) is done.
    + 2 towers, houses around the plaza, tavern, well, `decal_tar_stain`, rails; Old Bore entrance
    (`cave_entrance_oldbore_01`, cliff M). NB: recipe `rot` is in **degrees**.
 3. **[G] Pitchwood** — tar spruce forest: derricks, seep pockets, loggers' camp, Stillpond.
+3a. **[G] Map editor via Tiled** (user choice 2026-12-20, option D; ~2 sessions). Tiled = the user's visual view and
+   a guide for Claude; recipes stay the source of truth.
+   - [ ] User installs Tiled (`flatpak install flathub org.mapeditor.Tiled`).
+   - [ ] Export `npm run world -- tiled`: `world/tiled/world.tmj` — image layer `previews/full.png` (scaled to metres),
+         one object group per region: region shape, cliffs, ramps, paths, water, clearings (polygons/ellipses),
+         `place`/`spawn`/`light`/`interactable`/`player_spawn` as points with properties (model, rot, level…);
+         map grid 3.5 m; object ids = recipe step index so edits map back.
+   - [ ] Import `npm run world -- tiled-import`: diff vs recipes → patch the `.jsonc` keeping comments (or write
+         `edits.json` for placements), run `validate`, print a summary of changes.
+   - [ ] Notes and annotations: a "notes" object layer the user draws in (text/points) → Claude reads it as tasks.
 4. **[G] Lantern Hill** — grave terraces with lanterns, chapel ruins, Ossuary entrance in the cliff contour
    (+ `flatten` behind it: x ±2.5, y 0…4 m; interactable from `raw/cave/cave_entrances.json`).
 5. **[G] The Ossuary, floor I** — built by the world builder as a small separate world instance (cliff walls, our models,
@@ -30,7 +40,6 @@ Work on twilka branch `world-tier1` (pushed). Step 1 (Gemini review) is done.
    `crypt_approach` has 9 ground materials (chunk limit 8) — drop `leaves` or `rock_dark`;
    `spawns_from_biome` in Lantern Hill places 1 of 3 (graves and plateau eat the room).
    - [ ] i18n scaffold sits on twilka branch `i18n-scaffold` (not wired): wire up or drop.
-   - [ ] Decide on a visual world editor (options in HANDOFF → "Open question").
 
 ## Next
 
