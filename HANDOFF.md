@@ -14,12 +14,12 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
   (pushed, `b6dda66`): Ossuary floor I as a world instance (`world/instances/ossuary_1`, zones.json `dungeon` → `world`),
   multi-world builder (`--world <id>`, `build --all`), biome `catacomb`; `3abdcfb` stuck-hero + dungeon daylight fixes;
   `478d910` step 6a (ground decals, `"body": false` interactables, crypt_approach palette). `ossuary-floor1` merged as PR #9,
-  `fixes-decals` (fixes + 6a) as PR #10. Branch `cliffs-v2` (pushed, `0adb4ab`): step 6b, modular v2 cliffs in the builder (PR to open). Branch
-  `textures-fx` on top of it (`e8ac63c` model textures, `16afec9` step 6c: emissive + biome decals).
+  `fixes-decals` (fixes + 6a) as PR #10. `cliffs-v2` (6b) and `textures-fx` (model textures, 6c) merged as PR #11, #12. Branch `ground-hud-i18n` (pushed,
+  `0a40bcf`): step 6d — terrain height-blend, i18n (en/ru, `apps/client/src/i18n`), rendered form portraits (PR to open).
 - **World editor:** Tiled (flatpak, installed). `npm run world -- tiled` → `twilka/world/tiled/world.tmj`;
   `tiled-import [--dry]` patches recipes back (hash guard: re-export after editing recipes by hand).
   Before any world task: read the user's `notes` layer in `world.tmj` (tasks drawn on the map).
-- **Next:** user opens PRs `cliffs-v2`, then `textures-fx`, checks in game; then `TODO.md` step 6d. The GitHub connector
+- **Next:** user opens the `ground-hud-i18n` PR and checks in game; then `TODO.md` step 6e (rest of i18n) or 7. The GitHub connector
   cannot open PRs (403) and `gh` is not installed: the user opens PRs. Start world steps with `tiled-import --dry` (user edits + notes).
 
 ## Pipeline
@@ -62,3 +62,7 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
 - Dungeon floors = world instances: `world/instances/<id>/`, every `npm run world` command takes `--world <id>`;
   rock-cut halls = cliff level 1 `"all"` + level-0 shapes (last matching cliff step wins).
 - Live Blender (MCP) crashed during a scene build once — restart it before interactive checks.
+- HUD portraits: `tools/blender/portraits.py` (KayKit model + Idle_A, 128² RGBA) → `raw/ui/portraits` →
+  `build_assets.py --env` → `ui/portraits/`. A form with a new character model needs an entry in `MODELS`.
+- i18n (game): UI strings only in `apps/client/src/i18n/locales/{en,ru}.json`; recipes keep English names/actions
+  (client localises by interactable id / action slug); server toasts send `key` + `params` with English fallback text.

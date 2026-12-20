@@ -497,3 +497,12 @@ twilka `ossuary-floor1`:
   grey masks `<id>_emissive.png`), client emissiveMap; biome `decals` rules (forest leaves + roots, cursed_forest tar,
   crypt_approach leaves + cracks, catacomb cracks + ooze on hall floors): 86 in the world, 15 in the Ossuary; recipe
   scatters they replace removed. Particle behaviours were already in `BiomeParticles.tsx`.
+
+- Step 6d (twilka branch `ground-hud-i18n`): `2682c89` (assets) terrain height-blend — `world_export.py -- ground` writes
+  `<id>_h.png` (ORM.B); client packs it into the ground array alpha, splat shader a = w + 0.6·h,
+  w' = max(a − max(a) + 0.25, 0). `09a6be3` i18n: scaffold merged, en/ru locales by area, Telegram language_code
+  detection, EN/RU switch on the start screen, interactable names/actions English in recipes + localised by id/slug,
+  `ToastMsg.key/params` for server toasts. `0a40bcf` + assets `efaa609`: rendered form portraits
+  (`tools/blender/portraits.py`, 5 KayKit models, Idle_A, warm key/cold rim, `previews/ui_portraits.png`), HUD uses
+  them over the form gradient with the SVG bust as fallback. Left for 6e: Ritual window strings, shared reasons,
+  content names.

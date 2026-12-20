@@ -21,18 +21,13 @@ Steps 1–4 and 3a are done and merged (PR #8); step 5 is on branch `ossuary-flo
 5. **[G] The Ossuary, floor I** — built and played by the user (walls read well; daylight and stuck-after-death fixed in
    `3abdcfb`). Merged as PR #9.
 6. **[G] Shared for 2–5**, split into sub-steps (6a merged as PR #10):
-   - **6b** done on branch `cliffs-v2` (PR to open: https://github.com/IvanBalym/twilka/compare/main...cliffs-v2):
-     `cliff.modular` in the builder (Tarwell, Pitchwood, Lantern Hill I/II). [ ] User: check walls, ramps, the Old Bore
-     and crypt openings in game. Follow-ups: [ ] Ossuary halls (union of level-0 holes) need contour extraction
-     (marching squares + simplify) before they can go modular; [ ] Tarwell interior (−34…67, 9…72) is unreachable
-     from the Lantern spawn on `main` too: look at the gate between `bld_tower_01` at (±4, 12).
-   - **6c** done on branch `textures-fx` (stacked on `cliffs-v2`; PR after cliffs-v2:
-     https://github.com/IvanBalym/twilka/compare/cliffs-v2...textures-fx): emissive decals, biome `decals` rules.
-     Particles were already done (`BiomeParticles.tsx`). Same branch: **model textures fix** (`extras.tiling` /
-     `extras.triplanar` were ignored by the game → flat colour). [ ] User: check in game: stone/planks/bark/cliffs
-     show texture; brightness unchanged on average (detail maps, mean 0.5 × 2); ooze glows in the Ossuary.
-   - **6d** ground height-blend per `preview_world_ground.py`; HUD art from PR #7; i18n scaffold (`i18n-scaffold`):
-     wire up or drop.
+   - **6b**, **6c** + model textures: merged (PR #11, #12).
+   - **6d** done on branch `ground-hud-i18n` (PR to open: https://github.com/IvanBalym/twilka/compare/main...ground-hud-i18n):
+     terrain height-blend, i18n wired (en/ru), rendered form portraits. [ ] User: check in game: ground borders
+     (stones/clods poke through instead of cross-fading), EN/RU switch on the start screen, portraits in the HUD.
+   - **6e** i18n, the rest: Ritual window (`ui/ritual/*`, ~120 strings), shared game-logic reasons (`res.reason` from
+     `packages/shared`: inventory, quests, party, talents) as keys, game content names (items, skills, mobs, zones,
+     forms, quests) in locales.
    - [ ] User: forest spot where the hero got stuck — if it still happens after `3abdcfb`, drop a note in Tiled
      (`notes` layer) at the place.
    - Instances: rock tops count as walkable for the validator (85% "unreachable" in the Ossuary).
