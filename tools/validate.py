@@ -111,7 +111,10 @@ def check_glb(path):
 
     nodes = j.get("nodes", [])
     mesh_nodes = {n.get("name", ""): n for n in nodes if "mesh" in n}
-    for n in nodes:
+    joints = {i for sk in j.get("skins", []) for i in sk["joints"]}
+    for i, n in enumerate(nodes):
+        if i in joints:
+            continue
         if any(k in n for k in ("translation", "rotation", "scale", "matrix")):
             errs.append(f"узел {n.get('name')}: трансформы не применены")
     if not mesh_nodes:
@@ -148,7 +151,18 @@ def check_glb(path):
     lo, hi = mesh_bounds(j, lod0["mesh"])
     size = [h - l for l, h in zip(lo, hi)]
     grid = budget.get("modular") if budget else None
-    if grid:
+    if budget and budget.get("skinned"):
+        errs += check_character(path, name, j, lod0)
+    if budget and budget.get("pivot") == "grip":
+        pass  # held item: the origin is the grip, not the base
+    elif budget and budget.get("skinned"):
+        # bind pose: feet on y = 0, centred on the root (gear may stick out a little)
+        if abs(lo[1]) > EPS:
+            errs.append(f"pivot: низ модели на y={lo[1]:.3f}, нужен 0")
+        for ax, i in (("x", 0), ("z", 2)):
+            if abs((lo[i] + hi[i]) / 2) > 0.1:
+                errs.append(f"pivot: центр по {ax} дальше 0.1 м от корня")
+    elif grid:
         # модуль: pivot — точка привязки сетки; низ может быть под землёй до 0.5 м
         if not -0.5 - EPS <= lo[1] <= EPS:
             errs.append(f"модуль: низ на y={lo[1]:.3f}, нужен от -0.5 до 0")
@@ -220,6 +234,30 @@ def check_glb(path):
         if sz and max(sz) > tmax:
             errs.append(f"текстура {im.get('name')} {sz[0]}×{sz[1]} > {tmax}")
     return errs, warns
+
+
+def check_character(path, name, j, node):
+    """Skinned character: a skin with handslot bones, clips in the glb match <name>.json."""
+    errs = []
+    if "skin" not in node:
+        return ["персонаж: меш без skin"]
+    names = {j["nodes"][i].get("name", "") for i in j["skins"][node["skin"]]["joints"]}
+    for slot in ("handslot.l", "handslot.r"):
+        if slot not in names and slot.replace(".", "") not in names:
+            errs.append(f"персонаж: нет кости {slot}")
+    anims = {a.get("name") for a in j.get("animations", [])}
+    meta_p = os.path.splitext(path)[0] + ".json"
+    if not os.path.exists(meta_p):
+        return errs + ["персонаж: нет таблицы клипов <name>.json"]
+    meta = json.load(open(meta_p))
+    clips = set(meta.get("clips", {}))
+    if clips != anims:
+        errs.append(f"персонаж: клипы glb {sorted(anims)} ≠ json {sorted(clips)}")
+    for c, d in meta.get("clips", {}).items():
+        for ev, f in d.get("events", {}).items():
+            if not 0 <= f <= d["frames"]:
+                errs.append(f"персонаж: {c}.{ev}={f} вне 0–{d['frames']}")
+    return errs
 
 
 def check_bend(name, j, binc):

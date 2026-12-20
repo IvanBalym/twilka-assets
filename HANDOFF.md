@@ -6,6 +6,9 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
 
 - **twilka-assets** (`main`, all pushed): done — iteration 1 (P0), 2 (P1 environment), 3 (our assets in the world
   instead of KayKit), 3b (9 Blackwick map biomes + LUTs, tar motif props, tier II models). Details: `PROGRESS.md`.
+  Iteration 5 started (2026-12-20): first own-rig character `char_hero_miner_01` (miner with lantern + oil jar,
+  pickaxe for the strike skill), 8 clips — waiting for the user's look at `previews/char_hero_miner_01_*.png`;
+  the game does not load it yet (TODO → Iteration 5, [G] item).
 - **twilka** (`~/Projects/twilka`): `main` has PR #6 and PR #7. Branch `world-tier1` (pushed): `7fb4411` catalog/sets/
   materials + `e533b9b` Gemini's region pass review + `46b4ed8` Tarwell (palisade ring, gate + towers, tavern, Old Bore
   in a NE outcrop; `place` got `solid`/`radius` overrides; palisade collision radius = reach) + `ae8c7d1`
@@ -40,6 +43,10 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
   The game must replicate `lib/fx.py` and shader recipes from `docs/VFX.md`; distortion is a post effect.
 - Checks: `tools/validate.py raw`; `style_check.py -- textures|frame shot.png --biome X|ref <jpg>`.
 
+- Characters: `char_<who>.py` builds body (ellipsoid union → voxel remesh → decimate), gear, rig and clips via
+  `lib/rig.py` → `raw/char/<id>.glb` + `<id>.json`; items `raw/char/item_*.glb` (grip at origin).
+  Preview: `preview_char.py -- <id> [--view game|three|side|front] [--biome X] [--tiles clip:frame,...]`.
+
 ## Gotchas
 
 - Game frames: `twilka/tools/shots` (README there). Server with `DEV_TELEPORT=1`; after `npm run world -- build`
@@ -57,6 +64,9 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
 - Pipes and rails (`props_tar.py`): pivot at cell centre, ends at ±1.75 m — place on the 3.5 m grid, 90° turns only.
 - Half-buried / frozen / floating models: `waterline` in the budget, pivot `"origin"` + `recenter`.
 - Flat puddles: use `flat_up`, not `poly_dir` (a concave puddle flips its face).
+- Character poses (`lib/rig.py`): aims are in the chest frame, so a leaning torso tilts them — compensate in the
+  aim (pickaxe impact). glTF keeps Blender bone axes: a handslot is identity in glTF only if it points +Z with its
+  Z axis on −Y. Join + `rock.canonical_order` before export, or the voxel remesh order makes the glb drift.
 - Preview scenes: set `rotation_mode = "XYZ"` before rotating imported glb (importer uses quaternions).
 - New generators: call `rock.canonical_order(bm)` after `chunk_bmesh`, otherwise face order drifts between runs.
 - Bendable vegetation (reeds, flowers, clover) needs `veg.bend_weights`, otherwise validate fails.

@@ -533,3 +533,17 @@ twilka `ossuary-floor1`:
   lighter; `fx_shadow_wisp_pack` thinner source, less turbulence.
 - Game (twilka): see-through circle + line-of-sight shadows + server-side mob visibility (`docs/SIGHT.md`); 6f
   descriptions; per-instance frustum culling and a pool of 4 point lights (tris 338–647k → 99–213k, calls ≤ 90).
+
+## Iteration 5 — first character, own rig (2026-12-20)
+- `tools/blender/lib/rig.py`: our humanoid rig `blackwick_humanoid_v1` (no third-party skeleton): bone table →
+  armature, distance skinning (thickness-scaled, side/head limits), poses in armature space (`e`, `aim`, `w`,
+  `pt`, `loc`), clip keying, `export_character` (skinned glb with every action + `<id>.json`).
+- `tools/blender/char_miner.py` → `raw/char/char_hero_miner_01.glb` (6068 tris, WC3-like proportions: big chest,
+  shoulders, forearms and fists, short legs in heavy boots, beard, leather cap, open vest, rolled sleeves, hero
+  accent on the neckerchief only, grime in COLOR_0) + `item_lantern_01` (spirit_cyan glow), `item_oil_jar_01`
+  (tar drips, rope), `item_pickaxe_01`. Clips (30 fps, in place): idle, walk, run, attack_lantern (hit 11),
+  attack_pickaxe (hit 16), throw (release 13), hit, death. Byte-stable reruns.
+- `tools/blender/preview_char.py`: clip contact sheets from the exported glb with items on the handslots →
+  `previews/char_hero_miner_01_{neutral,enchanted_glade,forest_autumn,three}.png`.
+- `validate.py`: skinned characters (`budgets.char.skinned`: joints may carry transforms, skin + handslots, clips
+  in glb = json, events in range) and held items (`budgets.item.pivot = grip`). Budgets `char`, `item` in style.json.

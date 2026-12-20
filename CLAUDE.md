@@ -86,6 +86,7 @@ HANDOFF.md / TODO.md     current state / work queue;  PROGRESS.md — done log (
 
 ## Don't
 
-- Characters, rigs, animations: out of scope until requested.
+- Characters: our own rig and clips only (`tools/blender/lib/rig.py`, `blackwick_humanoid_v1`); no third-party
+  meshes, skeletons or animations (no KayKit, Mixamo). New characters only on request.
 - Don't exceed budgets "just in case": a forest of hundreds of trees must fit a Telegram Mini App on a phone.
 - Don't delete files in `raw/` you didn't create.

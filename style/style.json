@@ -59,6 +59,8 @@
     "bld":          { "tris": [2000, 6000], "lod": true },
     "crypt":        { "tris": [2000, 6000], "lod": true },
     "cave_entrance": { "tris": [600, 6000], "lod": true, "modular": 6.5, "_doc": "входы в данжи (docs/CAVES.md): pivot — порог входа на линии контура утёса, лицо в −Y; ширина до 13 м" },
+    "char":         { "tris": [2500, 7000], "lod": false, "skinned": true, "_doc": "skinned characters on our humanoid rig (lib/rig.py): body + gear in one mesh, clips inside the glb, clip table in <name>.json" },
+    "item":         { "tris": [60, 1500], "lod": false, "pivot": "grip", "_doc": "held items: grip at the origin, Y-up; attach to handslot.l / handslot.r" },
     "lod1_ratio":   [0.25, 0.55],
     "_waterline_doc": "waterline: pivot — центр по X/Z на уровне воды (y = 0), низ уходит под воду не глубже waterline м. Игра ставит модель прямо на высоту воды.",
     "_modular_doc": "modular: шаг сетки, м. Pivot таких модулей — точка привязки на сетке (0,0,0), а не центр bbox; низ может уходить под землю до 0.5 м.",

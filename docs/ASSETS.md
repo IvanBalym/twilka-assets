@@ -204,7 +204,11 @@
 
 ### Общий риг
 **Один гуманоидный скелет для всех гуманоидов** (герой, скелеты, рыцарь, демон, тень). Тогда анимации делаются один раз и подходят всем.
-Варианты: оставить KayKit `rig_medium` (анимации уже есть) или перейти на Mixamo-совместимый риг (проще найти анимации и модели).
+**Decided (2026-12-20): our own rig** `blackwick_humanoid_v1` (`tools/blender/lib/rig.py`), no KayKit / Mixamo
+meshes, skeletons or clips. Bones: root, pelvis, spine_01/02, neck, head, clavicle/upperarm/forearm/hand,
+handslot (non-deform, identity frame in glTF), thigh/shin/foot/toe (`.l` / `.r`). Clips live inside each
+character's glb; `<id>.json` holds frames, loop flag, events (`hit`, `release`) and held items per clip.
+First character: `char_hero_miner_01` (`char_miner.py`).
 Требования: анимации in-place (без root motion), 30 fps, у атак — пометка кадра удара (marker или отдельный список).
 
 ### Модели

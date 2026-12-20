@@ -1,0 +1,65 @@
+{
+ "fps": 30,
+ "rig": "blackwick_humanoid_v1",
+ "height_m": 1.88,
+ "facing": "+Z",
+ "held": {
+  "default": {
+   "handslot.l": "item_lantern_01",
+   "handslot.r": "item_oil_jar_01"
+  },
+  "attack_pickaxe": {
+   "handslot.l": "item_lantern_01",
+   "handslot.r": "item_pickaxe_01"
+  }
+ },
+ "clips": {
+  "idle": {
+   "frames": 60,
+   "loop": true,
+   "events": {}
+  },
+  "walk": {
+   "frames": 32,
+   "loop": true,
+   "events": {}
+  },
+  "run": {
+   "frames": 20,
+   "loop": true,
+   "events": {}
+  },
+  "attack_lantern": {
+   "frames": 24,
+   "loop": false,
+   "events": {
+    "hit": 11
+   }
+  },
+  "attack_pickaxe": {
+   "frames": 30,
+   "loop": false,
+   "events": {
+    "hit": 16
+   }
+  },
+  "throw": {
+   "frames": 26,
+   "loop": false,
+   "events": {
+    "release": 13
+   },
+   "hide_on_release": "handslot.r"
+  },
+  "hit": {
+   "frames": 14,
+   "loop": false,
+   "events": {}
+  },
+  "death": {
+   "frames": 40,
+   "loop": false,
+   "events": {}
+  }
+ }
+}

@@ -58,12 +58,21 @@ Steps 1–4 and 3a are done and merged (PR #8); step 5 is on branch `ossuary-flo
 - [ ] Open question: mushroom grove biome (`mushroom_grove_*` refs) — no region on the map.
 - [ ] Waiting for user feedback on iteration 2 step 6 effects.
 
+## Iteration 5 — characters (started 2026-12-20, own rig)
+- [x] **[A]** `char_hero_miner_01` + items (lantern, oil jar, pickaxe): `char_miner.py`, 8 clips. See PROGRESS.
+- [ ] User: look at `previews/char_hero_miner_01_*.png` — proportions, colours, which clips need more punch.
+- [ ] **[G]** Load characters with their own clips: `CharacterModel` takes animations from the character glb when it
+  has them (not `anims/rig_medium.glb`), scale 1.0 (model is 1.88 m; KayKit used 0.85), held items from
+  `<id>.json → held` (swap jar → pickaxe for `attack_pickaxe`, hide the jar at `throw.release`, spawn the projectile
+  there), hit frame from `events.hit`. `build_assets.py` must copy `raw/char/*.glb|json` as they are.
+- [ ] **[A]** More clips when needed: `cast_*`, `gather` (pickaxe loop), `interact`, `dodge`, `stun_loop`, `spawn`.
+
 ## Later (needs the user's go-ahead)
 - **Iteration 4 — P2 environment** (`docs/ASSETS.md`): `ground_clover`, `ground_glow_moss` (+emissive),
   `veg_enchanted_tree` ×2, `veg_mushroom_glow` ×3, `veg_vines_hanging` ×2, `fx_dust_mote` 64²;
   mark `water_caustics` as done in ASSETS.md.
 - **Tiers III–IV, city, undercity, The Hulk, `ground_tar_crust`** — list in BIOMES.md → "Later".
-- **Iteration 5 — characters and mobs** (separate "yes"): rig choice (KayKit `rig_medium` vs Mixamo); P0 `hero_human_m/f`,
+- **Iteration 5, rest — characters and mobs** (separate "yes"; own rig, see above): P0 `hero_human_m/f`,
   hero wardrobe, `weapon_*` 6–10, `entity_form_01`, `mob_skeleton_minion`, `mob_skeleton_mage`, `boss_satyr`;
   P1 `mob_wraith`, `mob_beast`, `mob_dark_knight`, `mob_horned_brute`, `spirit_wisp`, 5 village NPCs; P2 `mob_imp`;
   ~26 humanoid clips, in-place, 30 fps, hit frame marked.
