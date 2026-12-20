@@ -19,8 +19,8 @@ Steps 1–4 and 3a are done and merged (PR #8); step 5 is on branch `ossuary-flo
 3a. **[G] Tiled** — done except: [ ] the user tries a real edit session (a rough edge or two is likely: ellipse
    rotation, object classes typed by hand). Workflow in `twilka/world/tiled/README.md`.
 5. **[G] The Ossuary, floor I** — built and played by the user (walls read well; daylight and stuck-after-death fixed in
-   `3abdcfb`). [ ] PR `ossuary-floor1` → `main` (user opens: https://github.com/IvanBalym/twilka/compare/main...ossuary-floor1).
-6. **[G] Shared for 2–5**, split into sub-steps (6a done on `ossuary-floor1`: decals, entrance placeholders off,
+   `3abdcfb`). Merged as PR #9.
+6. **[G] Shared for 2–5**, split into sub-steps (6a done on `fixes-decals`, PR to open: https://github.com/IvanBalym/twilka/compare/main...fixes-decals: decals, entrance placeholders off,
    crypt_approach ground palette, stuck-hero and dungeon-daylight fixes):
    - **6b** cliff walls from v2 modules via `layout()` instead of the procedural strip (`jag` 0, terrain step
      +0.6…+1.8 m behind the contour) — port `layout()` from `preview_cliffs.py` to the builder.
