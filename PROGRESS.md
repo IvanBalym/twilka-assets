@@ -431,3 +431,10 @@ twilka `world-tier1` `ae8c7d1`:
 - Stillpond: `prop_derrick_sunk_01` in the shallows (−52, −26), jetty (deck + piles) on the east shore, beached boat,
   reeds. Builder: `place.float` puts the pivot on the water surface.
 - Not done: Likho's hut (no model), ravines with streams (water shader deferred).
+
+## Iteration 3c step 3a (part 1) — Tiled export (2026-12-20)
+
+twilka `world-tier1` `3aca20e`: `npm run world -- tiled [--ppm 8]` → `world/tiled/world.tmj` + `full.png` (image layer).
+8 px/m, 3.5 m grid; group per recipe with `terrain` (region, cliff, flatten, water, path, ramp, hill, clearing, scatter
+areas) and `objects` (points) sublayers; step fields as properties, `step` = recipe index, id = (group+1)·1000 + step;
+`notes` layer kept across re-exports. Verified with Tiled 1.12.2 headless (`--export-map`, `tmxrasterizer`).

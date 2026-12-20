@@ -14,16 +14,12 @@ Repo tags: **[A]** twilka-assets, **[G]** twilka (game; work on a branch + PR).
 
 ## Now — iteration 3c: starting area in the game
 
-Work on twilka branch `world-tier1` (pushed). Steps 1 (Gemini review), 2 (Tarwell) and 3 (Pitchwood) are done.
+Work on twilka branch `world-tier1` (pushed). Steps 1 (Gemini review), 2 (Tarwell), 3 (Pitchwood) and 3a export are done.
 
 3a. **[G] Map editor via Tiled** (user choice 2026-12-20, option D; ~2 sessions). Tiled = the user's visual view and
    a guide for Claude; recipes stay the source of truth.
-   - [ ] User installs Tiled (`flatpak install flathub org.mapeditor.Tiled`).
-   - [ ] Export `npm run world -- tiled`: `world/tiled/world.tmj` — image layer `previews/full.png` (scaled to metres),
-         one object group per region: region shape, cliffs, ramps, paths, water, clearings (polygons/ellipses),
-         `place`/`spawn`/`light`/`interactable`/`player_spawn` as points with properties (model, rot, level…);
-         map grid 3.5 m; object ids = recipe step index so edits map back.
-   - [ ] Import `npm run world -- tiled-import`: diff vs recipes → patch the `.jsonc` keeping comments (or write
+   Export is done (`world/tiled/world.tmj`, see `twilka/world/tiled/README.md`); Tiled 1.12.2 installed (flatpak).
+   - [ ] Import `npm run world -- tiled-import` (next session): match objects by group + `step`; diff vs recipes → patch the `.jsonc` keeping comments (or write
          `edits.json` for placements), run `validate`, print a summary of changes.
    - [ ] Notes and annotations: a "notes" object layer the user draws in (text/points) → Claude reads it as tasks.
 4. **[G] Lantern Hill** — grave terraces with lanterns, chapel ruins, Ossuary entrance in the cliff contour

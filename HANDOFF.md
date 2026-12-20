@@ -9,10 +9,11 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
 - **twilka** (`~/Projects/twilka`): `main` has PR #6 and PR #7. Branch `world-tier1` (pushed): `7fb4411` catalog/sets/
   materials + `e533b9b` Gemini's region pass review + `46b4ed8` Tarwell (palisade ring, gate + towers, tavern, Old Bore
   in a NE outcrop; `place` got `solid`/`radius` overrides; palisade collision radius = reach) + `ae8c7d1`
-  Pitchwood (derrick yard, loggers' camp, Tallymen post, Stillpond jetty; `place.float`). Branch `i18n-scaffold`
+  Pitchwood (derrick yard, loggers' camp, Tallymen post, Stillpond jetty; `place.float`) + `3aca20e` Tiled export. Branch `i18n-scaffold`
   (pushed): Gemini's i18next scaffold, not wired. No PR yet: open it when 3c steps 2–4 land.
-- **World editor:** user chose Tiled as map view/guide (option D) — `TODO.md` step 3a, after Pitchwood.
-- **Next:** `TODO.md` → "Now", step 3a (Tiled map bridge; user installs Tiled first) or step 4 (Lantern Hill).
+- **World editor:** Tiled (flatpak, installed). `npm run world -- tiled` → `twilka/world/tiled/world.tmj`; import is next.
+  Before any world task: read the user's `notes` layer in `world.tmj` (tasks drawn on the map).
+- **Next:** `TODO.md` → "Now", step 3a import (`tiled-import`), then step 4 (Lantern Hill).
 
 ## Pipeline
 
