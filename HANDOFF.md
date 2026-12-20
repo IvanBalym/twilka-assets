@@ -6,11 +6,11 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
 
 - **twilka-assets** (`main`, all pushed): done — iteration 1 (P0), 2 (P1 environment), 3 (our assets in the world
   instead of KayKit), 3b (9 Blackwick map biomes + LUTs, tar motif props, tier II models). Details: `PROGRESS.md`.
-- **twilka** (`~/Projects/twilka`): `main` has PR #6 (environment on our models) and PR #7 (ritual UI / HUD).
-  Local branch `world-tier1` (not pushed): commit `7fb4411` (catalog/sets/materials incl. tier II and tar) plus
-  **uncommitted Gemini work** from 2026-12-20 — regions `tarwell`, `pitchwood`, `lantern_hill` rebuilt with our models
-  (`place`, `scatter`, `spawn`), i18n scaffold (`i18next` deps, `apps/client/src/i18n/`, not wired into the app).
-  `npm run world -- validate` passes with 2 old warnings. Review list — `TODO.md` step 1.
+- **twilka** (`~/Projects/twilka`): `main` has PR #6 and PR #7. Branch `world-tier1` (pushed): `7fb4411` catalog/sets/
+  materials + `e533b9b` Gemini's region pass reviewed against the Blackwick map (Tarwell well yard at 35, 20, pipes on
+  the grid, crypt set into the tier II contour, spirit_cyan lights, recipe comments in English). Branch `i18n-scaffold`
+  (pushed): Gemini's i18next scaffold, not wired. No PR yet: open it when 3c steps 2–4 land.
+- **Open question:** visual world editor (user asked 2026-12-20) — waiting for the user's choice.
 - **Next:** `TODO.md` → "Now", step 1.
 
 ## Pipeline
@@ -41,4 +41,5 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
 - Castle walls: 8 m module, outside −Y (+90° → +X, 180° → +Y); towers on grid points over joints.
 - Check small-prop scale on a ~12 m close-up (game camera width), not on contact sheets.
 - Lake ice: `ground_ice_cracked` tiled ~10 m + `ground_frost` patches by noise.
+- World recipes: `place.rot` is in **degrees** (`bake.ts`); fronts face +Z (south) at 0. Blackwick grid (0, 0) = centre of F13.
 - Live Blender (MCP) crashed during a scene build once — restart it before interactive checks.

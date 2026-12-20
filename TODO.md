@@ -14,15 +14,11 @@ Repo tags: **[A]** twilka-assets, **[G]** twilka (game; work on a branch + PR).
 
 ## Now — iteration 3c: starting area in the game
 
-1. **[G] Review Gemini's uncommitted work on `world-tier1`** (one short session, Sonnet is enough)
-   - [ ] look at `world/previews/full.png`, keep the region layouts, fix:
-   - [ ] pipes in `tarwell.jsonc` are at arbitrary coords with 0.8 rad turns → 3.5 m grid, 90° turns
-   - [ ] crypt lights `#00ffff` are off-palette → a colour from `style.json` (crypt / glow)
-   - [ ] `crypt_entrance_01` is placed in a clearing → into the cliff contour (`docs/CAVES.md`)
-   - [ ] i18n: commit separately (and wire up) or drop — unrelated to the world
-   - [ ] commit on `world-tier1`
-2. **[G] Tarwell** — Company settlement at Old Number One: pipes and rails by recipe on the grid, `decal_tar_stain`,
-   `bld_*` instead of procedural houses.
+Work on twilka branch `world-tier1` (pushed). Step 1 (Gemini review) is done.
+
+2. **[G] Tarwell** — Company settlement at Old Number One (well yard at 35, 20 is placed): full palisade ring with gate
+   + 2 towers, houses around the plaza, tavern, well, `decal_tar_stain`, rails; Old Bore entrance
+   (`cave_entrance_oldbore_01`, cliff M). NB: recipe `rot` is in **degrees**.
 3. **[G] Pitchwood** — tar spruce forest: derricks, seep pockets, loggers' camp, Stillpond.
 4. **[G] Lantern Hill** — grave terraces with lanterns, chapel ruins, Ossuary entrance in the cliff contour
    (+ `flatten` behind it: x ±2.5, y 0…4 m; interactable from `raw/cave/cave_entrances.json`).
@@ -31,7 +27,10 @@ Repo tags: **[A]** twilka-assets, **[G]** twilka (game; work on a branch + PR).
 6. **[G] Shared for 2–5:** cliff walls from v2 modules via `layout()` instead of the procedural strip (`jag` 0, terrain step
    +0.6…+1.8 m behind the contour); biome particles (`swarm`, `blink`, `flap`, `face`, `soft_edge` per `lib/fx.py`);
    decals (tar, cracks, roots, leaves); HUD art from PR #7; ground height-blend per `preview_world_ground.py`;
-   `crypt_approach` has 9 ground materials (chunk limit 8) — drop `leaves` or `rock_dark`.
+   `crypt_approach` has 9 ground materials (chunk limit 8) — drop `leaves` or `rock_dark`;
+   `spawns_from_biome` in Lantern Hill places 1 of 3 (graves and plateau eat the room).
+   - [ ] i18n scaffold sits on twilka branch `i18n-scaffold` (not wired): wire up or drop.
+   - [ ] Decide on a visual world editor (options in HANDOFF → "Open question").
 
 ## Next
 

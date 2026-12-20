@@ -394,3 +394,13 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
 - [x] каталог +13 моделей, наборы charred_forest, shellyard, hunter_camp, материал земли `ash`
 - [x] превью `previews/{bld_tier2,prop_tier2,veg_charred}_*.png`, сцены `world_{hornwood,rimewater,scorch}_*.png`
 - [x] validate.py raw — 0 ошибок; style_check ground_ash — ok; повторный запуск tier2.py даёт те же glb
+
+## 2026-12-20 — Iteration 3c, step 1: Gemini review (twilka `world-tier1`, `e533b9b`)
+
+- Gemini wrote `rot` in radians; the builder reads degrees, so every placement was ~0°. Converted.
+- Tarwell: Old Number One well yard at its map point (35, 20); region is a polygon over plaza + yard; pipeline on the
+  3.5 m grid with 90° turns (3 straight → elbow 180° → 2 straight 90° → valve).
+- Lantern Hill: `crypt_entrance_01` set into the tier II south contour, tier-I notch behind it (`flatten` −3.5), tier II
+  ramp moved west, main road ends at the door; entrance lights `spirit_cyan` #78d9e4 instead of #00ffff.
+- Pitchwood: relief hills and seep glades restored. Comments in recipes and `world.jsonc` translated to English.
+- i18n scaffold parked on twilka branch `i18n-scaffold`. Known warning: Lantern Hill biome spawns 1 of 3.
