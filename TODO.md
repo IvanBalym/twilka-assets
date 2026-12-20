@@ -14,11 +14,8 @@ Repo tags: **[A]** twilka-assets, **[G]** twilka (game; work on a branch + PR).
 
 ## Now — iteration 3c: starting area in the game
 
-Work on twilka branch `world-tier1` (pushed). Step 1 (Gemini review) is done.
+Work on twilka branch `world-tier1` (pushed). Steps 1 (Gemini review) and 2 (Tarwell) are done.
 
-2. **[G] Tarwell** — Company settlement at Old Number One (well yard at 35, 20 is placed): full palisade ring with gate
-   + 2 towers, houses around the plaza, tavern, well, `decal_tar_stain`, rails; Old Bore entrance
-   (`cave_entrance_oldbore_01`, cliff M). NB: recipe `rot` is in **degrees**.
 3. **[G] Pitchwood** — tar spruce forest: derricks, seep pockets, loggers' camp, Stillpond.
 3a. **[G] Map editor via Tiled** (user choice 2026-12-20, option D; ~2 sessions). Tiled = the user's visual view and
    a guide for Claude; recipes stay the source of truth.
@@ -39,6 +36,9 @@ Work on twilka branch `world-tier1` (pushed). Step 1 (Gemini review) is done.
    decals (tar, cracks, roots, leaves); HUD art from PR #7; ground height-blend per `preview_world_ground.py`;
    `crypt_approach` has 9 ground materials (chunk limit 8) — drop `leaves` or `rock_dark`;
    `spawns_from_biome` in Lantern Hill places 1 of 3 (graves and plateau eat the room).
+   Tarwell leftovers: `decal_tar_stain_01..03` around the derrick and the Old Bore mouth (needs a decal step);
+   Old Bore interactable at (42, 15.2) r 2.5 once the dungeon exists; 15% unreachable walkable area outside the ring
+   (east strip, south of the wall, outcrop top) — fill with forest or open a south gate for Satyr Row.
    - [ ] i18n scaffold sits on twilka branch `i18n-scaffold` (not wired): wire up or drop.
 
 ## Next

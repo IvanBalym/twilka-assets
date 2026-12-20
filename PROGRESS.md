@@ -404,3 +404,17 @@ ORM с B = height, `<id>.json`, `LICENSE.txt`), тайл 4 м (1024 px при 25
   ramp moved west, main road ends at the door; entrance lights `spirit_cyan` #78d9e4 instead of #00ffff.
 - Pitchwood: relief hills and seep glades restored. Comments in recipes and `world.jsonc` translated to English.
 - i18n scaffold parked on twilka branch `i18n-scaffold`. Known warning: Lantern Hill biome spawns 1 of 3.
+
+## Iteration 3c step 2 — Tarwell (2026-12-20)
+
+twilka `world-tier1` `46b4ed8`:
+- Tarwell recipe: 4 m palisade ring (x −24…52, z 12…64, 54 pieces ≈ 16k tris) with the north gate on the main road
+  between two `bld_tower_01` (leaves open inward, torches, light); a +3.5 m outcrop (x 25…66, z −4…14, jag 0) closes the
+  NE side with `cave_entrance_oldbore_01` at (42, 14) facing the well yard, notch `flatten` −3.5 behind it, mine track
+  (3 × `prop_rail_straight_01`) + `prop_minecart_01`. Tavern `bld_tavern_L_01` west of the plaza, house rows north and
+  south, well, sheds; terrace `flatten` over the ring (cuts the edge hill at 40, 50). Altar moved to (−6, 50).
+- Old Bore has no interactable (no dungeon in the game). `decal_tar_stain_*` not placed: the builder has no decal step.
+- Builder: `place` takes `solid` and `radius` overrides (gate frame walk-through; gate towers r 2.3 → ~2.5 m lane).
+- `world_export.py`: radius rule `reach` for `bld_palisade`/`bld_fence` (catalog radius 1.45 left 0.2 m gaps between
+  modules in the walk grid). Edge skeleton moved outside the walls (8, 7).
+- New warning: 15% of walkable area unreachable (ground outside the ring east/south and the outcrop top).

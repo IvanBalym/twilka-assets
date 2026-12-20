@@ -7,11 +7,11 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
 - **twilka-assets** (`main`, all pushed): done — iteration 1 (P0), 2 (P1 environment), 3 (our assets in the world
   instead of KayKit), 3b (9 Blackwick map biomes + LUTs, tar motif props, tier II models). Details: `PROGRESS.md`.
 - **twilka** (`~/Projects/twilka`): `main` has PR #6 and PR #7. Branch `world-tier1` (pushed): `7fb4411` catalog/sets/
-  materials + `e533b9b` Gemini's region pass reviewed against the Blackwick map (Tarwell well yard at 35, 20, pipes on
-  the grid, crypt set into the tier II contour, spirit_cyan lights, recipe comments in English). Branch `i18n-scaffold`
+  materials + `e533b9b` Gemini's region pass review + `46b4ed8` Tarwell (palisade ring, gate + towers, tavern, Old Bore
+  in a NE outcrop; `place` got `solid`/`radius` overrides; palisade collision radius = reach). Branch `i18n-scaffold`
   (pushed): Gemini's i18next scaffold, not wired. No PR yet: open it when 3c steps 2–4 land.
 - **World editor:** user chose Tiled as map view/guide (option D) — `TODO.md` step 3a, after Pitchwood.
-- **Next:** `TODO.md` → "Now", step 2 (Tarwell).
+- **Next:** `TODO.md` → "Now", step 3 (Pitchwood).
 
 ## Pipeline
 
@@ -41,5 +41,7 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
 - Castle walls: 8 m module, outside −Y (+90° → +X, 180° → +Y); towers on grid points over joints.
 - Check small-prop scale on a ~12 m close-up (game camera width), not on contact sheets.
 - Lake ice: `ground_ice_cracked` tiled ~10 m + `ground_frost` patches by noise.
+- Palisade in recipes: 4 m grid, pivot on the grid point, outside +Z at rot 0 (N wall 180, E 90, W −90); corner arms
+  at rot 0 go W and N. Collision is one circle per model — use `place.radius`/`solid` for gates and towers.
 - World recipes: `place.rot` is in **degrees** (`bake.ts`); fronts face +Z (south) at 0. Blackwick grid (0, 0) = centre of F13.
 - Live Blender (MCP) crashed during a scene build once — restart it before interactive checks.

@@ -169,7 +169,8 @@ def cmd_ground():
 # --- каталог моделей -------------------------------------------------------
 
 # префикс семейства (самый длинный совпавший): (теги, solid, scale, правило радиуса, цвет на превью, align)
-# правило радиуса: trunk — ствол у земли; foot — 0.75 габарита; area — круг равной площади (постройки)
+# правило радиуса: trunk — ствол у земли; foot — 0.75 габарита; area — круг равной площади (постройки);
+# reach — дальняя точка от pivot: стеновые модули на сетке, круги соседей перекрываются (без щелей в коллизии)
 FAMILIES = {
     "veg_spruce":       (["tree", "conifer"], True, [0.9, 1.2], "trunk", "#1f4a22", "up"),
     "veg_spruce_dead":  (["tree", "conifer", "dead"], True, [0.9, 1.2], "trunk", "#5a4a3a", "up"),
@@ -226,8 +227,8 @@ FAMILIES = {
     "prop_husk_shell":  (["husk", "landmark"], True, [0.9, 1.15], "area", "#857a66", "up"),
     "prop_bell_spire":  (["ice", "landmark"], True, [1, 1], "area", "#8a8690", "up"),
     "bld":              (["building"], True, [1, 1], "area", "#b09070", "up"),
-    "bld_fence":        (["building", "fence", "modular"], True, [1, 1], "area", "#8a6a4a", "up"),
-    "bld_palisade":     (["building", "palisade", "modular"], True, [1, 1], "area", "#6a5040", "up"),
+    "bld_fence":        (["building", "fence", "modular"], True, [1, 1], "reach", "#8a6a4a", "up"),
+    "bld_palisade":     (["building", "palisade", "modular"], True, [1, 1], "reach", "#6a5040", "up"),
     "bld_castle_wall":  (["building", "castle", "modular"], True, [1, 1], "area", "#8a8690", "up"),
     "bld_dock":         (["building", "dock", "modular", "shore"], True, [1, 1], "area", "#7a5a40", "up"),
     "bld_bridge":       (["building", "bridge"], True, [1, 1], "area", "#8a8680", "up"),
@@ -304,6 +305,8 @@ def catalog_entry(path):
     elif rule == "area":
         w, d = np.ptp(v[:, 0]), np.ptp(v[:, 2])
         radius = float(np.sqrt(w * d / np.pi))
+    elif rule == "reach":
+        radius = float(r_xz.max())
     else:
         radius = 0.75 * float(r_xz.max())
     e = {"id": name, "model": name, "radius": round(radius, 2), "solid": solid, "scale": scale,
