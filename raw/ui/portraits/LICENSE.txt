@@ -1,0 +1,4 @@
+Rendered from KayKit Adventurers 2.0 and KayKit Skeletons 1.1 (Kay Lousberg, CC0):
+https://kaylousberg.itch.io/kaykit-adventurers
+https://kaylousberg.itch.io/kaykit-skeletons
+Pose: KayKit Character Animations 1.1 (CC0). Generator: tools/blender/portraits.py
