@@ -547,3 +547,10 @@ twilka `ossuary-floor1`:
   `previews/char_hero_miner_01_{neutral,enchanted_glade,forest_autumn,three}.png`.
 - `validate.py`: skinned characters (`budgets.char.skinned`: joints may carry transforms, skin + handslots, clips
   in glb = json, events in range) and held items (`budgets.item.pivot = grip`). Budgets `char`, `item` in style.json.
+- Look rejected by the user → `tools/blender/char_model_miner.py` + `lib/sdf.py`: the miner as an SDF sculpt in
+  T-pose (15 parts: head with brows/nose/eye sockets/ears, beard with strands, cap with brim, shirt with folds,
+  rolled sleeves and laced V, open vest over the shoulders, bare forearms, five-finger hands, wrist wraps, baggy
+  trousers bunched over heavy boots with soles and heels, belt with buckle and pouches, layered shoulder pad with
+  rivets, neckerchief). Meshed at 2–5 mm through OpenVDB, decimated to 6987 tris (symmetric), smart-UV, Cycles
+  bake high → low: painted albedo (base × noise × AO × top light × cavity/edge wear × dirt) and OpenGL normal,
+  1024². `raw/char/char_model_miner_01.glb`, `previews/char_model_miner_01.png`. Budget `char_model` in style.json.

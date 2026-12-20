@@ -60,7 +60,10 @@ Steps 1–4 and 3a are done and merged (PR #8); step 5 is on branch `ossuary-flo
 
 ## Iteration 5 — characters (started 2026-12-20, own rig)
 - [x] **[A]** `char_hero_miner_01` + items (lantern, oil jar, pickaxe): `char_miner.py`, 8 clips. See PROGRESS.
-- [ ] User: look at `previews/char_hero_miner_01_*.png` — proportions, colours, which clips need more punch.
+- [x] User rejected the look of `char_hero_miner_01` (ellipsoid blobs, flat colours). Redone as a sculpt:
+  `char_model_miner_01` (T-pose, static) — `char_model_miner.py`, see PROGRESS.
+- [ ] User: review `previews/char_model_miner_01.png`. When approved: rig it (T-pose rest, `lib/rig.py` needs a
+  T-pose bone table), re-key the 8 clips for the new proportions, replace `char_hero_miner_01`, delete the old one.
 - [ ] **[G]** Load characters with their own clips: `CharacterModel` takes animations from the character glb when it
   has them (not `anims/rig_medium.glb`), scale 1.0 (model is 1.88 m; KayKit used 0.85), held items from
   `<id>.json → held` (swap jar → pickaxe for `attack_pickaxe`, hide the jar at `throw.release`, spawn the projectile

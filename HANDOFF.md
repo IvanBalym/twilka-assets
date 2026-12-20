@@ -8,7 +8,8 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
   instead of KayKit), 3b (9 Blackwick map biomes + LUTs, tar motif props, tier II models). Details: `PROGRESS.md`.
   Iteration 5 started (2026-12-20): first own-rig character `char_hero_miner_01` (miner with lantern + oil jar,
   pickaxe for the strike skill), 8 clips — waiting for the user's look at `previews/char_hero_miner_01_*.png`;
-  the game does not load it yet (TODO → Iteration 5, [G] item).
+  the game does not load it yet (TODO → Iteration 5, [G] item). The user rejected its look: redone as a sculpted
+  T-pose model `char_model_miner_01` (SDF → high poly → baked albedo + normal on a 7k low mesh), waiting for review.
 - **twilka** (`~/Projects/twilka`): `main` has PR #6 and PR #7. Branch `world-tier1` (pushed): `7fb4411` catalog/sets/
   materials + `e533b9b` Gemini's region pass review + `46b4ed8` Tarwell (palisade ring, gate + towers, tavern, Old Bore
   in a NE outcrop; `place` got `solid`/`radius` overrides; palisade collision radius = reach) + `ae8c7d1`
@@ -45,6 +46,8 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
 
 - Characters: `char_<who>.py` builds body (ellipsoid union → voxel remesh → decimate), gear, rig and clips via
   `lib/rig.py` → `raw/char/<id>.glb` + `<id>.json`; items `raw/char/item_*.glb` (grip at origin).
+  Sculpted models: `char_model_<who>.py` (SDF parts in `lib/sdf.py` → OpenVDB → mesh → decimate → Cycles bake
+  of a painted emission shader + normals, ~2 min); `--quick` = high-poly flat colours in ~40 s for shape work.
   Preview: `preview_char.py -- <id> [--view game|three|side|front] [--biome X] [--tiles clip:frame,...]`.
 
 ## Gotchas
