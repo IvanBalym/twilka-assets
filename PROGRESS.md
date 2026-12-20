@@ -465,3 +465,15 @@ New game biome `catacomb` (style.json values: sky #0b0a10, fog #120e18 14–34 m
 (npm run build), index `defaultBiome`. Server `OpenWorld` per zone (`zones.json` → `world`), client `worldClient.init(id)`.
 Verified: server smoke test (spawns, portal target, path entrance → boss), vite serves `/worlds/ossuary_1`.
 Not yet played in the running game.
+
+## Iteration 3c step 5 fixes + step 6a — decals (2026-12-20)
+
+twilka `ossuary-floor1`:
+- `3abdcfb`: hero stuck after death (Ossuary checkpoint was inside the altar) — `NavGrid.nearestWalkable`, server
+  `nearestFree` for join/respawn/checkpoints, `NavGrid.move` lets a unit slide out of an obstacle (not deeper); dungeon
+  daylight — biome ambience `sunColor` + `hemi` drive key and bounce lights, catacomb uses style.json lighting.
+- `478d910` step 6a: `world_export.py -- decals` (13 decals, 256² RGBA alpha-weighted, `decals.jsonc`), copied by
+  `build_assets.py --env`; recipe steps `decal`/`decals`; client `Decals.tsx` (per-chunk merged terrain-following meshes,
+  vegetation tint for leaves). Placed tar stains, roots, leaves, cracks, ooze (74 in the world, 15 in the Ossuary).
+  Interactables `"body": false`; crypt_approach own ground list + Lantern Hill region past the world edge (≤ 7 materials
+  per chunk there).

@@ -12,17 +12,19 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
   Pitchwood (derrick yard, loggers' camp, Tallymen post, Stillpond jetty; `place.float`) + `3aca20e`/`8984a50` Tiled export/import + `5c67d52` Lantern Hill (grave terraces, chapel ruins, grave walks). Branch `i18n-scaffold`
   (pushed): Gemini's i18next scaffold, not wired. `world-tier1` merged into `main` as PR #8 (2026-12-20). Branch `ossuary-floor1`
   (pushed, `b6dda66`): Ossuary floor I as a world instance (`world/instances/ossuary_1`, zones.json `dungeon` → `world`),
-  multi-world builder (`--world <id>`, `build --all`), biome `catacomb`. PR: the user opens it.
+  multi-world builder (`--world <id>`, `build --all`), biome `catacomb`; `3abdcfb` stuck-hero + dungeon daylight fixes;
+  `478d910` step 6a (ground decals, `"body": false` interactables, crypt_approach palette). PR: the user opens it.
 - **World editor:** Tiled (flatpak, installed). `npm run world -- tiled` → `twilka/world/tiled/world.tmj`;
   `tiled-import [--dry]` patches recipes back (hash guard: re-export after editing recipes by hand).
   Before any world task: read the user's `notes` layer in `world.tmj` (tasks drawn on the map).
-- **Next:** user plays the Ossuary (step 5 check); then `TODO.md` step 6 (shared: cliff v2 modules, particles, decals…). The GitHub connector
+- **Next:** user checks decals in game + opens the `ossuary-floor1` PR; then `TODO.md` step 6b (cliff v2 modules in the builder). The GitHub connector
   cannot open PRs (403) and `gh` is not installed: the user opens PRs. Start world steps with `tiled-import --dry` (user edits + notes).
 
 ## Pipeline
 
 - Assets → game: `raw/` → `twilka/tools/assets/build_assets.py --env` → `env/<group>.glb` (LOD0 + `__lod1`), `ground/`, `fx/`.
-- World data: `tools/world_export.py -- materials|catalog|sets|ground` → `export/world/` → copy to `twilka/world/`.
+- World data: `tools/world_export.py -- materials|catalog|sets|ground|decals` → `export/world/` → copy the `.jsonc` to
+  `twilka/world/`; textures (ground, decal) go to the game via `build_assets.py --env`.
 - World build (in twilka): `npm run world -- build|validate|stats` → `world/previews/REPORT.md`.
   Region recipes `world/regions/*.jsonc`, step types — `twilka/docs/WORLD_EDITOR.md`.
 - FX: `fx_sim.py` → `vfx_cine.py`/`vfx_p1.py` → `raw/fx/effects/<id>.json` → `preview_fx.py -- <id>`.

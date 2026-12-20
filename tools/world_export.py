@@ -23,6 +23,9 @@ catalog    export/world/catalog.jsonc — наши модели декора и 
 ground     export/world/ground/<id>.png — albedo материалов земли для игры: 256², × tint, sRGB, тайлится
            (уменьшение 4×4 в linear). Игра кладёт их слоями в DataArrayTexture (groundMaterials.ts) вместо
            процедурных; 256² на тайл ≈ 64 px/м при tile_m 4 — плотность пикселей игровой камеры.
+decals     export/world/decal/<id>.png (albedo RGBA 256², alpha-weighted downscale, sRGB) + decals.jsonc
+           (id, size_m, mode cutout|blend, tint "vegetation" for leaves, file). Ground decals for the game:
+           tar stains, cracks, roots, leaves, scorch, ooze. Puddles are data textures (water shader) — not here.
 sets       export/world/sets.jsonc — наборы декора на наших моделях: те же id, что в игре
              (spruce_wall … village_clutter, биомы игры на них ссылаются), и новые (таблица SETS).
              Проверяет, что все модели наборов есть в каталоге; печатает средние треугольники на посадку.
@@ -476,9 +479,69 @@ def cmd_sets():
     return 0
 
 
+# --- декали на земле -------------------------------------------------------
+
+DECAL_PX = 256
+# семейство: (mode, tint); размер берётся из raw/decal/decals.json
+DECALS = {
+    "decal_tar_stain": ("blend", None),
+    "decal_cracks": ("blend", None),
+    "decal_roots": ("cutout", None),
+    "decal_leaves_scatter": ("cutout", "vegetation"),
+    "decal_scorch": ("blend", None),
+    "decal_blood_ooze": ("blend", None),
+}
+
+DECALS_HEADER = """// Декали на земле (twilka-assets). СГЕНЕРИРОВАНО: tools/world_export.py -- decals, руками не править.
+// size_m — размер при scale 1, м; mode — cutout (порог альфы 0.5) или blend; tint "vegetation" — × оттенок
+// растительности биома; file — от assets/ (build_assets.py --env копирует export/world/decal → assets/decal).
+"""
+
+
+def cmd_decals():
+    import bpy
+    spec = json.load(open(os.path.join(ROOT, "raw", "decal", "decals.json"), encoding="utf-8"))
+    out_dir = os.path.join(OUT, "decal")
+    os.makedirs(out_dir, exist_ok=True)
+    rows = []
+    for fam, (mode, tint) in DECALS.items():
+        size = spec[fam]["size_m"]
+        for src in sorted(glob.glob(os.path.join(ROOT, "raw", "decal", f"{fam}_[0-9][0-9]_albedo.png"))):
+            did = os.path.basename(src)[: -len("_albedo.png")]
+            img = bpy.data.images.load(src, check_existing=False)
+            img.colorspace_settings.name = "Non-Color"
+            w, h = img.size
+            px = np.empty(w * h * 4, np.float32)
+            img.pixels.foreach_get(px)
+            bpy.data.images.remove(img)
+            a = px.reshape(h, w, 4).astype(np.float64)
+            lin = _lin(a[..., :3])
+            k = w // DECAL_PX
+            al = a[..., 3:4]
+            sum_a = al.reshape(DECAL_PX, k, DECAL_PX, k, 1).sum((1, 3))
+            # цвет — среднее с весом альфы (края не темнеют), альфа — среднее
+            col = (lin * al).reshape(DECAL_PX, k, DECAL_PX, k, 3).sum((1, 3)) / np.maximum(sum_a, 1e-6)
+            alpha = sum_a / (k * k)
+            rgba = np.concatenate([_srgb(col), alpha], -1).astype(np.float32)
+            o = bpy.data.images.new("d_" + did, DECAL_PX, DECAL_PX, alpha=True, float_buffer=False)
+            o.colorspace_settings.name = "Non-Color"
+            o.alpha_mode = "STRAIGHT"
+            o.pixels.foreach_set(rgba.ravel())
+            o.filepath_raw = os.path.join(out_dir, did + ".png")
+            o.file_format = "PNG"
+            o.save()
+            bpy.data.images.remove(o)
+            rows.append({"id": did, "size_m": size, "mode": mode, **({"tint": tint} if tint else {}), "file": f"decal/{did}.png"})
+            print(f"{did:26s} {w}² → {DECAL_PX}²  {mode}")
+    out = os.path.join(OUT, "decals.jsonc")
+    open(out, "w", encoding="utf-8").write(jsonc_list(DECALS_HEADER, rows))
+    print(f"{out}: {len(rows)} декалей")
+    return 0
+
+
 def main(argv):
     argv = argv[argv.index("--") + 1:] if "--" in argv else argv[1:]
-    cmds = {"materials": cmd_materials, "catalog": cmd_catalog, "sets": cmd_sets, "ground": cmd_ground}
+    cmds = {"materials": cmd_materials, "catalog": cmd_catalog, "sets": cmd_sets, "ground": cmd_ground, "decals": cmd_decals}
     if not argv or argv[0] not in cmds:
         print(__doc__)
         return 2

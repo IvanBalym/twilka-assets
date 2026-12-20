@@ -18,20 +18,19 @@ Steps 1–4 and 3a are done and merged (PR #8); step 5 is on branch `ossuary-flo
 
 3a. **[G] Tiled** — done except: [ ] the user tries a real edit session (a rough edge or two is likely: ellipse
    rotation, object classes typed by hand). Workflow in `twilka/world/tiled/README.md`.
-5. **[G] The Ossuary, floor I** — built (branch `ossuary-floor1`, pushed): [ ] user opens the PR
-   (https://github.com/IvanBalym/twilka/compare/main...ossuary-floor1) and plays it: enter from Lantern Hill, walk to the
-   Bone Lord, exit. Not checked in the running game yet. Open: rock tops count as walkable for the validator (85%
-   "unreachable") — mark cliff tops unwalkable in instances if mobs/knockback ever reach them.
-6. **[G] Shared for 2–5:** cliff walls from v2 modules via `layout()` instead of the procedural strip (`jag` 0, terrain step
-   +0.6…+1.8 m behind the contour); biome particles (`swarm`, `blink`, `flap`, `face`, `soft_edge` per `lib/fx.py`);
-   decals (tar, cracks, roots, leaves); HUD art from PR #7; ground height-blend per `preview_world_ground.py`;
-   `crypt_approach` has 9 ground materials (chunk limit 8) — drop `leaves` or `rock_dark`;
-   Tarwell leftovers: `decal_tar_stain_01..03` around the derrick and the Old Bore mouth (needs a decal step);
-   Old Bore interactable at (42, 15.2) r 2.5 once the dungeon exists; 15% unreachable walkable area outside the ring
-   (east strip, south of the wall, outcrop top) — fill with forest or open a south gate for Satyr Row.
-   Pitchwood leftovers: Likho's hut (night lair, needs a model); ravines with streams; a biome spawn sits ~7 m from
-   the loggers' campfire (spawns only keep 4 m from interactables) — check in game.
-   - [ ] i18n scaffold sits on twilka branch `i18n-scaffold` (not wired): wire up or drop.
+5. **[G] The Ossuary, floor I** — built and played by the user (walls read well; daylight and stuck-after-death fixed in
+   `3abdcfb`). [ ] PR `ossuary-floor1` → `main` (user opens: https://github.com/IvanBalym/twilka/compare/main...ossuary-floor1).
+6. **[G] Shared for 2–5**, split into sub-steps (6a done on `ossuary-floor1`: decals, entrance placeholders off,
+   crypt_approach ground palette, stuck-hero and dungeon-daylight fixes):
+   - **6b** cliff walls from v2 modules via `layout()` instead of the procedural strip (`jag` 0, terrain step
+     +0.6…+1.8 m behind the contour) — port `layout()` from `preview_cliffs.py` to the builder.
+   - **6c** biome particles (`swarm`, `blink`, `flap`, `face`, `soft_edge` per `lib/fx.py`); decal emissive
+     (scorch, ooze) and biome-level decals (`decals` in biomes.jsonc instead of per-recipe scatter).
+   - **6d** ground height-blend per `preview_world_ground.py`; HUD art from PR #7; i18n scaffold (`i18n-scaffold`):
+     wire up or drop.
+   - [ ] User: forest spot where the hero got stuck — if it still happens after `3abdcfb`, drop a note in Tiled
+     (`notes` layer) at the place.
+   - Instances: rock tops count as walkable for the validator (85% "unreachable" in the Ossuary).
 
 ## Next
 
