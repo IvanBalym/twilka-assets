@@ -445,3 +445,12 @@ twilka `world-tier1` `8984a50`: `npm run world -- tiled-import [--dry] [--force]
 ((group+1)·1000 + step), patches only changed steps in the `.jsonc` (span-aware parser, comments kept), handles moves,
 reshapes, property edits, deletions (incl. the tail comma), additions by object class, drags between region groups;
 recipe hash guard; runs checks, re-exports the map, prints `notes`. Tested on a map saved by Tiled 1.12.2.
+
+## Iteration 3c step 4 — Lantern Hill (2026-12-20)
+
+twilka `world-tier1` `5c67d52`: three shallow terraces each side of the road (`flatten` 0 / +0.7 / +1.4 m) with broken
+`ruin_wall_03` retaining walls; 79 graves in south-facing rows + 23 `prop_grave_lantern_01` (seeded script, placed one
+by one), two fire_orange glow lights; chapel ruins on the tier II summit (column portal, nave walls, shrine + candles,
+rubble, `prop_bell_spire_01`); grave walks (dirt) on the lower terrace, the west one up the tier II ramp to the chapel.
+Biome spawns 3/3 (they need a path within 2.5 m). The Ossuary entrance and its notch were already in place.
+PR `world-tier1` → `main` not opened: GitHub connector 403.

@@ -14,19 +14,17 @@ Repo tags: **[A]** twilka-assets, **[G]** twilka (game; work on a branch + PR).
 
 ## Now — iteration 3c: starting area in the game
 
-Work on twilka branch `world-tier1` (pushed). Steps 1 (Gemini review), 2 (Tarwell), 3 (Pitchwood) and 3a (Tiled export/import) are done.
+Work on twilka branch `world-tier1` (pushed). Steps 1–4 and 3a are done. [ ] PR `world-tier1` → `main`: user opens it (GitHub connector got 403);
+compare: https://github.com/IvanBalym/twilka/compare/main...world-tier1
 
 3a. **[G] Tiled** — done except: [ ] the user tries a real edit session (a rough edge or two is likely: ellipse
    rotation, object classes typed by hand). Workflow in `twilka/world/tiled/README.md`.
-4. **[G] Lantern Hill** — grave terraces with lanterns, chapel ruins, Ossuary entrance in the cliff contour
-   (+ `flatten` behind it: x ±2.5, y 0…4 m; interactable from `raw/cave/cave_entrances.json`).
 5. **[G] The Ossuary, floor I** — built by the world builder as a small separate world instance (cliff walls, our models,
    light, particles), replacing the old room from `zones.json`.
 6. **[G] Shared for 2–5:** cliff walls from v2 modules via `layout()` instead of the procedural strip (`jag` 0, terrain step
    +0.6…+1.8 m behind the contour); biome particles (`swarm`, `blink`, `flap`, `face`, `soft_edge` per `lib/fx.py`);
    decals (tar, cracks, roots, leaves); HUD art from PR #7; ground height-blend per `preview_world_ground.py`;
    `crypt_approach` has 9 ground materials (chunk limit 8) — drop `leaves` or `rock_dark`;
-   `spawns_from_biome` in Lantern Hill places 1 of 3 (graves and plateau eat the room).
    Tarwell leftovers: `decal_tar_stain_01..03` around the derrick and the Old Bore mouth (needs a decal step);
    Old Bore interactable at (42, 15.2) r 2.5 once the dungeon exists; 15% unreachable walkable area outside the ring
    (east strip, south of the wall, outcrop top) — fill with forest or open a south gate for Satyr Row.
