@@ -438,3 +438,10 @@ twilka `world-tier1` `3aca20e`: `npm run world -- tiled [--ppm 8]` → `world/ti
 8 px/m, 3.5 m grid; group per recipe with `terrain` (region, cliff, flatten, water, path, ramp, hill, clearing, scatter
 areas) and `objects` (points) sublayers; step fields as properties, `step` = recipe index, id = (group+1)·1000 + step;
 `notes` layer kept across re-exports. Verified with Tiled 1.12.2 headless (`--export-map`, `tmxrasterizer`).
+
+## Iteration 3c step 3a (part 2) — Tiled import (2026-12-20)
+
+twilka `world-tier1` `8984a50`: `npm run world -- tiled-import [--dry] [--force]` — matches objects by id
+((group+1)·1000 + step), patches only changed steps in the `.jsonc` (span-aware parser, comments kept), handles moves,
+reshapes, property edits, deletions (incl. the tail comma), additions by object class, drags between region groups;
+recipe hash guard; runs checks, re-exports the map, prints `notes`. Tested on a map saved by Tiled 1.12.2.
