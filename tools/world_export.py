@@ -26,6 +26,11 @@ ground     export/world/ground/<id>.png — albedo материалов земл
 decals     export/world/decal/<id>.png (albedo RGBA 256², alpha-weighted downscale, sRGB) + decals.jsonc
            (id, size_m, mode cutout|blend, tint "vegetation" for leaves, file). Ground decals for the game:
            tar stains, cracks, roots, leaves, scorch, ooze. Puddles are data textures (water shader) — not here.
+modeltex   export/world/modeltex/<id>.png + modeltex.jsonc — textures that model materials name in extras
+           (`tiling`: raw/tex or raw/ground set on the model's UVs, UV in tiles; `triplanar`: raw/ground set
+           projected in world space, 1 / tile_m repeats per metre). 256², sRGB, a *detail* map: linear albedo
+           divided by its per-channel mean, × 0.5 (the game multiplies by 2). The material's baseColorFactor stays
+           the average colour, as in the approved previews (Blender shows the flat base colour only).
 sets       export/world/sets.jsonc — наборы декора на наших моделях: те же id, что в игре
              (spruce_wall … village_clutter, биомы игры на них ссылаются), и новые (таблица SETS).
              Проверяет, что все модели наборов есть в каталоге; печатает средние треугольники на посадку.
@@ -539,9 +544,59 @@ def cmd_decals():
     return 0
 
 
+def cmd_modeltex():
+    import bpy
+    used = {}
+    for f in sorted(glob.glob(os.path.join(ROOT, "raw", "**", "*.glb"), recursive=True)):
+        j, _ = read_glb(f)
+        for m in j.get("materials", []):
+            e = m.get("extras", {})
+            if "tiling" in e:
+                used.setdefault(e["tiling"], set()).add("uv")
+            if "triplanar" in e:
+                used.setdefault("ground/" + e["triplanar"], set()).add("triplanar")
+    out_dir = os.path.join(OUT, "modeltex")
+    os.makedirs(out_dir, exist_ok=True)
+    rows = []
+    for rel, modes in sorted(used.items()):
+        tid = os.path.basename(rel)
+        meta = json.load(open(os.path.join(ROOT, "raw", rel, tid + ".json"), encoding="utf-8"))
+        img = bpy.data.images.load(os.path.join(ROOT, "raw", rel, tid + "_albedo.png"), check_existing=False)
+        img.colorspace_settings.name = "Non-Color"
+        w, h = img.size
+        px = np.empty(w * h * 4, np.float32)
+        img.pixels.foreach_get(px)
+        bpy.data.images.remove(img)
+        lin = _lin(px.reshape(h, w, 4)[..., :3].astype(np.float64))
+        k = w // MODELTEX_PX
+        small = lin.reshape(MODELTEX_PX, k, MODELTEX_PX, k, 3).mean((1, 3))
+        detail = np.clip(small / np.maximum(small.mean((0, 1)), 1e-4) * 0.5, 0, 1)
+        rgba = np.concatenate([_srgb(detail), np.ones((MODELTEX_PX, MODELTEX_PX, 1))], -1).astype(np.float32)
+        o = bpy.data.images.new("m_" + tid, MODELTEX_PX, MODELTEX_PX, alpha=False, float_buffer=False)
+        o.colorspace_settings.name = "Non-Color"
+        o.pixels.foreach_set(rgba.ravel())
+        o.filepath_raw = os.path.join(out_dir, tid + ".png")
+        o.file_format = "PNG"
+        o.save()
+        bpy.data.images.remove(o)
+        rows.append({"id": tid, "tile_m": meta["tile_m"], "modes": sorted(modes), "file": f"modeltex/{tid}.png"})
+        print(f"{tid:20s} {w}² → {MODELTEX_PX}²  {'/'.join(sorted(modes))}  tile {meta['tile_m']} m")
+    out = os.path.join(OUT, "modeltex.jsonc")
+    open(out, "w", encoding="utf-8").write(jsonc_list(MODELTEX_HEADER, rows))
+    print(f"{out}: {len(rows)} textures")
+    return 0
+
+
+MODELTEX_PX = 256
+MODELTEX_HEADER = """// Model textures (twilka-assets tools/world_export.py -- modeltex). Detail maps: mean 0.5 per channel, the shader
+// multiplies albedo by 2 × texel over baseColorFactor. Material extras: tiling "<dir>/<id>" → UV (in tiles),
+// triplanar "<id>" → world-space projection with 1 / tile_m repeats per metre.
+"""
+
+
 def main(argv):
     argv = argv[argv.index("--") + 1:] if "--" in argv else argv[1:]
-    cmds = {"materials": cmd_materials, "catalog": cmd_catalog, "sets": cmd_sets, "ground": cmd_ground, "decals": cmd_decals}
+    cmds = {"materials": cmd_materials, "catalog": cmd_catalog, "sets": cmd_sets, "ground": cmd_ground, "decals": cmd_decals, "modeltex": cmd_modeltex}
     if not argv or argv[0] not in cmds:
         print(__doc__)
         return 2

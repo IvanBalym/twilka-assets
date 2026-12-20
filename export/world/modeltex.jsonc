@@ -1,0 +1,16 @@
+// Model textures (twilka-assets tools/world_export.py -- modeltex). Detail maps: mean 0.5 per channel, the shader
+// multiplies albedo by 2 × texel over baseColorFactor. Material extras: tiling "<dir>/<id>" → UV (in tiles),
+// triplanar "<id>" → world-space projection with 1 / tile_m repeats per metre.
+[
+  {"id": "ground_cobble", "tile_m": 4.0, "modes": ["uv"], "file": "modeltex/ground_cobble.png"},
+  {"id": "ground_ice_cracked", "tile_m": 4.0, "modes": ["triplanar"], "file": "modeltex/ground_ice_cracked.png"},
+  {"id": "ground_moss", "tile_m": 4.0, "modes": ["uv"], "file": "modeltex/ground_moss.png"},
+  {"id": "ground_snow", "tile_m": 4.0, "modes": ["triplanar"], "file": "modeltex/ground_snow.png"},
+  {"id": "rock_cliff_01", "tile_m": 4.0, "modes": ["triplanar"], "file": "modeltex/rock_cliff_01.png"},
+  {"id": "tex_log_bark", "tile_m": 4.0, "modes": ["uv"], "file": "modeltex/tex_log_bark.png"},
+  {"id": "tex_plaster", "tile_m": 4.0, "modes": ["uv"], "file": "modeltex/tex_plaster.png"},
+  {"id": "tex_roof_slate", "tile_m": 4.0, "modes": ["uv"], "file": "modeltex/tex_roof_slate.png"},
+  {"id": "tex_stone_wall", "tile_m": 4.0, "modes": ["uv"], "file": "modeltex/tex_stone_wall.png"},
+  {"id": "tex_thatch", "tile_m": 4.0, "modes": ["uv"], "file": "modeltex/tex_thatch.png"},
+  {"id": "tex_wood_planks", "tile_m": 4.0, "modes": ["uv"], "file": "modeltex/tex_wood_planks.png"}
+]
