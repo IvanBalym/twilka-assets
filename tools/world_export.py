@@ -23,6 +23,7 @@ catalog    export/world/catalog.jsonc — наши модели декора и 
 ground     export/world/ground/<id>.png — albedo материалов земли для игры: 256², × tint, sRGB, тайлится
            (уменьшение 4×4 в linear). Игра кладёт их слоями в DataArrayTexture (groundMaterials.ts) вместо
            процедурных; 256² на тайл ≈ 64 px/м при tile_m 4 — плотность пикселей игровой камеры.
+           Plus <id>_h.png: height (ORM.B) 256² grey for the terrain height-blend (preview_world_ground.py recipe).
 decals     export/world/decal/<id>.png (albedo RGBA 256², alpha-weighted downscale, sRGB) + decals.jsonc;
            scorch/ooze also <id>_emissive.png (grey mask 256²) with colour and strength (DECAL_EMISSIVE)
            (id, size_m, mode cutout|blend, tint "vegetation" for leaves, file). Ground decals for the game:
@@ -170,7 +171,23 @@ def cmd_ground():
         o.file_format = "PNG"
         o.save()
         bpy.data.images.remove(o)
-        print(f"{mid:12s} ← {sid} {w}² → {GROUND_PX}²")
+        # height (ORM.B) for the terrain height-blend (preview_world_ground.py recipe), grey 256², linear
+        hi = bpy.data.images.load(os.path.join(ROOT, "raw", "ground", sid, f"{sid}_orm.png"), check_existing=False)
+        hi.colorspace_settings.name = "Non-Color"
+        hw, hh = hi.size
+        hpx = np.empty(hw * hh * 4, np.float32)
+        hi.pixels.foreach_get(hpx)
+        bpy.data.images.remove(hi)
+        hk = hw // GROUND_PX
+        hgt = hpx.reshape(hh, hw, 4)[..., 2:3].reshape(GROUND_PX, hk, GROUND_PX, hk, 1).mean((1, 3))
+        o = bpy.data.images.new("h_" + mid, GROUND_PX, GROUND_PX, alpha=False, float_buffer=False)
+        o.colorspace_settings.name = "Non-Color"
+        o.pixels.foreach_set(np.concatenate([hgt, hgt, hgt, np.ones_like(hgt)], -1).astype(np.float32).ravel())
+        o.filepath_raw = os.path.join(out_dir, mid + "_h.png")
+        o.file_format = "PNG"
+        o.save()
+        bpy.data.images.remove(o)
+        print(f"{mid:12s} ← {sid} {w}² → {GROUND_PX}²  height mean {float(hgt.mean()):.2f}")
     print("→", os.path.relpath(out_dir, ROOT), len(MATERIALS), "текстур")
     return 0
 
