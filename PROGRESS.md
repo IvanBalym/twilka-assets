@@ -454,3 +454,14 @@ by one), two fire_orange glow lights; chapel ruins on the tier II summit (column
 rubble, `prop_bell_spire_01`); grave walks (dirt) on the lower terrace, the west one up the tier II ramp to the chapel.
 Biome spawns 3/3 (they need a path within 2.5 m). The Ossuary entrance and its notch were already in place.
 PR `world-tier1` → `main` not opened: GitHub connector 403.
+
+## Iteration 3c step 5 — The Ossuary, floor I (2026-12-20)
+
+twilka branch `ossuary-floor1` `b6dda66`: the dungeon zone is now built by the world builder as an instance
+`world/instances/ossuary_1` (64 × 96 m, 6 chunks): halls carved into 3.5 m rock — entrance (exit portal → Lantern Hill
+`crypt_return`, checkpoint altar), torch corridor, column gallery with sarcophagi and an east niche, bend, round hall of
+the Bone Lord (shrine, candles, spirit_cyan lights, camera region); legacy spawns kept (no respawn, boss L10).
+New game biome `catacomb` (style.json values: sky #0b0a10, fog #120e18 14–34 m). Builder: `--world <id>`, `build --all`
+(npm run build), index `defaultBiome`. Server `OpenWorld` per zone (`zones.json` → `world`), client `worldClient.init(id)`.
+Verified: server smoke test (spawns, portal target, path entrance → boss), vite serves `/worlds/ossuary_1`.
+Not yet played in the running game.

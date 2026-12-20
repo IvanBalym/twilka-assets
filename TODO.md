@@ -14,12 +14,14 @@ Repo tags: **[A]** twilka-assets, **[G]** twilka (game; work on a branch + PR).
 
 ## Now — iteration 3c: starting area in the game
 
-Steps 1–4 and 3a are done and merged (PR #8). New work: a new branch from `main`.
+Steps 1–4 and 3a are done and merged (PR #8); step 5 is on branch `ossuary-floor1`.
 
 3a. **[G] Tiled** — done except: [ ] the user tries a real edit session (a rough edge or two is likely: ellipse
    rotation, object classes typed by hand). Workflow in `twilka/world/tiled/README.md`.
-5. **[G] The Ossuary, floor I** — built by the world builder as a small separate world instance (cliff walls, our models,
-   light, particles), replacing the old room from `zones.json`.
+5. **[G] The Ossuary, floor I** — built (branch `ossuary-floor1`, pushed): [ ] user opens the PR
+   (https://github.com/IvanBalym/twilka/compare/main...ossuary-floor1) and plays it: enter from Lantern Hill, walk to the
+   Bone Lord, exit. Not checked in the running game yet. Open: rock tops count as walkable for the validator (85%
+   "unreachable") — mark cliff tops unwalkable in instances if mobs/knockback ever reach them.
 6. **[G] Shared for 2–5:** cliff walls from v2 modules via `layout()` instead of the procedural strip (`jag` 0, terrain step
    +0.6…+1.8 m behind the contour); biome particles (`swarm`, `blink`, `flap`, `face`, `soft_edge` per `lib/fx.py`);
    decals (tar, cracks, roots, leaves); HUD art from PR #7; ground height-blend per `preview_world_ground.py`;

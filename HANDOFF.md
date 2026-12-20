@@ -10,11 +10,13 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
   materials + `e533b9b` Gemini's region pass review + `46b4ed8` Tarwell (palisade ring, gate + towers, tavern, Old Bore
   in a NE outcrop; `place` got `solid`/`radius` overrides; palisade collision radius = reach) + `ae8c7d1`
   Pitchwood (derrick yard, loggers' camp, Tallymen post, Stillpond jetty; `place.float`) + `3aca20e`/`8984a50` Tiled export/import + `5c67d52` Lantern Hill (grave terraces, chapel ruins, grave walks). Branch `i18n-scaffold`
-  (pushed): Gemini's i18next scaffold, not wired. `world-tier1` merged into `main` as PR #8 (2026-12-20).
+  (pushed): Gemini's i18next scaffold, not wired. `world-tier1` merged into `main` as PR #8 (2026-12-20). Branch `ossuary-floor1`
+  (pushed, `b6dda66`): Ossuary floor I as a world instance (`world/instances/ossuary_1`, zones.json `dungeon` → `world`),
+  multi-world builder (`--world <id>`, `build --all`), biome `catacomb`. PR: the user opens it.
 - **World editor:** Tiled (flatpak, installed). `npm run world -- tiled` → `twilka/world/tiled/world.tmj`;
   `tiled-import [--dry]` patches recipes back (hash guard: re-export after editing recipes by hand).
   Before any world task: read the user's `notes` layer in `world.tmj` (tasks drawn on the map).
-- **Next:** `TODO.md` → "Now", step 5 (The Ossuary, floor I) on a new twilka branch from `main`. The GitHub connector
+- **Next:** user plays the Ossuary (step 5 check); then `TODO.md` step 6 (shared: cliff v2 modules, particles, decals…). The GitHub connector
   cannot open PRs (403) and `gh` is not installed: the user opens PRs. Start world steps with `tiled-import --dry` (user edits + notes).
 
 ## Pipeline
@@ -49,4 +51,6 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
   at rot 0 go W and N. Collision is one circle per model — use `place.radius`/`solid` for gates and towers.
 - World recipes: `place.rot` is in **degrees** (`bake.ts`); fronts face +Z (south) at 0. Blackwick grid (0, 0) = centre of F13.
 - `place.float`: pivot on the water surface (sunk derrick); otherwise models sit on the terrain under the water.
+- Dungeon floors = world instances: `world/instances/<id>/`, every `npm run world` command takes `--world <id>`;
+  rock-cut halls = cliff level 1 `"all"` + level-0 shapes (last matching cliff step wins).
 - Live Blender (MCP) crashed during a scene build once — restart it before interactive checks.
