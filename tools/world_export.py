@@ -23,7 +23,8 @@ catalog    export/world/catalog.jsonc — наши модели декора и 
 ground     export/world/ground/<id>.png — albedo материалов земли для игры: 256², × tint, sRGB, тайлится
            (уменьшение 4×4 в linear). Игра кладёт их слоями в DataArrayTexture (groundMaterials.ts) вместо
            процедурных; 256² на тайл ≈ 64 px/м при tile_m 4 — плотность пикселей игровой камеры.
-decals     export/world/decal/<id>.png (albedo RGBA 256², alpha-weighted downscale, sRGB) + decals.jsonc
+decals     export/world/decal/<id>.png (albedo RGBA 256², alpha-weighted downscale, sRGB) + decals.jsonc;
+           scorch/ooze also <id>_emissive.png (grey mask 256²) with colour and strength (DECAL_EMISSIVE)
            (id, size_m, mode cutout|blend, tint "vegetation" for leaves, file). Ground decals for the game:
            tar stains, cracks, roots, leaves, scorch, ooze. Puddles are data textures (water shader) — not here.
 modeltex   export/world/modeltex/<id>.png + modeltex.jsonc — textures that model materials name in extras
@@ -497,10 +498,23 @@ DECALS = {
     "decal_blood_ooze": ("blend", None),
 }
 
+# emissive (raw/decal/<id>_emissive.png, a grey mask): palette key from style.json → emissive.palette (core colour)
+# and strength (decals.json). Scorch in the world is a static smouldering spot, so weaker than in fx_fireball.
+DECAL_EMISSIVE = {
+    "decal_scorch_01": ("fire_orange", 0.6),
+    "decal_blood_ooze_01": ("ooze_violet", 1.5),
+    "decal_blood_ooze_02": ("ooze_violet", 3.0),
+}
+
 DECALS_HEADER = """// Декали на земле (twilka-assets). СГЕНЕРИРОВАНО: tools/world_export.py -- decals, руками не править.
 // size_m — размер при scale 1, м; mode — cutout (порог альфы 0.5) или blend; tint "vegetation" — × оттенок
 // растительности биома; file — от assets/ (build_assets.py --env копирует export/world/decal → assets/decal).
+// emissive {file, color (sRGB hex, palette core), strength}: grey mask × color × strength, added to the decal.
 """
+
+
+def style_json():
+    return json.load(open(os.path.join(ROOT, "style", "style.json"), encoding="utf-8"))
 
 
 def cmd_decals():
@@ -536,7 +550,28 @@ def cmd_decals():
             o.file_format = "PNG"
             o.save()
             bpy.data.images.remove(o)
-            rows.append({"id": did, "size_m": size, "mode": mode, **({"tint": tint} if tint else {}), "file": f"decal/{did}.png"})
+            row = {"id": did, "size_m": size, "mode": mode, **({"tint": tint} if tint else {}), "file": f"decal/{did}.png"}
+            if did in DECAL_EMISSIVE:
+                key, strength = DECAL_EMISSIVE[did]
+                em = bpy.data.images.load(src.replace("_albedo.png", "_emissive.png"), check_existing=False)
+                em.colorspace_settings.name = "Non-Color"
+                ew, eh = em.size
+                epx = np.empty(ew * eh * 4, np.float32)
+                em.pixels.foreach_get(epx)
+                bpy.data.images.remove(em)
+                ek = ew // DECAL_PX
+                g = epx.reshape(eh, ew, 4)[..., :1].reshape(DECAL_PX, ek, DECAL_PX, ek, 1).mean((1, 3))
+                rgba = np.concatenate([g, g, g, np.ones_like(g)], -1).astype(np.float32)
+                o = bpy.data.images.new("e_" + did, DECAL_PX, DECAL_PX, alpha=False, float_buffer=False)
+                o.colorspace_settings.name = "Non-Color"
+                o.pixels.foreach_set(rgba.ravel())
+                o.filepath_raw = os.path.join(out_dir, did + "_emissive.png")
+                o.file_format = "PNG"
+                o.save()
+                bpy.data.images.remove(o)
+                color = style_json()["emissive"]["palette"][key]["core"]
+                row["emissive"] = {"file": f"decal/{did}_emissive.png", "color": color, "strength": strength}
+            rows.append(row)
             print(f"{did:26s} {w}² → {DECAL_PX}²  {mode}")
     out = os.path.join(OUT, "decals.jsonc")
     open(out, "w", encoding="utf-8").write(jsonc_list(DECALS_HEADER, rows))

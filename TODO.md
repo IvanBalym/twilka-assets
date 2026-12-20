@@ -26,8 +26,11 @@ Steps 1–4 and 3a are done and merged (PR #8); step 5 is on branch `ossuary-flo
      and crypt openings in game. Follow-ups: [ ] Ossuary halls (union of level-0 holes) need contour extraction
      (marching squares + simplify) before they can go modular; [ ] Tarwell interior (−34…67, 9…72) is unreachable
      from the Lantern spawn on `main` too: look at the gate between `bld_tower_01` at (±4, 12).
-   - **6c** biome particles (`swarm`, `blink`, `flap`, `face`, `soft_edge` per `lib/fx.py`); decal emissive
-     (scorch, ooze) and biome-level decals (`decals` in biomes.jsonc instead of per-recipe scatter).
+   - **6c** done on branch `textures-fx` (stacked on `cliffs-v2`; PR after cliffs-v2:
+     https://github.com/IvanBalym/twilka/compare/cliffs-v2...textures-fx): emissive decals, biome `decals` rules.
+     Particles were already done (`BiomeParticles.tsx`). Same branch: **model textures fix** (`extras.tiling` /
+     `extras.triplanar` were ignored by the game → flat colour). [ ] User: check in game: stone/planks/bark/cliffs
+     show texture; brightness unchanged on average (detail maps, mean 0.5 × 2); ooze glows in the Ossuary.
    - **6d** ground height-blend per `preview_world_ground.py`; HUD art from PR #7; i18n scaffold (`i18n-scaffold`):
      wire up or drop.
    - [ ] User: forest spot where the hero got stuck — if it still happens after `3abdcfb`, drop a note in Tiled

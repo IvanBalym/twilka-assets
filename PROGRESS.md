@@ -486,3 +486,14 @@ twilka `ossuary-floor1`:
   (crypt opening); 98 walls, 16 corners/joints, 4 ramp sides, 42 scree. Lantern polygons simplified at ramps, tier II
   widened 2 m west, `grave_walk_west_lower` keeps the west of tier I reachable. Checked numerically: every wall faces
   out with a 3.5 m drop, ramps walkable.
+
+- Model textures fix (twilka `e8ac63c`, branch `textures-fx`): the game ignored material `extras.tiling` /
+  `extras.triplanar`, so ~340 materials (stone, planks, bark, slate, cliffs, ice, snow) were flat colour.
+  `world_export.py -- modeltex` → 11 detail maps 256² (linear albedo / per-channel mean × 0.5) + `modeltex.jsonc`
+  (tile_m); `build_assets.py --env` keeps UVs on tiling materials, copies `modeltex/`, writes `tile_m` into extras;
+  client `toLambert`: tiling → UV map ×2, triplanar → world-space shader patch (instancing-aware). Average colour =
+  baseColorFactor, as in the approved Blender previews.
+- twilka `16afec9` step 6c: `decals.jsonc` emissive (scorch fire_orange 0.6, ooze_01 ooze_violet 1.5, ooze_02 3.0;
+  grey masks `<id>_emissive.png`), client emissiveMap; biome `decals` rules (forest leaves + roots, cursed_forest tar,
+  crypt_approach leaves + cracks, catacomb cracks + ooze on hall floors): 86 in the world, 15 in the Ossuary; recipe
+  scatters they replace removed. Particle behaviours were already in `BiomeParticles.tsx`.

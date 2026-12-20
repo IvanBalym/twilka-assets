@@ -14,17 +14,20 @@ New session prompt: "Read HANDOFF.md, do step N from TODO.md". Session rules —
   (pushed, `b6dda66`): Ossuary floor I as a world instance (`world/instances/ossuary_1`, zones.json `dungeon` → `world`),
   multi-world builder (`--world <id>`, `build --all`), biome `catacomb`; `3abdcfb` stuck-hero + dungeon daylight fixes;
   `478d910` step 6a (ground decals, `"body": false` interactables, crypt_approach palette). `ossuary-floor1` merged as PR #9,
-  `fixes-decals` (fixes + 6a) as PR #10. Branch `cliffs-v2` (pushed, `0adb4ab`): step 6b, modular v2 cliffs in the builder (PR to open).
+  `fixes-decals` (fixes + 6a) as PR #10. Branch `cliffs-v2` (pushed, `0adb4ab`): step 6b, modular v2 cliffs in the builder (PR to open). Branch
+  `textures-fx` on top of it (`e8ac63c` model textures, `16afec9` step 6c: emissive + biome decals).
 - **World editor:** Tiled (flatpak, installed). `npm run world -- tiled` → `twilka/world/tiled/world.tmj`;
   `tiled-import [--dry]` patches recipes back (hash guard: re-export after editing recipes by hand).
   Before any world task: read the user's `notes` layer in `world.tmj` (tasks drawn on the map).
-- **Next:** user opens the `cliffs-v2` PR and checks cliffs in game; then `TODO.md` step 6c (biome particles, emissive decals). The GitHub connector
+- **Next:** user opens PRs `cliffs-v2`, then `textures-fx`, checks in game; then `TODO.md` step 6d. The GitHub connector
   cannot open PRs (403) and `gh` is not installed: the user opens PRs. Start world steps with `tiled-import --dry` (user edits + notes).
 
 ## Pipeline
 
-- Assets → game: `raw/` → `twilka/tools/assets/build_assets.py --env` → `env/<group>.glb` (LOD0 + `__lod1`), `ground/`, `fx/`.
-- World data: `tools/world_export.py -- materials|catalog|sets|ground|decals` → `export/world/` → copy the `.jsonc` to
+- Assets → game: `raw/` → `twilka/tools/assets/build_assets.py --env` → `env/<group>.glb` (LOD0 + `__lod1`), `ground/`, `fx/`,
+  `modeltex/` (from `world_export.py -- modeltex`: detail maps for material `extras.tiling`/`triplanar`; the game
+  multiplies baseColorFactor × 2 × texel, so a new tiling/triplanar set needs a `modeltex` re-export).
+- World data: `tools/world_export.py -- materials|catalog|sets|ground|decals|modeltex` → `export/world/` → copy the `.jsonc` to
   `twilka/world/`; textures (ground, decal) go to the game via `build_assets.py --env`.
 - World build (in twilka): `npm run world -- build|validate|stats` → `world/previews/REPORT.md`.
   Region recipes `world/regions/*.jsonc`, step types — `twilka/docs/WORLD_EDITOR.md`.
